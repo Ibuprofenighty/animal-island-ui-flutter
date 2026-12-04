@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' show ImageFilter, PointMode;
 
 import 'package:flutter/material.dart';
@@ -24,7 +25,34 @@ class GalleryPage extends StatefulWidget {
   State<GalleryPage> createState() => _GalleryPageState();
 }
 
-class _GalleryPageState extends State<GalleryPage> {
+class _GalleryPageState extends State<GalleryPage>
+    with SingleTickerProviderStateMixin {
+  /// Shared pulse clock for every sidebar NEW badge (1 ticker instead of 10).
+  late final _badgePulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  void _syncBadgePulse() {
+    if (!mounted) return;
+    final active =
+        !MediaQuery.disableAnimationsOf(context) &&
+        (widget.path != '/' || _drawerOpen);
+    if (active) {
+      if (!_badgePulse.isAnimating) _badgePulse.repeat();
+    } else {
+      _badgePulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBadgePulse();
+  }
+
   /// Easter-egg wallpaper. [_preview] stays set while it fades out so the
   /// reference 0.45s opacity transition has a layer to fade.
   IslandBackgroundType? _preview;
@@ -62,6 +90,7 @@ class _GalleryPageState extends State<GalleryPage> {
     if (_drawerOpen) return;
     _drawerReturnFocus = FocusManager.instance.primaryFocus;
     setState(() => _drawerOpen = true);
+    _syncBadgePulse();
     // Move focus into the drawer scope once it is mounted, as the Material
     // drawer does, so traversal stays inside it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,6 +125,7 @@ class _GalleryPageState extends State<GalleryPage> {
     _drawerHistory = null;
     entry?.remove();
     if (_drawerOpen && mounted) setState(() => _drawerOpen = false);
+    _syncBadgePulse();
     _restoreDrawerFocus();
   }
 
@@ -103,6 +133,7 @@ class _GalleryPageState extends State<GalleryPage> {
     if (_drawerHistory != entry) return;
     _drawerHistory = null;
     if (_drawerOpen && mounted) setState(() => _drawerOpen = false);
+    _syncBadgePulse();
     _restoreDrawerFocus();
   }
 
@@ -113,6 +144,7 @@ class _GalleryPageState extends State<GalleryPage> {
     _drawerHistory = null;
     entry?.remove();
     _drawerScope.dispose();
+    _badgePulse.dispose();
     _content.dispose();
     _menu.dispose();
     super.dispose();
@@ -134,6 +166,7 @@ class _GalleryPageState extends State<GalleryPage> {
       if (MediaQuery.disableAnimationsOf(context)) _preview = null;
       if (_content.hasClients) _content.jumpTo(0);
     }
+    _syncBadgePulse();
   }
 
   String get id => widget.path.replaceFirst('/', '');
@@ -300,6 +333,7 @@ class _GalleryPageState extends State<GalleryPage> {
     Widget button = _MenuItem(
       item: item,
       active: item.id == id,
+      badgePulse: _badgePulse,
       onPressed: () => goFromMenu(item.id),
     );
     if (item.id == 'cursor') {
@@ -435,7 +469,9 @@ class _GalleryPageState extends State<GalleryPage> {
                     fit: StackFit.expand,
                     children: [
                       const Positioned.fill(
-                        child: CustomPaint(painter: _GalleryDots()),
+                        child: RepaintBoundary(
+                          child: CustomPaint(painter: _GalleryDots()),
+                        ),
                       ),
                       if (_preview != null)
                         Positioned.fill(
@@ -462,7 +498,9 @@ class _GalleryPageState extends State<GalleryPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (!mobile && widget.path != '/')
-                            FocusTraversalGroup(child: menu()),
+                            RepaintBoundary(
+                              child: FocusTraversalGroup(child: menu()),
+                            ),
                           Expanded(
                             child: FocusTraversalGroup(
                               child: PrimaryScrollController(
@@ -708,10 +746,12 @@ class _MenuItem extends StatefulWidget {
   const _MenuItem({
     required this.item,
     required this.active,
+    required this.badgePulse,
     required this.onPressed,
   });
   final GalleryEntry item;
   final bool active;
+  final Animation<double> badgePulse;
   final VoidCallback onPressed;
   @override
   State<_MenuItem> createState() => _MenuItemState();
@@ -808,7 +848,8 @@ class _MenuItemState extends State<_MenuItem> {
         spacing: 8,
         children: [
           Expanded(child: Text(widget.item.label)),
-          if (widget.item.isNew) _NewBadge(active: active),
+          if (widget.item.isNew)
+            _NewBadge(active: active, pulse: widget.badgePulse),
         ],
       ),
     );
@@ -821,41 +862,13 @@ class _MenuItemState extends State<_MenuItem> {
 /// ease-in-out. Text uses the readable danger roles (authorized colour
 /// difference from the reference white / #fc736d text); reduced motion holds
 /// the resting scale.
-class _NewBadge extends StatefulWidget {
-  const _NewBadge({required this.active});
+class _NewBadge extends StatelessWidget {
+  const _NewBadge({required this.active, required this.pulse});
   final bool active;
-  @override
-  State<_NewBadge> createState() => _NewBadgeState();
-}
-
-class _NewBadgeState extends State<_NewBadge>
-    with SingleTickerProviderStateMixin {
-  late final pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      pulse
-        ..stop()
-        ..value = 0;
-    } else if (!pulse.isAnimating) {
-      pulse.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    pulse.dispose();
-    super.dispose();
-  }
+  final Animation<double> pulse;
 
   @override
   Widget build(BuildContext context) {
-    final active = widget.active;
     // The pulse repeats indefinitely; isolate it so each tick repaints only
     // the badge layer, not the sidebar or page.
     return RepaintBoundary(
@@ -917,20 +930,29 @@ class _GalleryDots extends CustomPainter {
   const _GalleryDots();
   @override
   void paint(Canvas canvas, Size size) {
-    for (final layer in [
+    if (size.width <= 14 || size.height <= 14) return;
+    for (final (step, strokeWidth, color) in [
       (28.0, 3.0, GalleryPalette.wallpaperLargeDot),
       (14.0, 2.0, GalleryPalette.wallpaperSmallDot),
     ]) {
-      final points = <Offset>[
-        for (double x = 14; x < size.width; x += layer.$1)
-          for (double y = 14; y < size.height; y += layer.$1) Offset(x, y),
-      ];
-      canvas.drawPoints(
+      final cols = ((size.width - 14) / step).ceil();
+      final rows = ((size.height - 14) / step).ceil();
+      if (cols <= 0 || rows <= 0) continue;
+      final points = Float32List(cols * rows * 2);
+      var i = 0;
+      for (var c = 0; c < cols; c++) {
+        final x = 14.0 + c * step;
+        for (var r = 0; r < rows; r++) {
+          points[i++] = x;
+          points[i++] = 14.0 + r * step;
+        }
+      }
+      canvas.drawRawPoints(
         PointMode.points,
         points,
         Paint()
-          ..color = layer.$3
-          ..strokeWidth = layer.$2
+          ..color = color
+          ..strokeWidth = strokeWidth
           ..strokeCap = StrokeCap.round,
       );
     }

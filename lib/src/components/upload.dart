@@ -1230,12 +1230,14 @@ class _UploadSpinnerState extends State<_UploadSpinner>
   }
 
   @override
-  Widget build(BuildContext context) => RotationTransition(
-    turns: motion,
-    child: const SizedBox(
-      width: 16,
-      height: 16,
-      child: CustomPaint(painter: _UploadSpinnerPaint()),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: RotationTransition(
+      turns: motion,
+      child: const SizedBox(
+        width: 16,
+        height: 16,
+        child: CustomPaint(painter: _UploadSpinnerPaint()),
+      ),
     ),
   );
 }

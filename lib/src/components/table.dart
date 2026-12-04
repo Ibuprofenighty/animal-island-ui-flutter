@@ -483,9 +483,11 @@ class _TableSpinnerState extends State<_TableSpinner>
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size(40, 40),
-    painter: _SpinnerPainter(animation),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      size: const Size(40, 40),
+      painter: _SpinnerPainter(animation),
+    ),
   );
 }
 

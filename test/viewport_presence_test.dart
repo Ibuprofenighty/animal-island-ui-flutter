@@ -79,4 +79,33 @@ void main() {
     expect(ticking, 1, reason: 'scrolled back');
     await t.pumpWidget(const SizedBox());
   });
+
+  testWidgets('skeleton sweep stops while scrolled out of its viewport', (
+    t,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(
+      host(
+        SingleChildScrollView(
+          controller: scroll,
+          child: const Column(
+            children: [IslandSkeleton(width: 200), SizedBox(height: 3000)],
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    expect(ticking, 1, reason: 'sweeping while shown');
+    scroll.jumpTo(2000);
+    await t.pump();
+    await t.pump();
+    expect(ticking, 0, reason: 'scrolled out');
+    scroll.jumpTo(0);
+    await t.pump();
+    await t.pump();
+    expect(ticking, 1, reason: 'scrolled back');
+    await t.pumpWidget(const SizedBox());
+  });
 }

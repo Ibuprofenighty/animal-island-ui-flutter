@@ -364,26 +364,28 @@ class _IslandCountdownState extends State<IslandCountdown>
       value: parts.map((p) => p.$2).join(),
       child: ExcludeSemantics(child: group),
     );
-    return _FitContent(
-      child: NumberSurface(
-        island: island,
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (widget.prefix != null)
-              ContentScope(
-                textStyle: TextStyle(
-                  color: IslandTokens.light.muted,
-                  fontSize: bodyFont,
-                  fontWeight: FontWeight.w600,
+    return RepaintBoundary(
+      child: _FitContent(
+        child: NumberSurface(
+          island: island,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (widget.prefix != null)
+                ContentScope(
+                  textStyle: TextStyle(
+                    color: IslandTokens.light.muted,
+                    fontSize: bodyFont,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  child: widget.prefix!,
                 ),
-                child: widget.prefix!,
-              ),
-            group,
-          ],
+              group,
+            ],
+          ),
         ),
       ),
     );

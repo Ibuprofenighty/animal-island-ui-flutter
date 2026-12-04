@@ -157,8 +157,9 @@ class _IslandTimeState extends State<IslandTime>
   late DateTime current;
   Timer? timer;
   // Reference `animal-time-blink 1s step-end` (opacity 0 from 50%): each
-  // 500ms refresh tick flips the decorative colon.
-  bool colonShown = true;
+  // 500ms refresh tick flips the decorative colon without rebuilding the clock
+  // until the displayed minute or date changes.
+  final colonShown = ValueNotifier<bool>(true);
   late final motion = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 350),
@@ -169,10 +170,15 @@ class _IslandTimeState extends State<IslandTime>
     super.initState();
     current = read();
     timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      setState(() {
-        current = read();
-        colonShown = !colonShown;
-      });
+      colonShown.value = !colonShown.value;
+      final next = read();
+      if (next.year != current.year ||
+          next.month != current.month ||
+          next.day != current.day ||
+          next.hour != current.hour ||
+          next.minute != current.minute) {
+        setState(() => current = next);
+      }
     });
   }
 
@@ -189,6 +195,7 @@ class _IslandTimeState extends State<IslandTime>
   @override
   void dispose() {
     timer?.cancel();
+    colonShown.dispose();
     motion.dispose();
     super.dispose();
   }
@@ -275,11 +282,17 @@ class _IslandTimeState extends State<IslandTime>
             padding: EdgeInsets.symmetric(horizontal: colonGap),
             child: Transform.translate(
               offset: Offset(0, -colonRise),
-              child: Opacity(
-                opacity: colonShown || MediaQuery.disableAnimationsOf(context)
-                    ? 1
-                    : 0,
-                child: const Text(':'),
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: colonShown,
+                  builder: (context, shown, child) => Opacity(
+                    opacity: shown || MediaQuery.disableAnimationsOf(context)
+                        ? 1
+                        : 0,
+                    child: child,
+                  ),
+                  child: const Text(':'),
+                ),
               ),
             ),
           ),
