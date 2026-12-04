@@ -10,7 +10,7 @@
   "interface": {
     "inputs": "Signature authority (all public constructors, parameters, types, requiredness and defaults): [IslandSkeleton](../../lib/src/components/skeleton.dart), [IslandSkeletonButton](../../lib/src/components/skeleton.dart), [IslandSkeletonInput](../../lib/src/components/skeleton.dart), [IslandSkeletonAvatar](../../lib/src/components/skeleton.dart). Only declarations exported by lib/animal_island_ui.dart are public. This contract defines behavior; it does not maintain a second parameter list. Widget/span slots are opaque and must not be inspected or rewritten.",
     "outputs": "User intent callbacks; host decides whether to commit controlled state.",
-    "state_model": "Host owns loading. Without a child, loading=false retains placeholder. Paragraph owns one1600ms sweep across rows/gaps; active restarts from0; reduced motion stops sweep. Missing supplied widths repeat last, empty means full width.",
+    "state_model": "Host owns loading. Without a child, loading=false retains placeholder. Paragraph owns one1600ms sweep across rows/gaps; active restarts from0; reduced motion stops sweep; the sweep pauses while the box is outside its scroll viewport or the screen. Missing supplied widths repeat last, empty means full width.",
     "events": "A child action dispatches once and does not activate its ancestor.",
     "composition": "Parent owns placement and constraints; component owns its surface; each slot defines inherited defaults, explicit child styles win.",
     "accessibility": "Named controls, states and keyboard actions. Screen-reader execution and validation are excluded by the user scope decision on 2026-10-17; named semantics and keyboard contracts remain required.",

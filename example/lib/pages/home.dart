@@ -340,11 +340,10 @@ class _GalleryHomeState extends State<GalleryHome>
       child: Stack(
         children: [
           Positioned.fill(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: AnimatedBuilder(
-                  animation: motion,
-                  builder: (_, _) => Stack(
+            child: RepaintBoundary(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Stack(
                     clipBehavior: Clip.hardEdge,
                     children: [
                       for (var i = 0; i < giants!.length; i++)
@@ -357,14 +356,20 @@ class _GalleryHomeState extends State<GalleryHome>
                               giants![i].size / 2,
                           child: Transform.rotate(
                             angle: giants![i].angle,
-                            child: Transform.translate(
-                              offset: Offset(0, _float(motion.value, i)),
-                              child: Opacity(
-                                opacity: .68,
-                                child: IslandIcon(
-                                  giants![i].icon,
-                                  size: giants![i].size,
-                                  color: GalleryPalette.homeGiantIcon,
+                            child: AnimatedBuilder(
+                              animation: motion,
+                              builder: (_, child) => Transform.translate(
+                                offset: Offset(0, _float(motion.value, i)),
+                                child: child,
+                              ),
+                              child: RepaintBoundary(
+                                child: Opacity(
+                                  opacity: .68,
+                                  child: IslandIcon(
+                                    giants![i].icon,
+                                    size: giants![i].size,
+                                    color: GalleryPalette.homeGiantIcon,
+                                  ),
                                 ),
                               ),
                             ),
@@ -504,53 +509,55 @@ class _GalleryHomeState extends State<GalleryHome>
                               curve: Curves.ease,
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.click,
-                                child: AnimatedBuilder(
-                                  animation: motion,
-                                  builder: (_, child) {
-                                    final phase =
-                                        (motion.value * _cycle % 2) / 2;
-                                    final rise = Curves.easeInOut.transform(
-                                      phase < .5 ? phase * 2 : 2 - phase * 2,
-                                    );
-                                    return Transform.translate(
-                                      offset: Offset(
-                                        0,
-                                        showScrollHint &&
-                                                !MediaQuery.disableAnimationsOf(
-                                                  context,
-                                                )
-                                            ? -8 * rise
-                                            : 0,
-                                      ),
-                                      child: child,
-                                    );
-                                  },
-                                  child: const Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    spacing: 4,
-                                    children: [
-                                      Text(
-                                        '向下滑动',
-                                        style: TextStyle(
-                                          color: HomeWallpaperInk.cream,
-                                          fontSize: 12,
-                                          shadows: [
-                                            Shadow(
-                                              color:
-                                                  GalleryPalette.homeHintShadow,
-                                              offset: Offset(0, 1),
-                                              blurRadius: 2,
-                                            ),
-                                          ],
+                                child: RepaintBoundary(
+                                  child: AnimatedBuilder(
+                                    animation: motion,
+                                    builder: (_, child) {
+                                      final phase =
+                                          (motion.value * _cycle % 2) / 2;
+                                      final rise = Curves.easeInOut.transform(
+                                        phase < .5 ? phase * 2 : 2 - phase * 2,
+                                      );
+                                      return Transform.translate(
+                                        offset: Offset(
+                                          0,
+                                          showScrollHint &&
+                                                  !MediaQuery.disableAnimationsOf(
+                                                    context,
+                                                  )
+                                              ? -8 * rise
+                                              : 0,
                                         ),
-                                      ),
-                                      SizedBox.square(
-                                        dimension: 16,
-                                        child: CustomPaint(
-                                          painter: _ScrollHintArrow(),
+                                        child: child,
+                                      );
+                                    },
+                                    child: const Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      spacing: 4,
+                                      children: [
+                                        Text(
+                                          '向下滑动',
+                                          style: TextStyle(
+                                            color: HomeWallpaperInk.cream,
+                                            fontSize: 12,
+                                            shadows: [
+                                              Shadow(
+                                                color: GalleryPalette
+                                                    .homeHintShadow,
+                                                offset: Offset(0, 1),
+                                                blurRadius: 2,
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        SizedBox.square(
+                                          dimension: 16,
+                                          child: CustomPaint(
+                                            painter: _ScrollHintArrow(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

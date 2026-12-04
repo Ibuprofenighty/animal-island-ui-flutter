@@ -732,12 +732,14 @@ class _SwitchSpinnerState extends State<_SwitchSpinner>
   }
 
   @override
-  Widget build(BuildContext context) => RotationTransition(
-    turns: motion,
-    child: CustomPaint(
-      size: const Size.square(11),
-      painter: _SwitchRing(
-        widget.checked ? SwitchColors.spinnerOn : SwitchColors.spinnerOff,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: RotationTransition(
+      turns: motion,
+      child: CustomPaint(
+        size: const Size.square(11),
+        painter: _SwitchRing(
+          widget.checked ? SwitchColors.spinnerOn : SwitchColors.spinnerOff,
+        ),
       ),
     ),
   );

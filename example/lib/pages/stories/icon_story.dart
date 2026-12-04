@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
@@ -81,28 +83,23 @@ class IconStory extends StatelessWidget {
         ],
       ),
       const StoryLabel('全部图标', strutStyle: storyCaptionStrut),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        decoration: BoxDecoration(
-          border: Border.all(color: GalleryPalette.rule),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: LayoutBuilder(
-          builder: (_, constraints) {
-            final count = ((constraints.maxWidth + 14) / 134).floor().clamp(
-              1,
-              20,
-            );
-            final width = (constraints.maxWidth - (count - 1) * 14) / count;
-            return Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              children: [
-                for (final glyph in _sortedGlyphs)
-                  SizedBox(width: width, child: _IconTile(glyph)),
-              ],
-            );
-          },
+      RepaintBoundary(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          decoration: BoxDecoration(
+            border: Border.all(color: GalleryPalette.rule),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: LayoutBuilder(
+            builder: (_, constraints) {
+              final count = ((constraints.maxWidth + 14) / 134).floor().clamp(
+                1,
+                20,
+              );
+              final width = (constraints.maxWidth - (count - 1) * 14) / count;
+              return _IconGrid(columns: count, tileWidth: width);
+            },
+          ),
         ),
       ),
       // Reference: the 使用示例 label, then the demo CodeBlock with its own tab
@@ -129,9 +126,122 @@ final List<IslandGlyph> _sortedGlyphs = List<IslandGlyph>.unmodifiable(
     ..sort((a, b) => '${a.name}Icon'.compareTo('${b.name}Icon')),
 );
 
+/// Mounts SVG glyphs only for rows near the ancestor scroll viewport, keeping
+/// every tile's text and geometry in place without synchronously decoding all
+/// 936 SVGs when `/icon` opens.
+class _IconGrid extends StatefulWidget {
+  const _IconGrid({required this.columns, required this.tileWidth});
+  final int columns;
+  final double tileWidth;
+  @override
+  State<_IconGrid> createState() => _IconGridState();
+}
+
+class _IconGridState extends State<_IconGrid> {
+  static const _estimatedRowPitch = 136.0;
+  static const _bufferRows = 4;
+
+  ScrollPosition? _position;
+  int _firstRow = 0;
+  int _lastRow = 10;
+  bool _pendingMeasure = false;
+
+  int get _rowCount => (_sortedGlyphs.length / widget.columns).ceil();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context)?.position;
+    if (_position != next) {
+      _position?.removeListener(_onScroll);
+      _position = next;
+      _position?.addListener(_onScroll);
+    }
+    _scheduleMeasure();
+  }
+
+  @override
+  void didUpdateWidget(_IconGrid old) {
+    super.didUpdateWidget(old);
+    if (old.columns != widget.columns || old.tileWidth != widget.tileWidth) {
+      _scheduleMeasure();
+    }
+  }
+
+  void _onScroll() => _updateVisibleRows();
+
+  void _scheduleMeasure() {
+    if (_pendingMeasure) return;
+    _pendingMeasure = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingMeasure = false;
+      if (mounted) _updateVisibleRows();
+    });
+  }
+
+  void _updateVisibleRows() {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    final scrollable = Scrollable.maybeOf(context);
+    final viewport = scrollable?.context.findRenderObject() as RenderBox?;
+    final viewportHeight = viewport != null && viewport.hasSize
+        ? viewport.size.height
+        : MediaQuery.sizeOf(context).height;
+    final topInViewport = viewport != null && viewport.attached
+        ? box.localToGlobal(Offset.zero, ancestor: viewport).dy
+        : box.localToGlobal(Offset.zero).dy;
+    final rows = _rowCount;
+    final rowPitch = rows > 0 && box.size.height > 0
+        ? (box.size.height + 14) / rows
+        : _estimatedRowPitch;
+    final visibleTop = math.max(0.0, -topInViewport);
+    final visibleBottom = math.max(0.0, viewportHeight - topInViewport);
+    final nextFirst = ((visibleTop / rowPitch).floor() - _bufferRows)
+        .clamp(0, math.max(0, rows - 1))
+        .toInt();
+    final nextLast = ((visibleBottom / rowPitch).ceil() + _bufferRows)
+        .clamp(0, math.max(0, rows - 1))
+        .toInt();
+    if (nextFirst != _firstRow || nextLast != _lastRow) {
+      setState(() {
+        _firstRow = nextFirst;
+        _lastRow = nextLast;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cols = widget.columns;
+    final start = _firstRow * cols;
+    final end = (_lastRow + 1) * cols;
+    return Wrap(
+      spacing: 14,
+      runSpacing: 14,
+      children: [
+        for (var i = 0; i < _sortedGlyphs.length; i++)
+          SizedBox(
+            width: widget.tileWidth,
+            child: _IconTile(
+              _sortedGlyphs[i],
+              mountGlyph: i >= start && i < end,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _IconTile extends StatefulWidget {
-  const _IconTile(this.glyph);
+  const _IconTile(this.glyph, {required this.mountGlyph});
   final IslandGlyph glyph;
+  final bool mountGlyph;
   @override
   State<_IconTile> createState() => _IconTileState();
 }
@@ -154,7 +264,9 @@ class _IconTileState extends State<_IconTile> {
     final content = Column(
       spacing: 8,
       children: [
-        IslandIcon(widget.glyph, size: 45),
+        widget.mountGlyph
+            ? IslandIcon(widget.glyph, size: 45)
+            : const SizedBox.square(dimension: 45),
         Text(
           '${title}Icon',
           maxLines: 1,

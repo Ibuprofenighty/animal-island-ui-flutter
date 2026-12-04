@@ -378,4 +378,67 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'IslandCursor mouse movement paints in isolated layer without rebuilding child subtree',
+    (tester) async {
+      var childBuilds = 0;
+      await tester.pumpWidget(
+        _host(
+          IslandCursor(
+            child: Builder(
+              builder: (_) {
+                childBuilds++;
+                return const SizedBox(width: 200, height: 200);
+              },
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(
+        kind: ui.PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: const Offset(100, 100));
+      await tester.pumpAndSettle();
+      final afterEnter = childBuilds;
+
+      await mouse.moveTo(const Offset(120, 120));
+      await tester.pump();
+      await mouse.moveTo(const Offset(140, 140));
+      await tester.pump();
+      await mouse.moveTo(const Offset(160, 160));
+      await tester.pump();
+
+      expect(childBuilds, equals(afterEnter));
+      await mouse.removePointer();
+    },
+  );
+
+  testWidgets(
+    'IslandTime keeps blinking between minutes and shows the new minute',
+    (tester) async {
+      var now = DateTime(2026, 11, 28, 12, 34, 59);
+      await tester.pumpWidget(_host(IslandTime(now: () => now)));
+      double colon() => tester
+          .widget<Opacity>(
+            find.ancestor(of: find.text(':'), matching: find.byType(Opacity)),
+          )
+          .opacity;
+      expect(find.text('34'), findsOneWidget);
+      expect(colon(), 1);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(colon(), 0);
+      expect(find.text('34'), findsOneWidget);
+      now = DateTime(2026, 11, 28, 12, 35);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(colon(), 1);
+      expect(find.text('35'), findsOneWidget);
+      expect(find.text('34'), findsNothing);
+      expect(
+        tester.getSemantics(find.byType(IslandTime)).value,
+        contains('12:35'),
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

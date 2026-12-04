@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../foundation/size.dart';
 import '../foundation/recipes/skeleton.dart';
+import '../internal/viewport_presence.dart';
 
 enum IslandSkeletonVariant { text, circle, rect, paragraph }
 
@@ -190,14 +191,17 @@ class _Shimmer extends StatefulWidget {
 }
 
 class _ShimmerState extends State<_Shimmer>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ViewportPresence {
   late final controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1600),
   );
+  bool reduced = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    reduced = MediaQuery.disableAnimationsOf(context);
     _sync();
   }
 
@@ -207,10 +211,17 @@ class _ShimmerState extends State<_Shimmer>
     _sync();
   }
 
+  @override
+  void viewportPresenceChanged() => _sync();
+
   void _sync() {
-    final animate = widget.active && !MediaQuery.disableAnimationsOf(context);
-    if (animate && !controller.isAnimating) controller.repeat();
-    if (!animate) controller.stop();
+    final active = widget.active && !reduced;
+    watchViewport(active);
+    if (active && inViewport) {
+      if (!controller.isAnimating) controller.repeat();
+    } else {
+      controller.stop();
+    }
     if (!widget.active) controller.reset();
   }
 
@@ -221,43 +232,45 @@ class _ShimmerState extends State<_Shimmer>
   }
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(widget.radius),
-    child: SizedBox(
-      width: widget.width ?? double.infinity,
-      height: widget.height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: widget.color, child: widget.child),
-          if (widget.active && !MediaQuery.disableAnimationsOf(context))
-            LayoutBuilder(
-              builder: (_, constraints) => AnimatedBuilder(
-                animation: controller,
-                builder: (_, child) => Transform.translate(
-                  offset: Offset(
-                    (Curves.easeInOut.transform(controller.value) * 2 - 1) *
-                        constraints.maxWidth,
-                    0,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(widget.radius),
+      child: SizedBox(
+        width: widget.width ?? double.infinity,
+        height: widget.height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: widget.color, child: widget.child),
+            if (widget.active && !MediaQuery.disableAnimationsOf(context))
+              LayoutBuilder(
+                builder: (_, constraints) => AnimatedBuilder(
+                  animation: controller,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(
+                      (Curves.easeInOut.transform(controller.value) * 2 - 1) *
+                          constraints.maxWidth,
+                      0,
+                    ),
+                    child: child,
                   ),
-                  child: child,
-                ),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        SkeletonColors.sweepEdge,
-                        SkeletonColors.sweepCentre,
-                        SkeletonColors.sweepEdge,
-                        Colors.transparent,
-                      ],
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          SkeletonColors.sweepEdge,
+                          SkeletonColors.sweepCentre,
+                          SkeletonColors.sweepEdge,
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );

@@ -14,7 +14,7 @@ The registry in `example/lib/pages/stories/registry.dart` owns executable page p
 - TimePicker: controlled nullable value or explicit uncontrolled constructor; pending preview, confirmation, step values, controlled open state.
 - Rate: controlled/uncontrolled value, preview, keyboard, clear/read-only.
 - Modal: reference game/normal surfaces and route-based dismissal.
-- Skeleton: paragraph rows share one full-block sweep. A short rowWidths list repeats its last fraction; an empty list uses full width. Loading=false preserves the caller child; absent child retains the placeholder.
+- Skeleton: paragraph rows share one full-block sweep, which pauses while the placeholder is scrolled out of view. A short rowWidths list repeats its last fraction; an empty list uses full width. Loading=false preserves the caller child; absent child retains the placeholder.
 - Typewriter / CodeBlock: placeholders and reduced motion; grapheme-safe explicit rich text; syntax display and clipboard lifecycle.
 - Time / Countdown: instance-owned timers, injectable clock, deadline-based remaining time, one completion per deadline. Time has a clock-card and a game HUD variant with token-formatted weekday/date; Countdown has optional colour reminders and a final-seconds shake.
 - Background: 19 reference wallpapers; only paints behind content. Scene assets shared with Progress.

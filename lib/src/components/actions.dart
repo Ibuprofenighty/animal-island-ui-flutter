@@ -399,12 +399,14 @@ class _ButtonBusyIconState extends State<_ButtonBusyIcon>
   }
 
   @override
-  Widget build(BuildContext context) => RotationTransition(
-    turns: turns,
-    child: const IslandIcon(
-      IslandGlyph.donut,
-      size: 28,
-      color: ButtonColors.busyGlyphInk,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: RotationTransition(
+      turns: turns,
+      child: const IslandIcon(
+        IslandGlyph.donut,
+        size: 28,
+        color: ButtonColors.busyGlyphInk,
+      ),
     ),
   );
 }

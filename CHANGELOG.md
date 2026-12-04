@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Behaviour change, Skeleton:** the sweep pauses while the placeholder is scrolled out of its viewport or off the screen and resumes when it is shown again, as Countdown shake and the ocean wave already do.
+- **Performance:** Cursor movement repaints one overlay layer instead of rebuilding the cursor host; Time rebuilds when the minute or date changes, and the colon blink repaints only the colon; the busy indicators of Button, Switch, Table and Upload, the Countdown surface, the Skeleton sweep and the ocean wave paint in their own layers. No public API changed. None of this was profiled: there is no frame-time measurement before or after, on the web or on a device.
+- **Gallery:** the sidebar NEW badges share one clock that stops on the home page; the home page decorations move as cached layers; the Icon page mounts the glyphs of the rows near the viewport and keeps every tile's name and size in place.
+
 ## 0.4.0 — accessibility and performance pass (2026-11-25)
 
 The reference has none of the behaviours marked *owner decision*; they were kept on 2026-11-25 (`docs/DESIGN.md#owner-decisions-2026-11-25`).

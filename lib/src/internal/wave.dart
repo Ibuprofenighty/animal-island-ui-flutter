@@ -68,9 +68,11 @@ class _OceanWaveState extends State<OceanWave>
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: IgnorePointer(
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _OceanWavePainter(controller, widget.color),
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _OceanWavePainter(controller, widget.color),
+          ),
         ),
       ),
     );
