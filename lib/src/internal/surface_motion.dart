@@ -7,6 +7,26 @@ Offset snapToDevicePixels(Offset offset, double devicePixelRatio) => Offset(
   (offset.dy * devicePixelRatio).roundToDouble() / devicePixelRatio,
 );
 
+/// Resampling for a surface moved by [transform].
+///
+/// A filtered transform draws its child into an offscreen layer in every
+/// frame. That keeps glyphs and edges on one pixel phase while the surface
+/// sits between device pixels, and is wasted work once it lies on whole
+/// device pixels without scaling (every unmoved surface does), where the
+/// child paints directly with the same result.
+FilterQuality? motionFilter(Matrix4 transform, double devicePixelRatio) {
+  final m = transform.storage;
+  final dx = m[12] * devicePixelRatio, dy = m[13] * devicePixelRatio;
+  final rests =
+      dx == dx.roundToDouble() &&
+      dy == dy.roundToDouble() &&
+      m[0] == 1 &&
+      m[5] == 1 &&
+      m[1] == 0 &&
+      m[4] == 0;
+  return rests ? null : FilterQuality.low;
+}
+
 /// Moves one readable surface. Never fades, clones, or inspects its contents.
 /// The caller owns visibility, timers, focus, and the animation timeline.
 class SurfaceMotion extends StatelessWidget {
@@ -36,11 +56,18 @@ class SurfaceMotion extends StatelessWidget {
     final t = MediaQuery.disableAnimationsOf(context) ? 1.0 : progress;
     final scale = pulse ? bounce(t) : beginScale + (1 - beginScale) * t;
     final translation = offset * (1 - t);
+    final transform = Matrix4.translationValues(
+      translation.dx,
+      translation.dy,
+      0,
+    )..scaleByDouble(scale, scale, 1, 1);
     return Transform(
-      transform: Matrix4.translationValues(translation.dx, translation.dy, 0)
-        ..scaleByDouble(scale, scale, 1, 1),
+      transform: transform,
       alignment: alignment,
-      filterQuality: FilterQuality.low,
+      filterQuality: motionFilter(
+        transform,
+        MediaQuery.devicePixelRatioOf(context),
+      ),
       child: child,
     );
   }

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../internal/action_surface.dart';
 import '../internal/focus_outline.dart';
+import '../internal/surface_motion.dart';
 import '../foundation/recipes/code_block.dart';
 import '../foundation/recipes/cursor.dart';
 import '../foundation/theme.dart';
@@ -394,7 +395,10 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
                       curve: const Cubic(.4, 0, .2, 1),
                       builder: (_, dy, child) => Transform(
                         transform: Matrix4.translationValues(0, dy, 0),
-                        filterQuality: FilterQuality.low,
+                        filterQuality: motionFilter(
+                          Matrix4.translationValues(0, dy, 0),
+                          MediaQuery.devicePixelRatioOf(context),
+                        ),
                         child: child,
                       ),
                       child: Container(

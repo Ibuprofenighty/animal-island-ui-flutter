@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/recipes/divider.dart';
+import '../internal/static_raster.dart';
 import '../internal/wave.dart';
 
 /// Line style of an [IslandDivider] without an icon.
@@ -70,34 +71,37 @@ class IslandDivider extends StatelessWidget {
               final count = (constraints.maxWidth / (iconSize + iconGap))
                   .floor()
                   .clamp(1, 1 << 30);
+              // A full row of small vector glyphs is kept as one image.
               return ClipRect(
-                child: SizedBox(
-                  height: iconSize,
-                  child: OverflowBox(
-                    alignment: Alignment.centerLeft,
-                    minWidth: 0,
-                    maxWidth: count * iconSize + (count - 1) * iconGap,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < count; i++) ...[
-                          SizedBox(
-                            width: iconSize,
-                            height: iconSize,
-                            child: iconBuilder!(context),
-                          ),
-                          if (i < count - 1)
+                child: StaticRaster(
+                  child: SizedBox(
+                    height: iconSize,
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 0,
+                      maxWidth: count * iconSize + (count - 1) * iconGap,
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < count; i++) ...[
                             SizedBox(
-                              width: iconGap,
-                              child: Center(
-                                child: Container(
-                                  width: 4,
-                                  height: 2,
-                                  color: DividerColors.iconGap,
+                              width: iconSize,
+                              height: iconSize,
+                              child: iconBuilder!(context),
+                            ),
+                            if (i < count - 1)
+                              SizedBox(
+                                width: iconGap,
+                                child: Center(
+                                  child: Container(
+                                    width: 4,
+                                    height: 2,
+                                    color: DividerColors.iconGap,
+                                  ),
                                 ),
                               ),
-                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

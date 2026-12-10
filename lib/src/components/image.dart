@@ -1,5 +1,6 @@
 import '../foundation/dialog_route.dart';
 import '../internal/focus_outline.dart';
+import '../internal/static_raster.dart';
 import '../foundation/recipes/image.dart';
 import '../foundation/theme.dart';
 import '../internal/owned_route.dart';
@@ -284,8 +285,14 @@ class _IslandImageState extends State<IslandImage> {
           const Positioned.fill(
             child: Padding(
               padding: const EdgeInsets.all(14),
+              // One dot every 4px over the whole photo: kept as an image.
               child: IgnorePointer(
-                child: CustomPaint(painter: const _Halftone()),
+                child: StaticRaster(
+                  child: CustomPaint(
+                    painter: const _Halftone(),
+                    child: SizedBox.expand(),
+                  ),
+                ),
               ),
             ),
           ),
@@ -454,27 +461,26 @@ class _IslandImageState extends State<IslandImage> {
 }
 
 Path _stampPath(Size size) {
-  var path = Path()..addRect(Offset.zero & size);
+  // Every hole goes into one path and is cut out with a single path
+  // operation. The web engine replays a clip layer's path operations in each
+  // frame, so one cut per hole made a still stamp cost time on every frame.
+  final holes = Path();
   // Centered CSS repeat tiles can put partial holes beyond a corner.
   double firstCenter(double extent) =>
       ((-5 - extent / 2) / 16).ceil() * 16 + extent / 2;
   for (double x = firstCenter(size.width); x <= size.width + 5; x += 16) {
     for (final y in [0.0, size.height])
-      path = Path.combine(
-        PathOperation.difference,
-        path,
-        Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: 5)),
-      );
+      holes.addOval(Rect.fromCircle(center: Offset(x, y), radius: 5));
   }
   for (double y = firstCenter(size.height); y <= size.height + 5; y += 16) {
     for (final x in [0.0, size.width])
-      path = Path.combine(
-        PathOperation.difference,
-        path,
-        Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: 5)),
-      );
+      holes.addOval(Rect.fromCircle(center: Offset(x, y), radius: 5));
   }
-  return path;
+  return Path.combine(
+    PathOperation.difference,
+    Path()..addRect(Offset.zero & size),
+    holes,
+  );
 }
 
 class _StampClip extends CustomClipper<Path> {

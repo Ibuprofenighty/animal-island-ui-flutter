@@ -10,6 +10,7 @@ import 'stories/registry.dart';
 import 'stories/skill_story.dart';
 import 'home.dart';
 import '../shared/palette.dart';
+import '../shared/static_paint.dart';
 
 class GalleryPage extends StatefulWidget {
   const GalleryPage({
@@ -468,10 +469,10 @@ class _GalleryPageState extends State<GalleryPage>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      // About eight thousand dots that never change: kept as
+                      // an image, so a frame elsewhere does not redraw them.
                       const Positioned.fill(
-                        child: RepaintBoundary(
-                          child: CustomPaint(painter: _GalleryDots()),
-                        ),
+                        child: StaticPaint(painter: _GalleryDots()),
                       ),
                       if (_preview != null)
                         Positioned.fill(
@@ -869,8 +870,9 @@ class _NewBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The pulse repeats indefinitely; isolate it so each tick repaints only
-    // the badge layer, not the sidebar or page.
+    // The pulse repeats indefinitely. The outer boundary keeps a tick from
+    // repainting the sidebar; the inner one keeps the badge's own picture, so
+    // a tick only moves a layer.
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: pulse,
@@ -879,45 +881,47 @@ class _NewBadge extends StatelessWidget {
           final rise = Curves.easeInOut.transform(t < .5 ? t * 2 : 2 - t * 2);
           return Transform.scale(scale: 1 + .08 * rise, child: child);
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-          decoration: BoxDecoration(
-            color: active ? GalleryPalette.newBadgeActive : null,
-            gradient: active
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      IslandColorway.red.accent,
-                      GalleryPalette.newBadgeGradientEnd,
-                    ],
-                  ),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: active
-                    ? GalleryPalette.newBadgeShadowActive
-                    : GalleryPalette.newBadgeShadow,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Text(
-            'NEW',
-            strutStyle: const StrutStyle(
-              fontSize: 9,
-              height: 14 / 9,
-              forceStrutHeight: true,
+        child: RepaintBoundary(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            decoration: BoxDecoration(
+              color: active ? GalleryPalette.newBadgeActive : null,
+              gradient: active
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        IslandColorway.red.accent,
+                        GalleryPalette.newBadgeGradientEnd,
+                      ],
+                    ),
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: active
+                      ? GalleryPalette.newBadgeShadowActive
+                      : GalleryPalette.newBadgeShadow,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
-            style: TextStyle(
-              fontSize: 9,
-              height: 14 / 9,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .6,
-              color: active
-                  ? IslandTokens.light.dangerText
-                  : IslandTokens.light.onDanger,
+            child: Text(
+              'NEW',
+              strutStyle: const StrutStyle(
+                fontSize: 9,
+                height: 14 / 9,
+                forceStrutHeight: true,
+              ),
+              style: TextStyle(
+                fontSize: 9,
+                height: 14 / 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .6,
+                color: active
+                    ? IslandTokens.light.dangerText
+                    : IslandTokens.light.onDanger,
+              ),
             ),
           ),
         ),

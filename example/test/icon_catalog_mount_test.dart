@@ -17,8 +17,8 @@ void main() {
     view.resetDevicePixelRatio();
   });
 
-  testWidgets('Icon catalog mounts glyphs for the rows near the viewport and '
-      'follows scrolling to the last tile', (t) async {
+  testWidgets('Icon catalog mounts a row of glyphs when it nears the viewport '
+      'and keeps it mounted afterwards', (t) async {
     t.view.physicalSize = const Size(1440, 1000);
     t.view.devicePixelRatio = 1;
     await t.pumpWidget(
@@ -72,7 +72,8 @@ void main() {
     await t.ensureVisible(find.text(last));
     await t.pumpAndSettle();
     expect(glyphIn(last), findsOneWidget);
-    expect(glyphIn(first), findsNothing);
+    // A row that was mounted is not torn down again while scrolling.
+    expect(glyphIn(first), findsOneWidget);
     expect(t.getSize(tile(last)), before);
     expect(t.takeException(), isNull);
   });
