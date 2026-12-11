@@ -5,6 +5,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
 import '../../shared/palette.dart';
+import '../../shared/static_paint.dart';
 
 const _palettes = <(IslandPalette, String, String, IslandColorway)>[
   (IslandPalette.green, '默认绿', 'default', IslandColorway.green),
@@ -236,12 +237,17 @@ class _TitleDemoBox extends StatelessWidget {
           width: IslandTheme.borderWidth(context, 1.5),
         ),
       ),
-      child: CustomPaint(
-        painter: _TitleDots(colors.$2, colors.$3),
-        child: Padding(
-          padding: const EdgeInsets.all(40),
-          child: Align(alignment: Alignment.centerLeft, child: child),
-        ),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: StaticPaint(painter: _TitleDots(colors.$2, colors.$3)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(40),
+            child: Align(alignment: Alignment.centerLeft, child: child),
+          ),
+        ],
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../internal/action_surface.dart';
 import '../internal/active_stack.dart';
 import '../internal/light_surface_scope.dart';
 import '../internal/focus_outline.dart';
+import '../internal/surface_motion.dart';
 import '../foundation/localizations.dart';
 import '../foundation/recipes/carousel.dart';
 
@@ -347,7 +348,16 @@ class _IslandCarouselState<T extends Object> extends State<IslandCarousel<T>> {
                                       curve: _ease,
                                       builder: (_, offset, child) =>
                                           Transform.translate(
-                                            filterQuality: FilterQuality.low,
+                                            filterQuality: motionFilter(
+                                              Matrix4.translationValues(
+                                                offset,
+                                                0,
+                                                0,
+                                              ),
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ),
+                                            ),
                                             offset: Offset(offset, 0),
                                             child: child,
                                           ),

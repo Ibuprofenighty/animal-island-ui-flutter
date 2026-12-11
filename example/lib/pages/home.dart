@@ -829,7 +829,11 @@ class _FeatureState extends State<_Feature>
       curve: Curves.ease,
       builder: (_, lift, child) => Transform(
         transform: Matrix4.translationValues(0, -4 * lift, 0),
-        filterQuality: FilterQuality.low,
+        // Resample only between device pixels; an unmoved card paints
+        // directly.
+        filterQuality: _onDevicePixel(-4 * lift, context)
+            ? null
+            : FilterQuality.low,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
@@ -1071,4 +1075,9 @@ class _ScrollHintArrow extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScrollHintArrow old) => false;
+}
+
+bool _onDevicePixel(double offset, BuildContext context) {
+  final device = offset * MediaQuery.devicePixelRatioOf(context);
+  return device == device.roundToDouble();
 }

@@ -126,9 +126,11 @@ final List<IslandGlyph> _sortedGlyphs = List<IslandGlyph>.unmodifiable(
     ..sort((a, b) => '${a.name}Icon'.compareTo('${b.name}Icon')),
 );
 
-/// Mounts SVG glyphs only for rows near the ancestor scroll viewport, keeping
-/// every tile's text and geometry in place without synchronously decoding all
-/// 936 SVGs when `/icon` opens.
+/// Lays the catalogue out as rows that each paint into their own layer, and
+/// mounts a row's SVG glyphs the first time it comes near the ancestor scroll
+/// viewport. A mounted row stays mounted, so scrolling neither rebuilds nor
+/// relays out the grid, and `/icon` still opens without decoding every glyph.
+/// Tile text and geometry are in place from the first frame.
 class _IconGrid extends StatefulWidget {
   const _IconGrid({required this.columns, required this.tileWidth});
   final int columns;
@@ -138,24 +140,25 @@ class _IconGrid extends StatefulWidget {
 }
 
 class _IconGridState extends State<_IconGrid> {
-  static const _estimatedRowPitch = 136.0;
   static const _bufferRows = 4;
 
   ScrollPosition? _position;
-  int _firstRow = 0;
-  int _lastRow = 10;
   bool _pendingMeasure = false;
+  late List<ValueNotifier<bool>> _rows = _newRows();
 
   int get _rowCount => (_sortedGlyphs.length / widget.columns).ceil();
+
+  List<ValueNotifier<bool>> _newRows() =>
+      List.generate(_rowCount, (_) => ValueNotifier(false));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final next = Scrollable.maybeOf(context)?.position;
     if (_position != next) {
-      _position?.removeListener(_onScroll);
+      _position?.removeListener(_mountVisibleRows);
       _position = next;
-      _position?.addListener(_onScroll);
+      _position?.addListener(_mountVisibleRows);
     }
     _scheduleMeasure();
   }
@@ -163,74 +166,96 @@ class _IconGridState extends State<_IconGrid> {
   @override
   void didUpdateWidget(_IconGrid old) {
     super.didUpdateWidget(old);
+    if (old.columns != widget.columns) {
+      // Rows hold different glyphs now; mounted glyphs stay mounted.
+      final mounted = <int>{
+        for (var row = 0; row < _rows.length; row++)
+          if (_rows[row].value)
+            for (var i = 0; i < old.columns; i++) row * old.columns + i,
+      };
+      for (final row in _rows) {
+        row.dispose();
+      }
+      _rows = _newRows();
+      for (final index in mounted) {
+        if (index < _sortedGlyphs.length) {
+          _rows[index ~/ widget.columns].value = true;
+        }
+      }
+    }
     if (old.columns != widget.columns || old.tileWidth != widget.tileWidth) {
       _scheduleMeasure();
     }
   }
-
-  void _onScroll() => _updateVisibleRows();
 
   void _scheduleMeasure() {
     if (_pendingMeasure) return;
     _pendingMeasure = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pendingMeasure = false;
-      if (mounted) _updateVisibleRows();
+      if (mounted) _mountVisibleRows();
     });
   }
 
-  void _updateVisibleRows() {
+  void _mountVisibleRows() {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.attached || !box.hasSize) return;
-    final scrollable = Scrollable.maybeOf(context);
-    final viewport = scrollable?.context.findRenderObject() as RenderBox?;
-    final viewportHeight = viewport != null && viewport.hasSize
+    final viewport =
+        Scrollable.maybeOf(context)?.context.findRenderObject() as RenderBox?;
+    final inViewport = viewport != null && viewport.attached;
+    final viewportHeight = inViewport
         ? viewport.size.height
         : MediaQuery.sizeOf(context).height;
-    final topInViewport = viewport != null && viewport.attached
-        ? box.localToGlobal(Offset.zero, ancestor: viewport).dy
-        : box.localToGlobal(Offset.zero).dy;
-    final rows = _rowCount;
-    final rowPitch = rows > 0 && box.size.height > 0
-        ? (box.size.height + 14) / rows
-        : _estimatedRowPitch;
-    final visibleTop = math.max(0.0, -topInViewport);
-    final visibleBottom = math.max(0.0, viewportHeight - topInViewport);
-    final nextFirst = ((visibleTop / rowPitch).floor() - _bufferRows)
-        .clamp(0, math.max(0, rows - 1))
-        .toInt();
-    final nextLast = ((visibleBottom / rowPitch).ceil() + _bufferRows)
-        .clamp(0, math.max(0, rows - 1))
-        .toInt();
-    if (nextFirst != _firstRow || nextLast != _lastRow) {
-      setState(() {
-        _firstRow = nextFirst;
-        _lastRow = nextLast;
-      });
+    final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+    final rows = _rows.length;
+    if (rows == 0 || box.size.height <= 0) return;
+    final rowPitch = (box.size.height + 14) / rows;
+    final first = ((-top / rowPitch).floor() - _bufferRows).clamp(0, rows - 1);
+    final last = (((viewportHeight - top) / rowPitch).ceil() + _bufferRows)
+        .clamp(0, rows - 1);
+    for (var row = first; row <= last; row++) {
+      _rows[row].value = true;
     }
   }
 
   @override
   void dispose() {
-    _position?.removeListener(_onScroll);
+    _position?.removeListener(_mountVisibleRows);
+    for (final row in _rows) {
+      row.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final cols = widget.columns;
-    final start = _firstRow * cols;
-    final end = (_lastRow + 1) * cols;
-    return Wrap(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 14,
-      runSpacing: 14,
       children: [
-        for (var i = 0; i < _sortedGlyphs.length; i++)
-          SizedBox(
-            width: widget.tileWidth,
-            child: _IconTile(
-              _sortedGlyphs[i],
-              mountGlyph: i >= start && i < end,
+        for (var row = 0; row < _rows.length; row++)
+          RepaintBoundary(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _rows[row],
+              builder: (_, mountGlyphs, _) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  for (
+                    var i = row * cols;
+                    i < math.min((row + 1) * cols, _sortedGlyphs.length);
+                    i++
+                  )
+                    SizedBox(
+                      width: widget.tileWidth,
+                      child: _IconTile(
+                        _sortedGlyphs[i],
+                        mountGlyph: mountGlyphs,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
       ],
@@ -264,9 +289,11 @@ class _IconTileState extends State<_IconTile> {
     final content = Column(
       spacing: 8,
       children: [
-        widget.mountGlyph
-            ? IslandIcon(widget.glyph, size: 45)
-            : const SizedBox.square(dimension: 45),
+        // Tight constraints keep a glyph mount from relaying out the row.
+        SizedBox.square(
+          dimension: 45,
+          child: widget.mountGlyph ? IslandIcon(widget.glyph, size: 45) : null,
+        ),
         Text(
           '${title}Icon',
           maxLines: 1,
@@ -321,7 +348,11 @@ class _IconTileState extends State<_IconTile> {
         curve: Curves.ease,
         builder: (_, matrix, child) => Transform(
           transform: matrix,
-          filterQuality: FilterQuality.low,
+          // Resample only between device pixels; an unmoved tile paints
+          // directly.
+          filterQuality: _onDevicePixel(matrix.storage[13], context)
+              ? null
+              : FilterQuality.low,
           child: child,
         ),
         child: AnimatedContainer(
@@ -342,6 +373,11 @@ class _IconTileState extends State<_IconTile> {
       child: tile,
     );
   }
+}
+
+bool _onDevicePixel(double offset, BuildContext context) {
+  final device = offset * MediaQuery.devicePixelRatioOf(context);
+  return device == device.roundToDouble();
 }
 
 final RegExp _cjkPattern = RegExp(r'[\u3400-\u9fff]');

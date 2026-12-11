@@ -29,6 +29,17 @@ void main() {
     }
   });
   runApp(const IslandGallery());
+  if (kIsWeb) {
+    // A browser page has no status or navigation bar to restyle. Left on, the
+    // framework searches the layer tree for an overlay style after every
+    // frame, and on the web each clip path it passes is rebuilt for the test.
+    // The view exists once the app is attached.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final view in WidgetsBinding.instance.renderViews) {
+        view.automaticSystemUiAdjustment = false;
+      }
+    });
+  }
 }
 
 class IslandGallery extends StatefulWidget {

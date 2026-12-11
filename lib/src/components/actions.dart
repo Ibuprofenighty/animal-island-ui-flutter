@@ -10,6 +10,7 @@ import '../internal/action_surface.dart';
 import '../internal/content_scope.dart';
 import '../internal/light_surface_scope.dart';
 import '../internal/focus_outline.dart';
+import '../internal/surface_motion.dart';
 import '../foundation/dashed_border.dart';
 
 /// Visual emphasis variants for [IslandButton].
@@ -265,7 +266,10 @@ class IslandButton extends StatelessWidget {
           curve: const Cubic(.4, 0, .2, 1),
           builder: (_, matrix, child) => Transform(
             transform: matrix,
-            filterQuality: FilterQuality.low,
+            filterQuality: motionFilter(
+              matrix,
+              MediaQuery.devicePixelRatioOf(context),
+            ),
             child: child,
           ),
           child: AnimatedContainer(

@@ -5,9 +5,11 @@ import '../foundation/theme.dart';
 import '../foundation/colorway.dart';
 import '../foundation/dashed_border.dart';
 import '../internal/dot_pattern.dart';
+import '../internal/static_raster.dart';
 import '../internal/content_scope.dart';
 import '../internal/action_surface.dart';
 import '../internal/light_surface_scope.dart';
+import '../internal/surface_motion.dart';
 
 enum IslandCardVariant { normal, dashed }
 
@@ -274,7 +276,7 @@ class IslandCard extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: radius,
-              child: CustomPaint(
+              child: _Patterned(
                 painter: patterned
                     ? DotPatternPainter(
                         largeDot: roles.largeDot,
@@ -312,7 +314,10 @@ class IslandCard extends StatelessWidget {
         curve: Curves.ease,
         builder: (_, matrix, child) => Transform(
           transform: matrix,
-          filterQuality: FilterQuality.low,
+          filterQuality: motionFilter(
+            matrix,
+            MediaQuery.devicePixelRatioOf(context),
+          ),
           child: child,
         ),
         child: cardSurface,
@@ -330,4 +335,14 @@ class IslandCard extends StatelessWidget {
       builder: (_, states) => paint(states),
     );
   }
+}
+
+/// The card's dot pattern, kept as an image; a plain card adds nothing.
+class _Patterned extends StatelessWidget {
+  const _Patterned({required this.painter, required this.child});
+  final CustomPainter? painter;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) =>
+      painter == null ? child : StaticBackdrop(painter: painter!, child: child);
 }

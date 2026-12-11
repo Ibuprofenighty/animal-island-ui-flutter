@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../foundation/background_type.dart';
 import '../internal/background_painter.dart';
+import '../internal/static_raster.dart';
 
 /// Paints behind the child; never rewrites child styles or intercepts input.
 class IslandBackground extends StatelessWidget {
@@ -27,11 +28,14 @@ class IslandBackground extends StatelessWidget {
     final content = Stack(
       children: [
         Positioned.fill(
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: BackgroundPainter(type),
-              child: scene
-                  ? ExcludeSemantics(
+          // A pattern is thousands of shapes that never change for a type and
+          // size, so it is kept as an image. A scene loads its artwork later
+          // and paints directly.
+          child: scene
+              ? RepaintBoundary(
+                  child: CustomPaint(
+                    painter: BackgroundPainter(type),
+                    child: ExcludeSemantics(
                       child: Transform.scale(
                         scale: sceneScale,
                         child: SvgPicture.asset(
@@ -40,10 +44,17 @@ class IslandBackground extends StatelessWidget {
                           fit: sceneScale == 1 ? BoxFit.cover : BoxFit.fitWidth,
                         ),
                       ),
-                    )
-                  : const SizedBox.expand(),
-            ),
-          ),
+                    ),
+                  ),
+                )
+              : RepaintBoundary(
+                  child: StaticRaster(
+                    child: CustomPaint(
+                      painter: BackgroundPainter(type),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
         ),
         Padding(padding: padding, child: child ?? const SizedBox.expand()),
       ],

@@ -14,6 +14,7 @@ import '../internal/action_surface.dart';
 import '../internal/css_flex.dart';
 import '../internal/css_line_box.dart';
 import '../internal/dot_pattern.dart';
+import '../internal/static_raster.dart';
 import '../internal/focus_outline.dart';
 
 /// Palette of an [IslandCalendarEvent] bar.
@@ -528,7 +529,7 @@ class _IslandCalendarState extends State<IslandCalendar> {
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(border),
-                      child: CustomPaint(
+                      child: StaticBackdrop(
                         painter: const DotPatternPainter(
                           largeDot: CalendarColors.panelLargeDot,
                           smallDot: CalendarColors.panelSmallDot,
