@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:island_gallery/shared/deferred_fonts.dart';
 
 Future<void>? _loaded;
 
-/// Test hosts load exactly the fonts generated from the app/package pubspecs.
-/// This fixture owns no parallel family/weight/asset recipe.
+/// Test hosts load exactly the fonts generated from the app/package pubspecs,
+/// then the ones the app itself loads after its first frame. This fixture
+/// owns no parallel family/weight/asset recipe.
 Future<void> loadGalleryFonts() => _loaded ??= _load();
 
 Future<void> _load() async {
@@ -18,4 +20,5 @@ Future<void> _load() async {
     }
     await loader.load();
   }
+  await loadDeferredGalleryFonts();
 }

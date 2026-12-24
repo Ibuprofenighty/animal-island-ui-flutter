@@ -921,7 +921,7 @@ class _HomeFooterAction extends StatelessWidget {
             fontFamily: 'Nunito',
             // The style replaces the theme label style, so it restates the CJK
             // fallback; without it 组件文档 has no glyphs.
-            fontFamilyFallback: ['IslandGallerySans'],
+            fontFamilyFallback: galleryCjkFallback,
             fontSize: 13,
             fontWeight: FontWeight.w500,
             letterSpacing: 0,

@@ -402,7 +402,7 @@ IslandUpload.uncontrolled(
               'FutureOr<bool> Function(file)?',
               'null',
             ),
-            ('onSelectionError', '当前选择／预检／删除错误；过期操作忽略', 'callback?', 'null'),
+            ('onSelectionError', '当前选择/预检/删除错误；过期操作忽略', 'callback?', 'null'),
             ('label', '辅助技术名称', 'String', '上传文件'),
           ],
         ),

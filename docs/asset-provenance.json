@@ -7816,25 +7816,46 @@
     "prior_private_license_record": "MIT repository; user-confirmed private authorization2026-10-18; public/commercial redistribution not inferred (docs/asset-private-authorization.json)"
   },
   {
-    "path": "example/assets/fonts/IslandGallerySans-400.ttf",
+    "path": "example/assets/fonts/IslandGallerySansFull-400.ttf",
     "sha256": "339ec31757aa4939f57941eeee5cddc7bc20e88a8dee550804e99d4181a3ebfd",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
     "license": "SIL OFL 1.1",
     "transformation": "Renamed subset, static wght=400; original character coverage preserved; see example/assets/fonts/provenance.json and tool/subset_font.py."
   },
   {
-    "path": "example/assets/fonts/IslandGallerySans-500.ttf",
+    "path": "example/assets/fonts/IslandGallerySans-400.ttf",
+    "sha256": "033afd05e7f2a3ce063c92c899b138154e3724815859b6ffa3dca46ed9e32545",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
+    "license": "SIL OFL 1.1",
+    "transformation": "First-paint layer: IslandGallerySansFull-400.ttf with glyphs removed down to the characters the Gallery shows; outlines, metrics and names unchanged. See example/assets/fonts/provenance.json and tool/subset_font.py."
+  },
+  {
+    "path": "example/assets/fonts/IslandGallerySansFull-500.ttf",
     "sha256": "e164612a82f798c36f0ab0695fc1fa42173ba7dbbc7aab8ec705da1dfb730b64",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
     "license": "SIL OFL 1.1",
     "transformation": "Renamed subset, static wght=500; original character coverage preserved; see example/assets/fonts/provenance.json and tool/subset_font.py."
   },
   {
-    "path": "example/assets/fonts/IslandGallerySans-900.ttf",
+    "path": "example/assets/fonts/IslandGallerySans-500.ttf",
+    "sha256": "05d5b10b4c5690380d37636f7ab34df772d6694c4a41b9dc0cc0b212f1cf5eb0",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
+    "license": "SIL OFL 1.1",
+    "transformation": "First-paint layer: IslandGallerySansFull-500.ttf with glyphs removed down to the characters the Gallery shows; outlines, metrics and names unchanged. See example/assets/fonts/provenance.json and tool/subset_font.py."
+  },
+  {
+    "path": "example/assets/fonts/IslandGallerySansFull-900.ttf",
     "sha256": "db6e3a52d080c71dcd7135af56ac07711d4a45a942f0c5a776e6a3146e2e706e",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
     "license": "SIL OFL 1.1",
     "transformation": "Renamed reference700 subset outlines registered900; matching name identity and removed stale STAT avoid synthetic bold for600..900. Glyph coordinates unchanged. See font provenance and tool/subset_font.py."
+  },
+  {
+    "path": "example/assets/fonts/IslandGallerySans-900.ttf",
+    "sha256": "32cb1cd86a8c912834ecf536b4716b16eafd4723f73f8a509c1e0d2e002c96f9",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
+    "license": "SIL OFL 1.1",
+    "transformation": "First-paint layer: IslandGallerySansFull-900.ttf with glyphs removed down to the characters the Gallery shows; outlines, metrics and names unchanged. See example/assets/fonts/provenance.json and tool/subset_font.py."
   },
   {
     "path": "assets/fonts/FiraCode-Variable.ttf",

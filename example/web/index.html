@@ -8,9 +8,55 @@
   <meta name="theme-color" content="#88C9A1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
+  <!-- Start the downloads the first frame waits for while the bootstrap
+       script is still being fetched. tool/prepare_gallery_web.py renames the
+       application script and rewrites its link here. -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="assets/assets/fonts/IslandGallerySans-400.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/IslandGallerySans-500.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/IslandGallerySans-900.ttf" as="fetch" crossorigin>
   <title>Animal Island UI</title>
+  <style>
+    /* Shown until Flutter draws its first frame. Colours are the Gallery's:
+       page is the library palette green781, card and ink are GalleryPalette
+       homeCream and storyInk. */
+    :root { --page: #88C9A1; --card: #FFF9E6; --ink: #725D42; }
+    body { margin: 0; background: var(--page); }
+    #island-splash {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      font: 600 20px/1.4 system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+    #island-splash div {
+      display: grid; justify-items: center; gap: 14px;
+      padding: 28px 40px; border-radius: 24px; background: var(--card);
+    }
+    #island-splash svg { width: 56px; height: 56px; }
+    #island-splash i {
+      display: inline-block; width: 8px; height: 8px; margin: 0 3px;
+      border-radius: 50%; background: var(--ink); opacity: .35;
+      animation: island-splash 1s ease-in-out infinite;
+    }
+    #island-splash i:nth-child(2) { animation-delay: .15s; }
+    #island-splash i:nth-child(3) { animation-delay: .3s; }
+    @keyframes island-splash { 50% { opacity: 1; transform: translateY(-4px); } }
+    @media (prefers-reduced-motion: reduce) { #island-splash i { animation: none; } }
+  </style>
 </head>
-<body style="margin:0;background:#88C9A1">
+<body>
+  <div id="island-splash" role="status" aria-label="Animal Island UI 加载中">
+    <div>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 29C3 13 21 6 32 7c1 17-8 29-22 22ZM8 33 25 15M17 24l-1-7M22 19h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Animal Island UI</span>
+      <span aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('island-splash');
+      if (splash) splash.remove();
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -3,6 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
+/// CJK fallback families of the Gallery text stack, in order.
+///
+/// `IslandGallerySans` holds the characters the Gallery itself shows and is
+/// loaded with the application. `IslandGallerySansFull` has the same faces
+/// with every GB2312 ideograph and arrives after the first frame
+/// (`loadDeferredGalleryFonts`), for text a visitor types.
+const galleryCjkFallback = ['IslandGallerySans', 'IslandGallerySansFull'];
+
 // hhea ascent / descent per 1000 units of the Gallery stack: Nunito first,
 // then the Noto Sans SC CJK fallback (IslandGallerySans).
 const _nunitoAscent = 1.011, _nunitoDescent = .353;
@@ -59,5 +67,5 @@ ThemeData galleryTheme() => IslandTheme.create(fontFamily: 'Nunito').copyWith(
           labelSmall: TextStyle(letterSpacing: 0),
         ),
       )
-      .apply(fontFamilyFallback: const ['IslandGallerySans']),
+      .apply(fontFamilyFallback: galleryCjkFallback),
 );

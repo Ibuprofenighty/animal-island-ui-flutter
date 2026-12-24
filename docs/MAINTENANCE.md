@@ -69,3 +69,5 @@ Historical size/startup proposals were ZIP512KiB, full Web disk60MiB, Windows di
 Current Gallery Home/Carousel presentation and named contrast exceptions follow [the DESIGN authority](DESIGN.md#home-host-and-photo-gradient). This reference is not a new platform acceptance or a global contrast waiver.
 
 首页／轮播的现行呈现规则与具名对比度例外统一引用[DESIGN权威](DESIGN.md#home-host-and-photo-gradient)；此引用不构成新增平台验收或全局对比度豁免。
+
+Gallery fonts and first paint: after changing Gallery or library copy, run `python tool/subset_font.py` (fonttools 4.60.1, no arguments) to rebuild the first-paint CJK faces from the full faces; example/test/first_paint_font_test.dart fails when a CJK character in the sources is missing from them. Pass the Noto Sans SC variable font as an argument only to rebuild the full faces. Measure startup with `node tool/measure_first_paint.mjs example/build/web` after `flutter build web --release --no-web-resources-cdn` and `python tool/prepare_gallery_web.py`.

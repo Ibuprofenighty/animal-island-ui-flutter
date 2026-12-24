@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import 'pages/gallery.dart';
+import 'shared/deferred_fonts.dart';
 import 'shared/theme.dart';
 
 void main() {
@@ -29,6 +30,7 @@ void main() {
     }
   });
   runApp(const IslandGallery());
+  WidgetsBinding.instance.addPostFrameCallback((_) => loadDeferredGalleryFonts());
   if (kIsWeb) {
     // A browser page has no status or navigation bar to restyle. Left on, the
     // framework searches the layer tree for an overlay style after every

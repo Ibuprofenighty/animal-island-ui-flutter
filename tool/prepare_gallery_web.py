@@ -26,6 +26,11 @@ def prepare(directory):
     if html.count('src="flutter_bootstrap.js"') != 1:
         raise ValueError("Expected one bootstrap script in Gallery index")
     html = html.replace('src="flutter_bootstrap.js"', 'src="' + bootstrap_name + '"')
+    # The application script is preloaded by name; keep that link pointing at
+    # the renamed file, or the browser downloads a script nothing runs.
+    if html.count('href="main.dart.js"') != 1:
+        raise ValueError("Expected one application script preload in Gallery index")
+    html = html.replace('href="main.dart.js"', 'href="' + app_name + '"')
     if (root / app_name).exists() or (root / bootstrap_name).exists():
         raise FileExistsError("Use a fresh Flutter build output")
     app.rename(root / app_name)
