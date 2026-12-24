@@ -19,12 +19,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/Arimo-Variable.ttf
+    - assets/fonts/IslandGallerySansFull-400.ttf
+    - assets/fonts/IslandGallerySansFull-500.ttf
+    - assets/fonts/IslandGallerySansFull-900.ttf
     - assets/reference/
     - assets/photos/
   fonts:
-    - family: IslandGalleryControls
-      fonts:
-        - asset: assets/fonts/Arimo-Variable.ttf
     - family: GROBOLD
       fonts:
         - asset: assets/fonts/GROBOLD.ttf

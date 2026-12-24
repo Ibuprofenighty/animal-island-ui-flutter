@@ -102,3 +102,20 @@ Compare the same route, viewport, DPR, fonts, theme, input state and animation p
 Commands and test ownership are documented in [MAINTENANCE](MAINTENANCE.md). Raw logs, source-bound measurements and private review records are stored outside the public product repository; this page publishes the user-relevant boundary without embedding workstation paths or session history. Source changes require fresh evidence for the changed scope.
 
 命令和测试职责见[维护说明](MAINTENANCE.md)。原始日志、源绑定测量和私有审查记录保存在公开产品仓库之外；本页公开使用边界，不嵌入本机路径或会话历史。源码变更后必须按受影响范围重新验证。
+
+## Web first paint (2026-12-24)
+
+Measured with `tool/measure_first_paint.mjs`: local release builds served with gzip, headless Chrome with GPU on one Windows desktop, a fresh profile per cold load, median of 3. This is not the deployed site, another browser or a mobile device.
+
+| Build | Network | Cold first contentful paint | Cold first frame | Bytes before first frame | Warm first frame |
+|---|---|---|---|---|---|
+| main before this change (dart2js, CanvasKit) | 10 Mbit/s, 40 ms | none before the frame | 10.8 s | 8.0 MB (fonts 4.7) | 2.7 s |
+| two font layers, placeholder, preloads | 10 Mbit/s, 40 ms | 0.5 s | 7.6 s | 4.6 MB (fonts 1.3) | 2.7 s |
+| same, one run | unlimited | 0.3 s | 0.7 s | 4.6 MB | 0.5 s |
+| same sources, `--wasm` (skwasm) | 10 Mbit/s, 40 ms | 0.3 s | 4.9 s | 5.4 MB (fonts 1.3) | not read |
+| same, one run | unlimited | not read | 0.4 s | 5.4 MB | 0.24 s |
+
+- The network limit also delays requests answered from the cache; the warm figure under the limit is not a cache measurement.
+- `--wasm` is an experiment only. The deployed Gallery still builds dart2js: `tool/prepare_gallery_web.py` handles that entry point alone, and the frame-cost sampling and the page comparison were done on CanvasKit, not on skwasm.
+- Deferred story parts were not built: the Gallery's own code is 0.24 MB and the library 0.41 MB of the 4.3 MB script (`--dump-info`); the rest is the framework and the Dart runtime.
+

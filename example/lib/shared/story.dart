@@ -605,7 +605,10 @@ class StoryApi extends StatelessWidget {
   /// Reference `ApiTable` `marginTop`.
   static const double spaceBefore = 24;
   static const _headings = ['属性', '说明', '类型', '默认值'];
-  static final _minContentToken = RegExp(r'[⺀-鿿豈-﫿＀-￯]|[^\s⺀-鿿豈-﫿＀-￯]+');
+  static final _minContentToken = RegExp(
+    r'[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]'
+    r'|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]+',
+  );
 
   /// Readable floor of the 说明 column: four CJK characters per line, as the
   /// reference shows at phone width. Below the summed floors the table

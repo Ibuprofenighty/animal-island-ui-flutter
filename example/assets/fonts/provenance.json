@@ -3,21 +3,21 @@
   "upstream_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
   "instances": [
     {
-      "path": "IslandGallerySans-400.ttf",
+      "path": "IslandGallerySansFull-400.ttf",
       "weight": 400,
       "outline_weight": 400,
       "sha256": "339ec31757aa4939f57941eeee5cddc7bc20e88a8dee550804e99d4181a3ebfd",
       "bytes": 2165836
     },
     {
-      "path": "IslandGallerySans-500.ttf",
+      "path": "IslandGallerySansFull-500.ttf",
       "weight": 500,
       "outline_weight": 500,
       "sha256": "e164612a82f798c36f0ab0695fc1fa42173ba7dbbc7aab8ec705da1dfb730b64",
       "bytes": 2164716
     },
     {
-      "path": "IslandGallerySans-900.ttf",
+      "path": "IslandGallerySansFull-900.ttf",
       "weight": 900,
       "outline_weight": 700,
       "sha256": "db6e3a52d080c71dcd7135af56ac07711d4a45a942f0c5a776e6a3146e2e706e",
@@ -28,5 +28,35 @@
   "family": "Island Gallery Sans",
   "coverage": "Gallery and pinned reference source text, ASCII, general punctuation and GB2312 ideographs; not all Unicode",
   "transformation": "Subset reference outlines400/500/700; register bold as900 with matching names and no stale STAT weight so Flutter600..900 renders700 without synthesis. Preserve original coverage.",
-  "tool": "fonttools 4.60.1"
+  "tool": "fonttools 4.60.1",
+  "first_paint": [
+    {
+      "path": "IslandGallerySans-400.ttf",
+      "weight": 400,
+      "outline_weight": 400,
+      "derived_from": "IslandGallerySansFull-400.ttf",
+      "codepoints": 1820,
+      "sha256": "033afd05e7f2a3ce063c92c899b138154e3724815859b6ffa3dca46ed9e32545",
+      "bytes": 497000
+    },
+    {
+      "path": "IslandGallerySans-500.ttf",
+      "weight": 500,
+      "outline_weight": 500,
+      "derived_from": "IslandGallerySansFull-500.ttf",
+      "codepoints": 1820,
+      "sha256": "05d5b10b4c5690380d37636f7ab34df772d6694c4a41b9dc0cc0b212f1cf5eb0",
+      "bytes": 496800
+    },
+    {
+      "path": "IslandGallerySans-900.ttf",
+      "weight": 900,
+      "outline_weight": 700,
+      "derived_from": "IslandGallerySansFull-900.ttf",
+      "codepoints": 1820,
+      "sha256": "32cb1cd86a8c912834ecf536b4716b16eafd4723f73f8a509c1e0d2e002c96f9",
+      "bytes": 496488
+    }
+  ],
+  "first_paint_coverage": "Characters in lib and example/lib Dart sources and the pinned reference sources, ASCII, general and CJK punctuation, full-width forms"
 }

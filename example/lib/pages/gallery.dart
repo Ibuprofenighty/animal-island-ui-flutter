@@ -11,6 +11,7 @@ import 'stories/skill_story.dart';
 import 'home.dart';
 import '../shared/palette.dart';
 import '../shared/static_paint.dart';
+import '../shared/theme.dart';
 
 class GalleryPage extends StatefulWidget {
   const GalleryPage({
@@ -819,7 +820,7 @@ class _MenuItemState extends State<_MenuItem> {
                     ),
                     textStyle: const TextStyle(
                       fontFamily: 'Nunito',
-                      fontFamilyFallback: ['IslandGallerySans'],
+                      fontFamilyFallback: galleryCjkFallback,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),

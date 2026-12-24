@@ -3,6 +3,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
 import '../../shared/palette.dart';
+import '../../shared/theme.dart';
 
 class CursorStory extends StatelessWidget {
   const CursorStory({super.key});
@@ -41,7 +42,7 @@ class CursorStory extends StatelessWidget {
             // the harness, no Arial on Web), so Latin never reached Arimo.
             textStyle: const TextStyle(
               fontFamily: 'IslandGalleryControls',
-              fontFamilyFallback: ['IslandGallerySans'],
+              fontFamilyFallback: galleryCjkFallback,
               fontSize: 13.333333,
               fontWeight: FontWeight.w400,
               height: 1,
@@ -180,7 +181,7 @@ class CursorStory extends StatelessWidget {
                     child: TextField(
                       style: TextStyle(
                         fontFamily: 'IslandGalleryControls',
-                        fontFamilyFallback: const ['IslandGallerySans'],
+                        fontFamilyFallback: galleryCjkFallback,
                         fontSize: 13.333333,
                         height: 15 / 13.333333,
                         color: IslandTokens.light.ink,
@@ -198,7 +199,7 @@ class CursorStory extends StatelessWidget {
                         visualDensity: VisualDensity.standard,
                         hintStyle: TextStyle(
                           fontFamily: 'IslandGalleryControls',
-                          fontFamilyFallback: const ['IslandGallerySans'],
+                          fontFamilyFallback: galleryCjkFallback,
                           fontSize: 13.333333,
                           color: IslandTokens.light.muted,
                         ),

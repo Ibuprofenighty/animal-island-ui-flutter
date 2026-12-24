@@ -250,6 +250,14 @@ The Time colon is a decorative separator: it blinks on the reference 1s step-end
 | Table row focus border / Table 行焦点边框 | Kept at 2px (was 1px); the reference has no row focus style | The library's focus rings are 2px (WCAG 2.4.13 basis) |
 | Gallery sidebar and home footer focus / Gallery 侧栏与首页页脚焦点 | Kept: 2px focus-token border for keyboard focus. Observed on 2026-11-25 in the local upstream build: the reference sidebar entries are plain `div` elements with no tab stop, so there is no reference focus style to match | WCAG 2.4.7 (focus visible) for entries the Gallery makes keyboard reachable |
 
+## Owner decisions / 所有者决定（2026-12-23）
+
+- **Gallery CJK font in two layers.** The first frame carries only the characters the Gallery shows; the GB2312 layer loads after it. For a moment after start, typed characters outside the first layer use the engine's fallback glyphs. The reference demo ships only its own characters; the second layer is kept so visitor input is not limited to demo copy.
+- **Startup placeholder.** `example/web/index.html` shows a static card (leaf mark, product name, three dots) until Flutter's first frame. The reference has no such state: its first frame is its home page. The placeholder is Gallery chrome, not a component.
+
+- **Gallery 中文字体分两层。** 首帧只带 Gallery 自身出现的字符，GB2312 层在首帧之后加载。启动后的短时间内，首层之外的输入字符由引擎回退字形显示。原版示例只带自身用字；保留第二层是为了访客输入不受示例文案限制。
+- **启动占位。** `example/web/index.html` 在 Flutter 首帧前显示静态卡片（叶子标记、产品名、三个点）。原版没有这个状态：它的首帧就是首页。占位属于 Gallery 外壳，不是组件。
+
 ## Deliberate behaviour differences (4.0.0 components) / 有意行为差异（4.0.0 新组件）
 
 | Item | Reference | This library |
