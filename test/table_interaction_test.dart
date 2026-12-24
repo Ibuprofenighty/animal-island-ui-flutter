@@ -280,7 +280,7 @@ void main() {
       await mouse.addPointer(location: const Offset(700, 400));
       await mouse.moveTo(bounds.center);
       await t.pump();
-      expect(await pixel(), 0xd6f0ea);
+      expect(await pixel(), 0xece4cc);
       expect(t.getRect(rows().at(2)), bounds);
       await mouse.moveTo(const Offset(700, 400));
       await t.pump();

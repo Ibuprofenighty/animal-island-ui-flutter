@@ -77,6 +77,22 @@ The 0.4.0 accessibility and performance pass (2026-11-25) changed behaviour the 
 
 0.4.0 的无障碍与性能改动（2026-11-25）引入了参考实现没有的行为；每一项都是所有者决定（见[设计文档](DESIGN.md#owner-decisions-2026-11-25)），均不构成一致性结论。在该状态下 `tool/verify.py --builds` 通过，六个 Windows 引擎入口在保持显示器开启的条件下重跑并通过（gallery、select_button_followup、motion_coverage、catalog_geometry_native、english_copy、tag_close）。未验证：性能改动没有在设备上做性能分析；绘制改动（Chart 图层范围与重绘规则、点阵背景、sprinkles）没有与参考逐像素比较，截图采集未重跑；键盘、文字缩放、减少动态效果与从右到左的改动只有组件测试覆盖，没有经过读屏器或人工走查。状态不变。
 
+## Reference comparison (4.1.1 round) / 参考对比（4.1.1 轮，2026-12-24）
+
+Compared a local build of the 4.1.1 demo with a local release web build of this Gallery, side by side in headless Chrome at 1440x1000 and partly at 375x812, in still states. The differences found were then checked against the reference source and computed styles, not against the screenshots alone. This is a list of what was looked at, not a parity claim.
+
+- Closed: the Icon row pitch (138px), the word cloud and ring centre baselines, the Home version badge height, the Table hobby pills, the fill of an active candle tool, the underline offset of the chart links, the required mark in the Chart and Scrollbar API tables, the Scrollbar thumb at rounded corners, the lines of the default Chart tooltip, the 查看数据 marker, the focus left behind after the last undo by pointer, and the gap between an Input prefix and its text. After the changes, the word cloud, the ring, a locked column tooltip, the toolbar, the links, the pills and the scrollbar were looked at again in a new local web build at 1440x1000; the others are held by tests only.
+- Not a difference: the Select option pitch is 41px in both.
+- Open, read from screenshots: the Tabs state dot sits about 1px lower (the reference takes `●` and `○` from a system font, the Gallery from its bundled font); the Home title block sits about 7px higher and its subtitle lines are about 2px further apart; text on several pages is up to 1px off vertically, Select options among them.
+- Not covered: the dark theme, the Windows build, touch input, motion, and on the 39 lower-priority routes their popups, code blocks and API tables.
+
+以 4.1.1 示例的本地构建对照本 Gallery 的本地 Web release 构建，在无头 Chrome 中并排比较静止状态，视口 1440x1000，部分为 375x812；发现的差异再以参考源码与计算样式核对，不只凭截图。以下仅列出看过的范围，不声明与参考一致。
+
+- 已关闭：图标行距（138px）、词云与环形图中心文字基线、首页版本徽标高度、表格爱好标签、已启用 K 线工具的填色、图表链接下划线偏移、Chart 与 Scrollbar API 表必填标记、滚动条滑块在圆角处的端头、图表默认提示框的行高、“查看数据”三角标记、用指针撤销最后一条趋势线后残留的焦点、输入框前缀与文字的间距。修改后在新的本地 Web 构建中以 1440x1000 复看了词云、环形图、锁定的柱状图提示框、工具栏、链接、爱好标签和滚动条；其余仅由测试保证。
+- 并非差异：两边 Select 选项间距均为 41px。
+- 未关闭（读自截图）：Tabs 状态圆点约低 1px（参考的 `●`、`○` 取自系统字体，Gallery 取自内置字体）；首页标题整体约高 7px，副标题行距约大 2px；多个页面的文字有不超过 1px 的纵向偏差，Select 选项也在其中。
+- 未覆盖：深色主题、Windows 构建、触摸输入、动效，以及 39 个低优先级路由的弹层、代码块与 API 表。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |
@@ -87,7 +103,7 @@ The 0.4.0 accessibility and performance pass (2026-11-25) changed behaviour the 
 | Packaged onsite use | Fresh package hashes and builds do not replace a new mouse/keyboard/hover/performance run of those binaries. / 新包校验与构建不能替代对应二进制现场复测。 |
 | Notification/Tooltip motion | Entry/exit translation rounds to whole device pixels (2026-11-13). The unchanged 0.25 oracle passes in the Flutter test host for all 42 cases (pixel ratios 1 and 1.25, three sample times) and on the Windows engine for the 20 cases its native entry registers (pixel ratio 1, one 16ms sample). Native pixel ratio 1.25 and the remaining sample times were not run on the engine; the earlier 18 failed measurements remain historical evidence. / 位移按整设备像素取整。测试宿主下 42 项（像素比 1、1.25，三个采样时刻）在原 0.25 阈值内全部通过；Windows 引擎下原生入口登记的 20 项（像素比 1，16ms 单次采样）全部通过。引擎上未跑像素比 1.25 与其余采样时刻；此前 18 项失败保留为历史证据。 |
 | Full performance | No quiet-load, all-component, all-state, all-platform 60fps certification. / 未证明低负载及全组件、全状态、全平台 60fps。 |
-| Icon paint (709 glyphs of the 1.14.0 step; the 228 added by 1.17.0 are measured only, with 42 roles and `rope` kept by owner decision) | The outcomes of the 2026-11-17 and 2026-11-18 icon rules are measured and were accepted by the owner as a set on 2026-11-19, not glyph by glyph, including role-carried decisions on redrawn geometry such as the owl and penguin eyes ([DESIGN](DESIGN.md#owner-decisions-2026-11-18)). No role is held: the five red negation slashes are `#E46C4F`, which still measures 1.66:1 on the light canvas, and 15 roles keep upstream paint by owner decision ([DESIGN](DESIGN.md#owner-decisions-2026-11-18)). / 图标配色结果仅为实测，未做目视审查；重绘几何上沿用的角色决定（如猫头鹰、企鹅的眼睛）待所有者确认。没有搁置角色：五条红色否定斜线为 `#E46C4F`，在浅色画布上仍仅 1.66:1；15 项角色按所有者决定保留上游配色。 |
+| Icon paint (709 glyphs of the 1.14.0 step; the 228 added by 1.17.0 and the 9 added and 45 redrawn by 1.18.0 are measured only, with 42 roles and `rope`, and two roles of 1.18.0, kept by owner decision) | The outcomes of the 2026-11-17 and 2026-11-18 icon rules are measured and were accepted by the owner as a set on 2026-11-19, not glyph by glyph, including role-carried decisions on redrawn geometry such as the owl and penguin eyes ([DESIGN](DESIGN.md#owner-decisions-2026-11-18)). No role is held: the five red negation slashes are `#E46C4F`, which still measures 1.66:1 on the light canvas, and 15 roles keep upstream paint by owner decision ([DESIGN](DESIGN.md#owner-decisions-2026-11-18)). / 图标配色结果仅为实测，未做目视审查；重绘几何上沿用的角色决定（如猫头鹰、企鹅的眼睛）待所有者确认。没有搁置角色：五条红色否定斜线为 `#E46C4F`，在浅色画布上仍仅 1.66:1；15 项角色按所有者决定保留上游配色。 |
 
 Screen-reader execution is outside the completed scope; excluded does not mean tested or certified. Semantic contracts and keyboard tests remain maintained. Mobile platforms need separate validation.
 
@@ -115,7 +131,25 @@ Measured with `tool/measure_first_paint.mjs`: local release builds served with g
 | same sources, `--wasm` (skwasm) | 10 Mbit/s, 40 ms | 0.3 s | 4.9 s | 5.4 MB (fonts 1.3) | not read |
 | same, one run | unlimited | not read | 0.4 s | 5.4 MB | 0.24 s |
 
+Deployed site after the change (GitHub Pages, same script and desktop, median of 3). The deployed site was not measured before the change, so there is no deployed before figure, and these rows are not comparable with the local rows above: the server, transport and compression differ.
+
+| Network | Cold first contentful paint | Cold first frame | Bytes before first frame | Warm first frame |
+|---|---|---|---|---|
+| 10 Mbit/s, 40 ms | 0.6 s | 4.9 s | 4.6 MB (fonts 1.3), none to other origins | 1.0 s |
+| unlimited | 0.8 s | 1.8 s | 4.6 MB | 1.0 s |
+
 - The network limit also delays requests answered from the cache; the warm figure under the limit is not a cache measurement.
 - `--wasm` is an experiment only. The deployed Gallery still builds dart2js: `tool/prepare_gallery_web.py` handles that entry point alone, and the frame-cost sampling and the page comparison were done on CanvasKit, not on skwasm.
 - Deferred story parts were not built: the Gallery's own code is 0.24 MB and the library 0.41 MB of the 4.3 MB script (`--dump-info`); the rest is the framework and the Dart runtime.
 
+## Web frame cost at 0.5.0 (2026-12-24)
+
+Measured with `tool/measure_frame_cost.mjs`: two local release builds (main before the 4.1.1 work, and this version), each with the frame-timing define, in headless Chrome with GPU on one Windows desktop at 1440x1000. Every route is opened, left for 2.5 s and sampled idle for 3 s; the two builds are sampled in alternating batches of eight pages. One run, engine build and raster time per frame, not frame delivery on a display, not another browser and not a phone.
+
+| Build | Median build + raster over 65 routes | Worst route |
+|---|---|---|
+| main before this version | 2.47 ms | 6.39 ms |
+| 0.5.0 | 2.57 ms | 4.99 ms |
+
+- The merged Chart page and its type links: raster time went from about 1.0 ms to about 1.3 ms per frame (the type switcher's backdrop strip is always on); the candle type from 1.01 ms to 1.69 ms with all tools open. Build time did not rise.
+- Not covered: the cost while a chart's entry animation runs, while a trend line is being drawn, and while the page scrolls under the sticky switcher.

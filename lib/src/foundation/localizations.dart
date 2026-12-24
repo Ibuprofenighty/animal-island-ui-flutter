@@ -172,6 +172,62 @@ class IslandLocalizations {
   List<String> get chartTableHeaders =>
       _zh ? const ['系列', '项目', '数值'] : const ['Series', 'Item', 'Value'];
 
+  /// Candle chart toolbar name.
+  String get chartCandleTools => _zh ? 'K 线工具' : 'Candlestick tools';
+
+  /// Candle chart switch turning every tool on or off.
+  String get chartAdvancedMode => _zh ? '高级模式' : 'Advanced mode';
+
+  /// Candle chart volume: its tool, plot caption, reading and table column.
+  String get chartVolume => _zh ? '成交量' : 'Volume';
+
+  /// Caption of the volume plot when no candle has a volume.
+  String get chartNoVolume => _zh ? '暂无成交量' : 'No volume';
+
+  /// Candle chart tool drawing the five-period moving average.
+  String get chartMovingAverage => _zh ? 'MA5 均线' : 'MA5 average';
+
+  /// Short name of the moving average: plot key, reading and table column.
+  String get chartMovingAverageShort => 'MA5';
+
+  /// Candle chart tool for drawing trend lines.
+  String get chartDrawing => _zh ? '划线' : 'Drawing';
+
+  /// Name of the trend line actions.
+  String get chartTrendLineTools => _zh ? '趋势线工具' : 'Trend line tools';
+
+  /// Action starting a trend line.
+  String get chartDrawTrendLine => _zh ? '绘制趋势线' : 'Draw trend line';
+
+  /// Action leaving the trend line being drawn.
+  String get chartCancelDrawing => _zh ? '取消划线' : 'Cancel drawing';
+
+  /// Action removing the latest trend line.
+  String get chartUndoTrendLine => _zh ? '撤销趋势线' : 'Undo trend line';
+
+  /// Hint beside the actions while a trend line is being drawn.
+  String get chartDrawingHint => _zh
+      ? '依次点击起点和终点，或用方向键移动、回车确认。'
+      : 'Click the start and the end, or move with the arrow keys and press '
+            'Enter.';
+
+  /// Name of the drawing surface: the point being chosen ([end] or start),
+  /// the candle under the cursor and its formatted price.
+  String chartPickPoint(String name, String price, {required bool end}) => _zh
+      ? '选择${end ? '终点' : '起点'}，$name，价格 $price。方向键移动，回车确认，Esc 取消'
+      : 'Choose the ${end ? 'end' : 'start'}, $name, price $price. Arrow keys '
+            'move, Enter confirms, Esc cancels';
+
+  /// Name of a trend line between two candles and their formatted prices.
+  String chartTrendLine(
+    String from,
+    String fromPrice,
+    String to,
+    String toPrice,
+  ) => _zh
+      ? '趋势线，$from $fromPrice 至 $to $toPrice'
+      : 'Trend line, $from $fromPrice to $to $toPrice';
+
   /// Word chart note when some words do not fit in the plot.
   String get chartWordsOmitted => _zh
       ? '部分词条未能放入当前绘图区，完整数值可展开查看数据。'

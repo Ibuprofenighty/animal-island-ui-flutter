@@ -9,7 +9,9 @@ abstract final class TableColors {
   /// in hue to 3:1, the registered Progress edge value `#039d91` (3.02:1).
   static const spinner = Primitive.teal626;
   static const text = Primitive.brown492;
-  static const rowHover = Primitive.teal935;
+
+  /// Reference 4.1.1 warm sand `#ece4cc`; text stays at 4.92:1.
+  static const rowHover = Primitive.sand919;
   static const rowStripe = Primitive.neutral977A60;
   static const rowRule = Primitive.sand933;
 }

@@ -113,9 +113,19 @@ class _HobbyBackground extends CustomPainter {
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
+    // Reference inline `span` with 4px vertical padding: CSS paints it around
+    // the 16px content area of 12px Nunito (12 above the baseline, 4 below),
+    // not around the 22.4px line, so the pill is 24px tall.
+    const content = 16.0, padding = 4.0;
+    final top = ((14 * 1.6 - content) / 2).floorToDouble();
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(0, -4, size.width, size.height + 4),
+        Rect.fromLTRB(
+          0,
+          top - padding,
+          size.width,
+          size.height - (14 * 1.6 - content - top) + padding,
+        ),
         const Radius.circular(20),
       ),
       Paint()..color = color,

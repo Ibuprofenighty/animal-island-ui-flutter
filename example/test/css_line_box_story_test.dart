@@ -85,8 +85,27 @@ void main() {
     }
     // Each scene: caption 18, margin 4, middle track 24, margin 8, small
     // button 32, then the 14px column gap.
+    // The page opens with the five tone rows: 24px track, 8px margin, 14px
+    // column gap, each track after its label of at least 56px and a 12px gap.
+    final all = find.byType(IslandProgress).evaluate().toList();
+    final tones = [
+      for (final e in all.take(5)) t.getRect(find.byWidget(e.widget)),
+    ];
+    expect([
+      for (final e in all.take(5)) (e.widget as IslandProgress).tone,
+    ], IslandProgressTone.values);
+    for (var i = 1; i < 5; i++) {
+      expect(tones[i].top - tones[i - 1].top, 24 + 8 + 14, reason: 'row $i');
+      expect(tones[i].left, tones[0].left, reason: 'row $i');
+    }
+    expect(
+      tones[0].left - t.getTopLeft(find.text('mint').first).dx,
+      56 + 12,
+      reason: 'label column',
+    );
+    expect(tones[0].right - t.getTopLeft(find.text('mint').first).dx, 720);
     final tracks = [
-      for (final e in find.byType(IslandProgress).evaluate().take(3))
+      for (final e in all.skip(5).take(3))
         t.getTopLeft(find.byWidget(e.widget)).dy,
     ];
     expect(tracks[1] - tracks[0], 18 + 4 + 24 + 8 + 32 + 14);

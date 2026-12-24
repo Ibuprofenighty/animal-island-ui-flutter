@@ -182,6 +182,52 @@ void main() {
     expect(thumb.trackRadius, const Radius.circular(6));
   });
 
+  testWidgets('thumbSize 0 hides the bar and its gutter while the content '
+      'still scrolls', (t) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await t.pumpWidget(
+      host(
+        IslandScrollbar(
+          width: 240,
+          height: 200,
+          thumbSize: 0,
+          showTrack: true,
+          verticalController: controller,
+          child: const SizedBox(key: ValueKey('content'), height: 600),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    // No gutter: the content keeps the whole width of the area.
+    expect(t.getSize(find.byKey(const ValueKey('content'))).width, 240);
+    expect(bar(t).thickness, 0);
+    // Nothing to grab at the edge where the thumb would be.
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(238, 10));
+    await mouse.down(const Offset(238, 10));
+    await mouse.moveTo(const Offset(238, 80));
+    await mouse.up();
+    await t.pump();
+    expect(controller.offset, 0);
+    // The wheel still scrolls.
+    await t.sendEventToBinding(
+      const PointerScrollEvent(
+        position: Offset(100, 100),
+        scrollDelta: Offset(0, 120),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(controller.offset, 120);
+    // A finger at that edge drags the content, not a thumb.
+    await t.dragFrom(const Offset(238, 150), const Offset(0, -60));
+    await t.pumpAndSettle();
+    expect(controller.offset, greaterThan(120));
+    expect(controller.offset, lessThanOrEqualTo(180));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('the thumb darkens under the pointer over 200ms', (t) async {
     await t.pumpWidget(
       host(
@@ -340,5 +386,40 @@ void main() {
     await t.pumpAndSettle();
     expect(bar(t).thumbColor, IslandTokens.dark.outline);
     expect(bar(t).trackColor, IslandTokens.dark.canvas);
+  });
+
+  testWidgets('two filled tracks are joined by a corner in the track colour', (
+    t,
+  ) async {
+    Widget both({required bool showTrack, double height = 600}) => host(
+      IslandScrollbar(
+        width: 240,
+        height: 200,
+        direction: IslandScrollbarDirection.both,
+        showTrack: showTrack,
+        child: SizedBox(width: 600, height: height),
+      ),
+    );
+    final corner = find.descendant(
+      of: find.byType(IslandScrollbar),
+      matching: find.byWidgetPredicate(
+        (w) => w is ColoredBox && w.color == bar(t).trackColor,
+      ),
+    );
+    await t.pumpWidget(both(showTrack: true));
+    await t.pumpAndSettle();
+    final area = t.getRect(find.byType(IslandScrollbar));
+    expect(
+      t.getRect(corner),
+      Rect.fromLTRB(area.right - 8, area.bottom - 8, area.right, area.bottom),
+    );
+
+    // No corner without a filled track, or while only one axis overflows.
+    await t.pumpWidget(both(showTrack: false));
+    await t.pumpAndSettle();
+    expect(corner, findsNothing);
+    await t.pumpWidget(both(showTrack: true, height: 100));
+    await t.pumpAndSettle();
+    expect(corner, findsNothing);
   });
 }

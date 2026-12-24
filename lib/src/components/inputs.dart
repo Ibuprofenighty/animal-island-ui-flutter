@@ -250,7 +250,12 @@ class _IslandTextFieldState extends State<IslandTextField> {
           prefixIcon: widget.prefix == null
               ? null
               : Padding(
-                  padding: EdgeInsetsDirectional.only(start: padding, end: 6),
+                  // Reference `.prefix` 6px margin plus the input's 2px UA
+                  // padding; InputDecorator adds 4 of them under Material 3.
+                  padding: EdgeInsetsDirectional.only(
+                    start: padding,
+                    end: Theme.of(context).useMaterial3 ? 4 : 8,
+                  ),
                   child: widget.prefix,
                 ),
           prefixIconConstraints: const BoxConstraints(

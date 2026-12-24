@@ -6,6 +6,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:island_gallery/pages/gallery.dart';
+import 'package:island_gallery/pages/stories/table_data.dart';
 import 'package:island_gallery/shared/theme.dart';
 
 Future<void> pumpStory(WidgetTester t, double width) async {
@@ -46,6 +47,28 @@ void main() {
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.resetPhysicalSize();
     view.resetDevicePixelRatio();
+  });
+
+  testWidgets('hobby pills are the 48x24 inline boxes of the reference', (
+    t,
+  ) async {
+    await pumpStory(t, 1440);
+    final pill = find.byType(HobbyPill).first;
+    // Measured: 24px around a 22.4px line, from 1px above it.
+    late Rect painted;
+    expect(
+      t.renderObject(pill),
+      paints..something((method, args) {
+        if (method != #drawRRect) return false;
+        painted = (args[0] as RRect).outerRect;
+        return true;
+      }),
+    );
+    expect(
+      painted,
+      rectMoreOrLessEquals(const Rect.fromLTRB(0, -1, 48, 23), epsilon: .01),
+    );
+    expect(t.getSize(pill).width, 48);
   });
 
   testWidgets('at 375 the tables run past their wrapper to its outer edge', (

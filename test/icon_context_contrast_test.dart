@@ -201,7 +201,8 @@ const contextualGlyphSamples = <String, List<Offset>>{
   'list': [Offset(30, 14), Offset(30, 24), Offset(30, 34)],
   'maximize': [Offset(6, 11), Offset(37, 6), Offset(42, 37), Offset(11, 42)],
   'mic': [Offset(24, 33), Offset(24, 37), Offset(24, 42)],
-  'music': [Offset(30, 12.2), Offset(40, 20)],
+  // naive-icons 1.18.0 artwork: beam M19 10 L35 6, right stem x=35.
+  'music': [Offset(27, 9), Offset(35, 17)],
   'redo': [Offset(10, 24)],
   'undo': [Offset(38, 24)],
   'search': [Offset(37, 37)],
@@ -234,7 +235,8 @@ const contextualGlyphSamples = <String, List<Offset>>{
   'volume-x': [Offset(32.5, 23)],
   'wifi': [Offset(24, 13.67), Offset(24, 24)],
   'rainbow': [Offset(24, 17)],
-  'umbrella': [Offset(24, 36), Offset(27, 42)],
+  // naive-icons 1.18.0 artwork: shaft x=24, hook bottom near (27.5, 39.9).
+  'umbrella': [Offset(24, 31), Offset(27.5, 39.9)],
   'user-plus': [Offset(37, 28), Offset(42, 33)],
   'penguin': [Offset(8.8, 32), Offset(39.2, 32)],
   'water-cup': [Offset(30.5, 6)],

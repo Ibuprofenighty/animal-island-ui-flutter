@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
@@ -357,6 +356,108 @@ void main() {
     expect(xs.first, closeTo(62, .01));
   });
 
+  geo('one explicit bound: the other end takes readable steps, the bound '
+      'itself is kept', (t) async {
+    // Reference 4.1.1 `axisTicks` cases.
+    for (final (values, min, max, ticks)
+        in <(List<double>, double?, double?, List<double>)>[
+          ([3, 7], 0, null, [0, 2, 4, 6, 8]),
+          ([12.345, 48.2], 10, null, [10, 20, 30, 40, 50]),
+          ([3, 7], null, 100, [0, 25, 50, 75, 100]),
+          ([23, 48], 5, null, [5, 20, 40, 60]),
+          ([3, 7], null, 90, [0, 25, 50, 75, 90]),
+          ([32, 79], 10, 70, [10, 25, 40, 55, 70]),
+          // A bound a rounding error away from a step is one tick, not two; a
+          // tiny axis still ends on its bound.
+          ([.5], .1 * 3 - 1e-16, null, [.3, .4, .5]),
+          ([4e-11], 1.5e-11, null, [1.5e-11, 2e-11, 3e-11, 4e-11]),
+          ([1e-11], null, 4.5e-11, [0, 2e-11, 4e-11, 4.5e-11]),
+          ([-12, 26], null, 30, [-20, 0, 20, 30]),
+        ]) {
+      final formatted = <double>[];
+      await _pump(
+        t,
+        IslandChart(
+          valueFormatter: (v) {
+            formatted.add(v);
+            return '$v';
+          },
+          data: IslandChartData.column(
+            min: min,
+            max: max,
+            series: [IslandChartSeries.values('值', values)],
+          ),
+        ),
+      );
+      expect(formatted.toSet(), {...ticks, ...values}, reason: '$ticks');
+    }
+  });
+
+  geo('candles take the series colour; without one they rise coral, fall '
+      'mint and the legend shows the rising colour', (t) async {
+    const data = [
+      IslandChartCandle(open: 4, close: 6, low: 3, high: 8),
+      IslandChartCandle(open: 10, close: 6, low: 3, high: 12),
+    ];
+    // The legend entry follows the round thumb of the toolbar switch.
+    Color swatch() => t
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .lastWhere((decoration) => decoration.shape == BoxShape.circle)
+        .color!;
+    List<Color> bodies() => [
+      for (final (_, paint) in painted(t).paths)
+        if (paint.style == PaintingStyle.fill) Color(paint.color.toARGB32()),
+    ];
+    List<Color> wicks() => [
+      for (final (_, paint) in painted(t).stroked(2))
+        Color(paint.color.toARGB32()),
+    ];
+    IslandChart chart(Color? color) => IslandChart(
+      // The palette never colours candles.
+      colors: const [Color(0xff010203)],
+      data: IslandChartData.candle(
+        series: [IslandChartCandleSeries(name: '集市', color: color, data: data)],
+      ),
+    );
+    await _pump(t, chart(null));
+    const rise = Color(0xffda7166), fall = Color(0xff3b9d85);
+    expect(bodies(), const [rise, fall]);
+    expect(wicks(), const [rise, fall]);
+    expect(swatch(), rise);
+
+    const own = Color(0xff123456);
+    await _pump(t, chart(own));
+    expect(bodies(), const [own, own]);
+    expect(wicks(), const [own, own]);
+    expect(swatch(), own);
+  });
+
+  geo('candles in narrow slots keep 0.6 of the slot', (t) async {
+    final w = await _pump(
+      t,
+      IslandChart(
+        data: IslandChartData.candle(
+          series: [
+            IslandChartCandleSeries(
+              name: '集市',
+              data: [
+                for (var i = 0; i < 400; i++)
+                  const IslandChartCandle(open: 4, close: 6, low: 3, high: 8),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final body = painted(t).paths
+        .firstWhere((p) => p.$2.style == PaintingStyle.fill)
+        .$1
+        .getBounds();
+    expect(body.width, closeTo((w - 86) / 400 * .6, 1e-4));
+  });
+
   geo('candle: body and wick on one axis; rise and fall colours are '
       'distinct and visible', (t) async {
     final w = await _pump(
@@ -375,8 +476,8 @@ void main() {
         ),
       ),
     );
-    // Values [3,8,4,7] → 0..8; breadth max(2, min(24, slot × 0.6)).
-    final pw = w - 86, b = math.max(2.0, math.min(24.0, pw / 2 * .6));
+    // Values [3,8,4,7] → 0..8; breadth min(24, slot × 0.6).
+    final pw = w - 86, b = math.min(24.0, pw / 2 * .6);
     final x = 62 + .5 / 2 * pw;
     double y(double v) => _bottom - v / 8 * 228;
     _rect(

@@ -35,6 +35,7 @@ _Scene _funnelScene(_SceneContext c) {
             stroke: _Tone.data(p.color),
             strokeWidth: 1.5,
             round: true,
+            entry: _Grow.staggered(Offset(cx, y), i, points.length, y: 0),
           ),
           _TextShape(
             '${_shortLabel(p.name, 12)}'
@@ -108,6 +109,13 @@ _Scene _wordScene(_SceneContext c) {
             central: true,
             color: p.color,
             fontSize: fontSize,
+            entry: _Grow.staggered(
+              box.center,
+              marks.length,
+              c.points.length,
+              x: 0.55,
+              y: 0.55,
+            ),
           ),
         ],
       ),
@@ -149,7 +157,7 @@ _Scene _mapScene(_SceneContext c) {
     false,
   );
   final scale = math.min(
-    (width - 48) / (xMax - xMin),
+    (width - 48 * _marginScale(width)) / (xMax - xMin),
     (height - 40) / (yMax - yMin),
   );
   Offset project(Offset o) => Offset(
@@ -186,6 +194,8 @@ _Scene _mapScene(_SceneContext c) {
         strokeWidth: 3,
         round: true,
         evenOdd: true,
+        // Without a point the region is background, which is not drawn in.
+        entry: _Tint.staggered(i, regions.length),
       ),
       if (c.showLabels)
         _TextShape(_shortLabel(name, 8), Offset(x, y), role: _TextRole.value),

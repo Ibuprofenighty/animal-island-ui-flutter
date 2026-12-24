@@ -13,6 +13,20 @@ class FocusOutline extends Decoration {
   final Color color;
   final Color? backingColor;
   final double width, offset;
+  // Equal outlines compare equal, so a rebuild without a change starts no
+  // implicit animation.
+  @override
+  bool operator ==(Object other) =>
+      other is FocusOutline &&
+      other.shape == shape &&
+      other.color == color &&
+      other.backingColor == backingColor &&
+      other.width == width &&
+      other.offset == offset;
+
+  @override
+  int get hashCode => Object.hash(shape, color, backingColor, width, offset);
+
   @override
   Decoration? lerpFrom(Decoration? a, double t) => a is FocusOutline
       ? FocusOutline(

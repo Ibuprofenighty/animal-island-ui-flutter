@@ -424,7 +424,10 @@ class _GalleryHomeState extends State<GalleryHome>
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal: 10,
-                                                    vertical: 4,
+                                                    // 4px, and the .2px a
+                                                    // Flutter line rounds
+                                                    // off 13.2px.
+                                                    vertical: 4.1,
                                                   ),
                                               decoration: BoxDecoration(
                                                 color: GalleryPalette
@@ -437,6 +440,10 @@ class _GalleryHomeState extends State<GalleryHome>
                                                 style: TextStyle(
                                                   fontFamily: 'Nunito',
                                                   fontSize: 12,
+                                                  // The `line-height: 1.1`
+                                                  // of the h1: 13.2px, a
+                                                  // 21.2px badge.
+                                                  height: 1.1,
                                                   fontWeight: FontWeight.w600,
                                                   color:
                                                       IslandTokens.light.link,

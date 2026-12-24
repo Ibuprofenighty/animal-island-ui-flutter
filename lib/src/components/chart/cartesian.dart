@@ -66,10 +66,15 @@ _Scene _cartesianScene(_SceneContext c) {
   final smooth = data._smooth;
   final horizontal = type == IslandChartType.bar;
   final numericX = _coordinateTypes.contains(type);
-  final left = horizontal ? 90.0 : 62.0;
-  final right = c.width - 24;
+  final marginScale = _marginScale(c.width);
+  final left = (horizontal ? 90 : 62) * marginScale;
+  final right = c.width - 24 * marginScale;
   const top = 28.0;
-  final bottom = c.height - 44;
+  final axisBottom = c.height - 44;
+  final volume = c.features.contains(IslandChartCandleFeature.volume)
+      ? _VolumePlot(points, top, axisBottom)
+      : null;
+  final bottom = volume?.priceBottom ?? axisBottom;
   final plotWidth = right - left, plotHeight = bottom - top;
   final groups = <int>{for (final p in points) p.seriesIndex}.toList();
   final count = [
@@ -114,24 +119,62 @@ _Scene _cartesianScene(_SceneContext c) {
   double yAt(double v) => bottom - ratio(v) * plotHeight;
   double barX(double v) => left + ratio(v) * plotWidth;
   final base = yAt(0);
+  final grown = switch (type) {
+    IslandChartType.column ||
+    IslandChartType.mount => _Grow(Offset(0, base), y: 0),
+    IslandChartType.bar => _Grow(Offset(barX(0), 0), x: 0),
+    _ => null,
+  };
+  final growsFromCentre =
+      type == IslandChartType.scatter || type == IslandChartType.bubble;
   final background = <_Shape>[];
   final marks = <_Mark>[];
   final layers = <_Layer>[];
+  if (volume != null) {
+    background.addAll(volume.axes(left, right, c.showAxes, c.strings));
+  }
+  final showAverage = c.features.contains(
+    IslandChartCandleFeature.movingAverage,
+  );
+  if (showAverage) {
+    background
+      ..add(
+        _segment(
+          Offset(left, top - 14),
+          Offset(left + 16, top - 14),
+          _Ink.movingAverage,
+          width: 2,
+        ),
+      )
+      ..add(
+        _TextShape(
+          c.strings.chartMovingAverageShort,
+          Offset(left + 22, top - 10),
+          role: _TextRole.axis,
+          anchor: _Anchor.start,
+        ),
+      );
+  }
   if (c.showAxes) {
+    // Full-width 11px characters that fit left of a vertical axis; a cut
+    // label gives one of them to the ellipsis.
+    final tickRoom = ((left - 10) / 11).floor();
     for (final value in ticks) {
       final x = left + ratio(value) * plotWidth, y = yAt(value);
-      background
-        ..add(
-          _segment(
-            Offset(horizontal ? x : left, horizontal ? top : y),
-            Offset(horizontal ? x : right, horizontal ? bottom : y),
-            _Ink.grid,
-            dash: const [3, 6],
-          ),
-        )
-        ..add(
+      background.add(
+        _segment(
+          Offset(horizontal ? x : left, horizontal ? top : y),
+          Offset(horizontal ? x : right, horizontal ? bottom : y),
+          _Ink.grid,
+          dash: const [3, 6],
+        ),
+      );
+      final text = format(value);
+      final whole = text.runes.length <= tickRoom;
+      if (horizontal || whole || tickRoom > 1) {
+        background.add(
           _TextShape(
-            _shortLabel(format(value), 10),
+            whole ? text : _shortLabel(text, horizontal ? 10 : tickRoom - 1),
             Offset(
               horizontal ? x : left - 10,
               horizontal ? bottom + 23 : y + 4,
@@ -140,6 +183,7 @@ _Scene _cartesianScene(_SceneContext c) {
             anchor: horizontal ? _Anchor.middle : _Anchor.end,
           ),
         );
+      }
     }
     if (low < 0 && high > 0) {
       background.add(
@@ -166,6 +210,7 @@ _Scene _cartesianScene(_SceneContext c) {
         );
       }
     } else {
+      final categoryRoom = horizontal ? ((left - 12) / 11).floor() - 1 : 8;
       final step = math.max(
         1,
         (count /
@@ -177,19 +222,19 @@ _Scene _cartesianScene(_SceneContext c) {
                 ))
             .ceil(),
       );
-      for (var i = 0; i < count; i += step) {
+      for (var i = 0; categoryRoom > 0 && i < count; i += step) {
         final label = i < categories.length
             ? categories[i]
             : points.where((p) => p.dataIndex == i).firstOrNull?.name ??
                   '${i + 1}';
         background.add(
           _TextShape(
-            _shortLabel(label, horizontal ? 7 : 8),
+            _shortLabel(label, categoryRoom),
             Offset(
               horizontal ? left - 12 : left + (i + 0.5) * plotWidth / count,
               horizontal
                   ? top + (i + 0.5) * plotHeight / count + 4
-                  : bottom + 24,
+                  : axisBottom + 24,
             ),
             role: _TextRole.axis,
             anchor: horizontal ? _Anchor.end : _Anchor.middle,
@@ -224,6 +269,20 @@ _Scene _cartesianScene(_SceneContext c) {
       mergeSort(
         seriesPoints,
         compare: (a, b) => a.dataIndex.compareTo(b.dataIndex),
+      );
+    }
+    final candleBreadth = math.min(
+      24.0,
+      plotWidth / count / groups.length * 0.6,
+    );
+    final candleOffset =
+        (groups.indexOf(seriesIndex) - (groups.length - 1) / 2) * candleBreadth;
+    if (showAverage) {
+      layer.addAll(
+        _movingAverage(
+          seriesPoints,
+          (p) => Offset(xAt(p) + candleOffset, yAt(p.average!)),
+        ),
       );
     }
     if (mode == IslandChartType.line ||
@@ -300,6 +359,7 @@ _Scene _cartesianScene(_SceneContext c) {
                 radius,
               ),
               fill: tone,
+              entry: grown,
             ),
           );
         } else {
@@ -315,6 +375,7 @@ _Scene _cartesianScene(_SceneContext c) {
                 radius,
               ),
               fill: tone,
+              entry: grown,
             ),
           );
         }
@@ -338,40 +399,44 @@ _Scene _cartesianScene(_SceneContext c) {
             fillOpacity: 0.75,
             stroke: tone,
             strokeWidth: 2,
+            entry: grown,
           ),
         );
       } else if (mode == IslandChartType.candle && p.candle != null) {
         final candle = p.candle!;
-        final breadth = math.max(
-          2.0,
-          math.min(24.0, plotWidth / count / groups.length * 0.6),
-        );
-        anchorX +=
-            (groups.indexOf(seriesIndex) - (groups.length - 1) / 2) * breadth;
-        final ink = candle.close >= candle.open
-            ? _Ink.candleRise
-            : _Ink.candleFall;
+        anchorX += candleOffset;
+        final tone = switch (series[seriesIndex].color) {
+          final color? => _Tone.data(color),
+          null when candle.close >= candle.open => const _Tone.ink(
+            _Ink.candleRise,
+          ),
+          null => const _Tone.ink(_Ink.candleFall),
+        };
         shapes
           ..add(
-            _segment(
-              Offset(anchorX, yAt(candle.high)),
-              Offset(anchorX, yAt(candle.low)),
-              ink,
-              width: 2,
+            _PathShape(
+              Path()
+                ..moveTo(anchorX, yAt(candle.high))
+                ..lineTo(anchorX, yAt(candle.low)),
+              stroke: tone,
+              strokeWidth: 2,
             ),
           )
           ..add(
             _PathShape(
               _roundedRect(
-                anchorX - breadth / 2,
+                anchorX - candleBreadth / 2,
                 math.min(yAt(candle.open), yAt(candle.close)),
-                breadth,
+                candleBreadth,
                 math.max(2, (yAt(candle.open) - yAt(candle.close)).abs()),
                 2,
               ),
-              fill: _Tone.ink(ink),
+              fill: tone,
             ),
           );
+        if ((volume, p.volume) case (final plot?, final value?)) {
+          shapes.add(plot.bar(value, anchorX, candleBreadth, tone));
+        }
       } else {
         final radius = mode == IslandChartType.bubble
             ? math.sqrt(p.size / maxBubbleSize) * 22
@@ -388,6 +453,7 @@ _Scene _cartesianScene(_SceneContext c) {
                 ? tone
                 : const _Tone.ink(_Ink.separator),
             strokeWidth: 2,
+            entry: growsFromCentre ? _Grow(Offset(x, y), x: 0, y: 0) : null,
           ),
         );
       }
@@ -418,6 +484,10 @@ _Scene _cartesianScene(_SceneContext c) {
     background: background,
     marks: marks,
     layers: layers,
-    plot: _Plot(left, right, top, bottom, horizontal),
+    plot: _Plot(left, right, top, axisBottom, horizontal),
+    candlePlot: type == IslandChartType.candle
+        ? _CandlePlot(Rect.fromLTRB(left, top, right, bottom), low, high, count)
+        : null,
+    reveal: grown == null && !growsFromCentre ? _Reveal.wipe : _Reveal.none,
   );
 }

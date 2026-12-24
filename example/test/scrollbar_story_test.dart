@@ -60,6 +60,15 @@ void main() {
         find.descendant(of: first, matching: find.byType(Scrollable)).first,
       );
       expect(scrollable.position.maxScrollExtent, greaterThan(0));
+      // Chrome paints the thumb over the rounded corners of its box; no
+      // rounded clip cuts its caps.
+      expect(
+        find.ancestor(
+          of: find.byType(IslandScrollbar),
+          matching: find.byType(ClipPath),
+        ),
+        findsNothing,
+      );
     });
   }
 

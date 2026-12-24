@@ -99,19 +99,19 @@ class _IslandImageState extends State<IslandImage> {
       traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
       builder: (context) {
         final viewport = MediaQuery.sizeOf(context);
-        return Center(
-          child: Material(
-            type: MaterialType.transparency,
-            child: Semantics(
-              scopesRoute: true,
-              explicitChildNodes: true,
-              namesRoute: true,
-              label: alt.isEmpty
-                  ? strings.imagePreview
-                  : strings.viewImage(alt),
-              child: Stack(
-                children: [
-                  Container(
+        return Material(
+          type: MaterialType.transparency,
+          child: Semantics(
+            scopesRoute: true,
+            explicitChildNodes: true,
+            namesRoute: true,
+            label: alt.isEmpty ? strings.imagePreview : strings.viewImage(alt),
+            child: CustomMultiChildLayout(
+              delegate: _PreviewLayout(),
+              children: [
+                LayoutId(
+                  id: _PreviewSlot.picture,
+                  child: Container(
                     constraints: BoxConstraints(
                       minWidth: math.min(viewport.width * .88, 64),
                       minHeight: math.min(viewport.height * .86, 64),
@@ -119,7 +119,7 @@ class _IslandImageState extends State<IslandImage> {
                       maxHeight: viewport.height * .86,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(12),
                       boxShadow: const [
                         BoxShadow(
                           color: ImageColors.previewShadow,
@@ -129,7 +129,7 @@ class _IslandImageState extends State<IslandImage> {
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(12),
                       child: Image(
                         image: source,
                         fit: BoxFit.contain,
@@ -145,55 +145,54 @@ class _IslandImageState extends State<IslandImage> {
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: ActionSurface(
-                      autofocus: true,
-                      label: strings.closePreview,
-                      onActivate: () => Navigator.of(context).pop(),
-                      builder: (_, states) => AnimatedScale(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 150),
-                        curve: Curves.ease,
-                        scale: states.contains(WidgetState.hovered) ? 1.06 : 1,
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          foregroundDecoration: FocusOutline(
-                            const CircleBorder(),
-                            states.contains(WidgetState.focused)
-                                ? IslandTokens.light.focus
-                                : Colors.transparent,
-                            width: 2,
-                            offset: 2,
-                            backingColor: states.contains(WidgetState.focused)
-                                ? ImageColors.closeFill
-                                : null,
+                ),
+                LayoutId(
+                  id: _PreviewSlot.close,
+                  child: ActionSurface(
+                    autofocus: true,
+                    label: strings.closePreview,
+                    onActivate: () => Navigator.of(context).pop(),
+                    builder: (_, states) => AnimatedScale(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
+                      curve: Curves.ease,
+                      scale: states.contains(WidgetState.hovered) ? 1.06 : 1,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        foregroundDecoration: FocusOutline(
+                          const CircleBorder(),
+                          states.contains(WidgetState.focused)
+                              ? IslandTokens.light.focus
+                              : Colors.transparent,
+                          width: 2,
+                          offset: 2,
+                          backingColor: states.contains(WidgetState.focused)
+                              ? ImageColors.closeFill
+                              : null,
+                        ),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: states.contains(WidgetState.hovered)
+                              ? ImageColors.closeHoverFill
+                              : ImageColors.closeFill,
+                          border: Border.all(
+                            color: ImageColors.closeBorder,
+                            width: IslandTheme.borderWidth(context, 1.5),
                           ),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: states.contains(WidgetState.hovered)
-                                ? ImageColors.closeHoverFill
-                                : ImageColors.closeFill,
-                            border: Border.all(
-                              color: ImageColors.closeBorder,
-                              width: IslandTheme.borderWidth(context, 1.5),
-                            ),
-                          ),
-                          child: const Center(
-                            child: CustomPaint(
-                              size: Size.square(16),
-                              painter: _PreviewCloseMark(),
-                            ),
+                        ),
+                        child: const Center(
+                          child: CustomPaint(
+                            size: Size.square(16),
+                            painter: _PreviewCloseMark(),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -227,11 +226,7 @@ class _IslandImageState extends State<IslandImage> {
         : widget.colorway == null
         ? ImageColors.framePaper
         : paperPalette(widget.colorway!).$1;
-    final radius = normal
-        ? 12.0
-        : stamp
-        ? 0.0
-        : 8.0;
+    final radius = stamp ? 0.0 : 8.0;
     final imageWidth = widget.width == null
         ? null
         : math.max(0.0, widget.width! - padding * 2);
@@ -526,4 +521,33 @@ class _PreviewCloseMark extends CustomPainter {
 
   @override
   bool shouldRepaint(_PreviewCloseMark old) => false;
+}
+
+enum _PreviewSlot { picture, close }
+
+/// Centres the preview picture and places the close button 12px inside its
+/// top right corner. Once the picture is at least 80% of the viewport wide
+/// the button moves to the viewport's top right corner instead, so it no
+/// longer covers the picture (reference 4.1.1 `closeBtnCorner`).
+class _PreviewLayout extends MultiChildLayoutDelegate {
+  @override
+  void performLayout(Size size) {
+    final loose = BoxConstraints.loose(size);
+    final picture = layoutChild(_PreviewSlot.picture, loose);
+    final close = layoutChild(_PreviewSlot.close, loose);
+    final origin = Offset(
+      (size.width - picture.width) / 2,
+      (size.height - picture.height) / 2,
+    );
+    positionChild(_PreviewSlot.picture, origin);
+    positionChild(
+      _PreviewSlot.close,
+      picture.width >= size.width * .8
+          ? Offset(size.width - 12 - close.width, 12)
+          : origin + Offset(picture.width - 12 - close.width, 12),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_PreviewLayout old) => false;
 }

@@ -15445,5 +15445,2544 @@
     },
     "repairs": {},
     "pending": {}
+  },
+  "import_v1_18": {
+    "source": "https://github.com/guokaigdg/naive-icons/tree/3ca714e0f947edfa82db4c2398e4e84743d89ff5 (v1.18.0, MIT)",
+    "previous_pin": "55978e414455e69c1997a5c424554699aca7ab34",
+    "previous_import": "import_v1_17: the import that produced the authored baseline. Its settled, repairs and pending entries still describe every glyph listed under kept here.",
+    "authored_baseline": "ee560a6ddb5c0ce863473b96f375f2d88b7920fb",
+    "importer": "tool/import_icons.py",
+    "rules": {
+      "R1": "Root drawing ink #2A2A2A -> currentColor. It held for all 163 authored assets of the first round.",
+      "carry": "Authored per-attribute repairs are re-applied to upstream elements whose tag and geometry are unchanged, where upstream left the repaired attribute unchanged. A glyph-wide authored substitution (every element with an explicit paint value got the same new value) is re-applied to redrawn elements of that glyph with that value; those entries carry a reason and need owner confirmation.",
+      "role_carry": "Where upstream kept a glyph's element count and tag sequence, an element at the same position with unchanged paint attributes is the same role on moved geometry: its authored repairs are carried (reason 'role carry'), and when its measured role (stroke kind, host reach) is unchanged too, the previous review settles it (carried.<name>.roles_settled_by_role_carry) and no owner rule is applied to it.",
+      "O1": "colour-on-host: an explicit coloured stroke reaching the host background becomes currentColor (previous round: 28 of 32), unless its colour carries meaning (SEMANTIC_COLOUR).",
+      "O2": "fixed-ink-on-host: an explicit #2A2A2A stroke reaching the host becomes currentColor (previous round: 57 of 64).",
+      "O3": "inherited-interior: an inherited stroke lying only on the glyph's own paint becomes fixed drawing ink #2A2A2A (previous round: 148 of 167), only where #2A2A2A keeps 3:1 on every measured own backing; otherwise it stays currentColor and is held for the owner.",
+      "O4": "fixed-silhouette: a glyph whose contour reaches the host only in fixed paint has its host-reaching contour follow currentColor: O1/O2 on its strokes, and a host-reaching #2A2A2A fill (an ink outline drawn as a filled shape) becomes currentColor.",
+      "O5": "interior-contrast: interior detail under 3:1 on its own backing keeps the upstream paint as decorative interior detail (kept by rule, not certified as necessary).",
+      "O6": "semantic-colour: a SEMANTIC_COLOUR stroke, excluded from O1, keeps its hue and moves along OKLCH lightness (chroma and hue fixed, clipped to sRGB only if needed and recorded) to the first 8-bit colour that reaches 3:1 on light paper #F8F8F0, the least change that passes; it must keep 3:1 on dark paper and dark canvas or the import stops. No fixed colour reaches 3:1 on both the light canvas #88C9A1 and dark paper #243C33, so the light canvas stays under 3:1 (recorded per element with the ratios on the stroke's own backing, which O6 does not change).",
+      "O7": "owner-kept: the roles listed in OWNER_KEPT keep the upstream paint by owner decision (2026-11-18 for the 1.14.0 step, 2026-11-25 for the roles the 1.17.0 step held, 2026-12-24 for the roles the 1.18.0 step held); each keeps the measurement that stopped O1-O5, and no contrast matrix certifies it.",
+      "semantic_colour": "Excluded from O1 because the colour is the meaning, and settled by O6: cloud-off element 1 (red negation slash); location-off element 2 (red negation slash); mic-off element 3 (red negation slash); phone-off element 1 (red negation slash); video-off element 2 (red negation slash).",
+      "repairs": "Authored repairs on redrawn geometry (REPAIRS in the importer), measured per segment against the own paint under it; each listed under repairs.",
+      "superseded": "Where carried.<name>.repairs_dropped lists a repair, earlier sections of this file describe the previous asset of that glyph, not the current one.",
+      "previous_round": "Audit of the 163 authored assets against their pinned sources: 148 of 167 inherited interior strokes became fixed #2A2A2A, 57 of 64 explicit host-reaching #2A2A2A strokes became currentColor, 28 of 32 coloured host-reaching strokes became currentColor, plus individual recolours and clip splits. The owner adopted this majority practice as O1-O5 on 2026-11-17.",
+      "measurement": "Upstream geometry rasterised at 4 samples per unit; up to 2 samples of host exposure or own backing are edge noise. Held and O7 entries name the measured ratio that stops a rule; host ratios use light paper #F8F8F0, light canvas #88C9A1, dark paper #243C33, dark canvas #172B26."
+    },
+    "counts": {
+      "total": 945,
+      "kept": 891,
+      "carried": 45,
+      "added": 9,
+      "removed": 0,
+      "with_settled": 42,
+      "settled_by_rule": {
+        "O1": 33,
+        "O2": 5,
+        "O3": 2,
+        "O4": 0,
+        "O5": 31,
+        "O6": 0,
+        "O7": 2
+      },
+      "repairs": 0,
+      "with_pending": 0,
+      "pending_elements": 0
+    },
+    "kept": [
+      "abacus",
+      "acorn",
+      "activity",
+      "ai-agent",
+      "air-conditioner",
+      "air-fryer",
+      "airplane",
+      "alarm-clock",
+      "alert-circle",
+      "alert-triangle",
+      "alien",
+      "align-center",
+      "align-justify",
+      "align-left",
+      "align-right",
+      "ambulance",
+      "amusement-park",
+      "anchor",
+      "angel",
+      "angry",
+      "anvil",
+      "apartment",
+      "apple",
+      "aquarium",
+      "archery",
+      "archive",
+      "area-chart",
+      "arrow-down",
+      "arrow-down-circle",
+      "arrow-down-left",
+      "arrow-down-right",
+      "arrow-jump",
+      "arrow-left",
+      "arrow-left-circle",
+      "arrow-left-right",
+      "arrow-right",
+      "arrow-right-circle",
+      "arrow-up",
+      "arrow-up-circle",
+      "arrow-up-down",
+      "arrow-up-left",
+      "arrow-up-right",
+      "at-sign",
+      "atm",
+      "audio-lines",
+      "audit",
+      "avocado",
+      "baby-bottle",
+      "backpack",
+      "bacon",
+      "badge-check",
+      "bakery",
+      "balloon",
+      "bamboo",
+      "ban",
+      "banana",
+      "bandage",
+      "bank",
+      "banknote",
+      "bar-chart",
+      "barbell",
+      "barber",
+      "barcode",
+      "barn",
+      "barrier",
+      "baseball",
+      "basket",
+      "basketball",
+      "bat",
+      "bathtub",
+      "battery",
+      "bear",
+      "bed",
+      "bee",
+      "beer",
+      "bell",
+      "bell-off",
+      "bell-pepper",
+      "bell-ring",
+      "bicycle",
+      "binder",
+      "binder-clip",
+      "binoculars",
+      "bitcoin",
+      "blanket",
+      "blender",
+      "blood-pressure",
+      "bluetooth",
+      "blush",
+      "bold",
+      "bolt",
+      "book",
+      "book-open",
+      "bookmark",
+      "bookmark-check",
+      "bookmark-plus",
+      "bookshelf",
+      "boot",
+      "boxing",
+      "braces",
+      "brain",
+      "bread",
+      "bread-maker",
+      "breakpoint",
+      "bridge",
+      "briefcase",
+      "broccoli",
+      "bubble-tea",
+      "bucket",
+      "budget",
+      "bug",
+      "building",
+      "bulb",
+      "bulldozer",
+      "burger",
+      "bus",
+      "bus-stop",
+      "business-card",
+      "butterfly",
+      "cable-car",
+      "cache",
+      "cactus",
+      "cafe",
+      "cake",
+      "calculator",
+      "calendar",
+      "calendar-check",
+      "calendar-days",
+      "calendar-plus",
+      "calendar-x",
+      "camera",
+      "campfire",
+      "candle",
+      "candlestick-chart",
+      "candy",
+      "captions",
+      "car",
+      "car-wash",
+      "cargo-ship",
+      "carrot",
+      "cart",
+      "cash-register",
+      "cassette",
+      "cast",
+      "castle",
+      "cat",
+      "charger",
+      "charging-station",
+      "chat",
+      "check",
+      "check-circle",
+      "check-square",
+      "cherry",
+      "chevron-down",
+      "chevron-left",
+      "chevron-right",
+      "chevron-up",
+      "chevrons-down",
+      "chevrons-left",
+      "chevrons-left-right",
+      "chevrons-right",
+      "chevrons-up",
+      "chicken",
+      "chocolate",
+      "chopsticks",
+      "church",
+      "cinema",
+      "circle",
+      "circle-dot",
+      "clapperboard",
+      "cli",
+      "climbing",
+      "clipboard",
+      "clipboard-check",
+      "clipboard-list",
+      "clock",
+      "close",
+      "cloud",
+      "cloud-download",
+      "cloud-lightning",
+      "cloud-moon",
+      "cloud-off",
+      "cloud-rain",
+      "cloud-snow",
+      "cloud-sun",
+      "cloud-upload",
+      "clown",
+      "cocktail",
+      "code",
+      "code-review",
+      "coffee",
+      "coffee-cup",
+      "coffee-grinder",
+      "coffee-machine",
+      "coin",
+      "coins",
+      "colander",
+      "columns",
+      "command",
+      "compass",
+      "component",
+      "config",
+      "confused",
+      "container",
+      "context",
+      "cookie",
+      "cool",
+      "copy",
+      "corkscrew",
+      "corn",
+      "corner-down-left",
+      "corner-down-right",
+      "corner-up-left",
+      "corner-up-right",
+      "cottage",
+      "coupon",
+      "courthouse",
+      "cow",
+      "cpu",
+      "crab",
+      "crane",
+      "crayon",
+      "credit-card",
+      "cricket",
+      "crocodile",
+      "crop",
+      "crosshair",
+      "crown",
+      "crutch",
+      "cry",
+      "cupcake",
+      "currency-dollar",
+      "currency-euro",
+      "currency-pound",
+      "currency-yuan",
+      "cursor",
+      "cursor-text",
+      "curtain",
+      "cutting-board",
+      "darts",
+      "database",
+      "defibrillator",
+      "dentist",
+      "desk",
+      "diamond",
+      "dice",
+      "dishwasher",
+      "dizzy",
+      "dog",
+      "domino",
+      "donation",
+      "donut",
+      "door",
+      "download",
+      "dragonfly",
+      "dress",
+      "drill",
+      "drizzle",
+      "drone",
+      "droplet",
+      "drum",
+      "duck",
+      "dumbbell",
+      "dumpling",
+      "earbuds",
+      "eclipse",
+      "edit",
+      "egg",
+      "eggplant",
+      "elephant",
+      "elevator",
+      "ellipsis",
+      "excavator",
+      "exchange",
+      "expand",
+      "external-link",
+      "eye",
+      "eye-off",
+      "factory",
+      "fan",
+      "fast-forward",
+      "feather",
+      "fence",
+      "fencing",
+      "ferry",
+      "fighter-jet",
+      "file",
+      "file-audio",
+      "file-cabinet",
+      "file-check",
+      "file-clock",
+      "file-code",
+      "file-image",
+      "file-lock",
+      "file-minus",
+      "file-pdf",
+      "file-plus",
+      "file-question",
+      "file-search",
+      "file-spreadsheet",
+      "file-text",
+      "file-video",
+      "file-x",
+      "file-zip",
+      "files",
+      "film",
+      "filter",
+      "fire-extinguisher",
+      "fire-station",
+      "fire-truck",
+      "first-aid",
+      "fish",
+      "fishing",
+      "flag",
+      "flag-check",
+      "flag-off",
+      "flame",
+      "flashlight",
+      "flask",
+      "floppy-disk",
+      "florist",
+      "flower",
+      "fog",
+      "folder",
+      "folder-check",
+      "folder-lock",
+      "folder-minus",
+      "folder-open",
+      "folder-plus",
+      "folder-x",
+      "food-processor",
+      "forest",
+      "fork",
+      "forklift",
+      "forward",
+      "fountain-pen",
+      "fox",
+      "fried-egg",
+      "fries",
+      "frog",
+      "frown",
+      "frying-pan",
+      "gallery",
+      "game-console",
+      "gamepad",
+      "garbage-truck",
+      "gas-station",
+      "gauge",
+      "generate",
+      "ghost",
+      "gift",
+      "giraffe",
+      "git-branch",
+      "glasses",
+      "globe",
+      "glucose-meter",
+      "goat",
+      "golf",
+      "google-chrome",
+      "gpu",
+      "graduation-cap",
+      "grape",
+      "grater",
+      "grid",
+      "grip",
+      "grip-vertical",
+      "guitar",
+      "gym",
+      "gymnastic-rings",
+      "hail",
+      "hair-dryer",
+      "hammer",
+      "hanger",
+      "hard-drive",
+      "hash",
+      "hat",
+      "headphones",
+      "headset",
+      "hearing-aid",
+      "heart",
+      "heart-crack",
+      "heart-eyes",
+      "heart-pulse",
+      "help-circle",
+      "highlighter",
+      "hole-punch",
+      "home",
+      "honey",
+      "hospital",
+      "hospital-bed",
+      "hot-air-balloon",
+      "hotdog",
+      "hotel",
+      "hotpot",
+      "hourglass",
+      "humidifier",
+      "ice-skates",
+      "icecream",
+      "id-card",
+      "image",
+      "image-plus",
+      "images",
+      "inbox",
+      "indent",
+      "info",
+      "ink-bottle",
+      "invoice",
+      "iron",
+      "italic",
+      "jackhammer",
+      "jellyfish",
+      "joystick",
+      "juice",
+      "juicer",
+      "jump-rope",
+      "kanban",
+      "kebab",
+      "kettle",
+      "kettlebell",
+      "key",
+      "keyboard",
+      "kiss",
+      "kite",
+      "knife",
+      "koala",
+      "label-maker",
+      "ladder",
+      "ladybug",
+      "lamp",
+      "lantern",
+      "laptop",
+      "laugh",
+      "laundry",
+      "layers",
+      "layout-dashboard",
+      "layout-template",
+      "leaf",
+      "ledger",
+      "letter-tray",
+      "level",
+      "library",
+      "lighthouse",
+      "line-chart",
+      "link",
+      "lion",
+      "lipstick",
+      "list",
+      "list-check",
+      "list-plus",
+      "llm",
+      "loan",
+      "lobster",
+      "localhost",
+      "locate",
+      "location",
+      "location-off",
+      "lock",
+      "lock-open",
+      "login",
+      "logout",
+      "lollipop",
+      "luggage",
+      "lunchbox",
+      "macaron",
+      "magazine",
+      "magnet",
+      "mail",
+      "mail-check",
+      "mail-lock",
+      "mail-minus",
+      "mail-open",
+      "mail-plus",
+      "mail-question",
+      "mail-x",
+      "mango",
+      "map",
+      "map-pin",
+      "map-pin-check",
+      "map-pin-off",
+      "map-pin-plus",
+      "marker",
+      "market",
+      "maximize",
+      "medical-mask",
+      "medical-record",
+      "medicine-bottle",
+      "menu",
+      "message-circle",
+      "message-circle-plus",
+      "message-square",
+      "message-square-dots",
+      "message-square-plus",
+      "message-square-text",
+      "messages",
+      "mic",
+      "mic-off",
+      "microscope",
+      "microwave",
+      "milestone",
+      "milk",
+      "minimize",
+      "minus",
+      "minus-circle",
+      "mirror",
+      "money-mouth",
+      "monitor",
+      "monkey",
+      "moon",
+      "moon-star",
+      "more-horizontal",
+      "more-vertical",
+      "mosque",
+      "motorcycle",
+      "mountain",
+      "mouse",
+      "move",
+      "multimeter",
+      "museum",
+      "mushroom",
+      "nail",
+      "name-tag",
+      "navigation",
+      "nerd",
+      "nervous",
+      "net",
+      "neutral",
+      "newspaper",
+      "no-data",
+      "no-entry",
+      "noodle",
+      "notebook",
+      "nut-bolt",
+      "octopus",
+      "office-chair",
+      "orange",
+      "outdent",
+      "oven",
+      "owl",
+      "oxygen-tank",
+      "paint-roller",
+      "paintbrush",
+      "palette",
+      "pancake",
+      "panel-bottom",
+      "panel-right",
+      "panel-top",
+      "paperclip",
+      "parachute",
+      "park",
+      "parking",
+      "party",
+      "passport",
+      "paste",
+      "pause",
+      "pause-circle",
+      "paw-print",
+      "peach",
+      "peacock",
+      "pear",
+      "pedestrian-crossing",
+      "pen-holder",
+      "pencil",
+      "penguin",
+      "percent",
+      "perfume",
+      "petri-dish",
+      "pharmacy",
+      "phone",
+      "phone-incoming",
+      "phone-missed",
+      "phone-off",
+      "phone-outgoing",
+      "pickup-truck",
+      "picture-in-picture",
+      "pie",
+      "pie-chart",
+      "pig",
+      "pill",
+      "pillow",
+      "pin",
+      "pine-tree",
+      "pizza",
+      "plant-pot",
+      "play",
+      "play-circle",
+      "playground",
+      "playing-cards",
+      "playlist",
+      "pleading",
+      "plug",
+      "plunger",
+      "plus",
+      "plus-circle",
+      "podium",
+      "police-station",
+      "popcorn",
+      "port",
+      "post-office",
+      "postage-stamp",
+      "postcard",
+      "potato",
+      "power",
+      "power-bank",
+      "power-plant",
+      "presentation",
+      "printer",
+      "projector",
+      "prompt",
+      "pulse-oximeter",
+      "pumpkin",
+      "puzzle",
+      "qr-code",
+      "queue",
+      "quote",
+      "rabbit",
+      "radio",
+      "radio-tower",
+      "railway-crossing",
+      "rain",
+      "rainbow",
+      "ram",
+      "range-hood",
+      "raspberry",
+      "razor",
+      "receipt",
+      "redo",
+      "refresh",
+      "refrigerator",
+      "refund",
+      "relieved",
+      "replace",
+      "reply",
+      "restaurant",
+      "rewind",
+      "rice",
+      "rice-cooker",
+      "robot",
+      "rocket",
+      "roll-eyes",
+      "rope",
+      "route",
+      "router",
+      "rowing",
+      "rows",
+      "rss",
+      "rubber-stamp",
+      "rugby",
+      "ruler",
+      "sad",
+      "safe",
+      "safety-goggles",
+      "sailboat",
+      "salad",
+      "salt-shaker",
+      "sandwich",
+      "sanitizer",
+      "satellite",
+      "save",
+      "saw",
+      "scale",
+      "scan",
+      "scanner",
+      "scarf",
+      "scatter-chart",
+      "school",
+      "scissors",
+      "scooter",
+      "scoreboard",
+      "scream",
+      "screen-share",
+      "screw",
+      "screwdriver",
+      "sd-card",
+      "search",
+      "seedling",
+      "segway",
+      "select-all",
+      "send",
+      "server",
+      "service-bell",
+      "settings",
+      "sewing-machine",
+      "share",
+      "sheep",
+      "shield",
+      "shield-alert",
+      "shield-check",
+      "shield-off",
+      "ship",
+      "shirt",
+      "shopping-bag",
+      "shopping-cart",
+      "shovel",
+      "shower",
+      "shredder",
+      "shuffle",
+      "shush",
+      "shy",
+      "sick",
+      "sidebar",
+      "signal",
+      "signature",
+      "signpost",
+      "sink",
+      "siren",
+      "skateboard",
+      "ski",
+      "skip-back",
+      "skip-forward",
+      "skull",
+      "skyscraper",
+      "sleepy",
+      "sliders",
+      "sliders-vertical",
+      "smartphone",
+      "smartwatch",
+      "smile",
+      "smirk",
+      "snail",
+      "snake",
+      "snow-globe",
+      "snowboard",
+      "snowflake",
+      "soap",
+      "sock",
+      "soda",
+      "sofa",
+      "solar-panel",
+      "sort",
+      "sort-asc",
+      "sort-desc",
+      "soup",
+      "space-heater",
+      "space-shuttle",
+      "sparkles",
+      "spatula",
+      "speaker",
+      "spider",
+      "spinner",
+      "sponge",
+      "spoon",
+      "square",
+      "squid",
+      "stadium",
+      "stairs",
+      "stamp-pad",
+      "stapler",
+      "star",
+      "star-eyes",
+      "star-half",
+      "starfish",
+      "steak",
+      "sticky-note",
+      "stock-ticker",
+      "stop",
+      "stop-circle",
+      "stop-sign",
+      "stopwatch",
+      "store",
+      "strawberry",
+      "strikethrough",
+      "subway",
+      "suitcase",
+      "sun",
+      "sunflower",
+      "sunglasses",
+      "sunrise",
+      "sunset",
+      "surfboard",
+      "surprised",
+      "swan",
+      "swimming-pool",
+      "syringe",
+      "table",
+      "table-tennis",
+      "tablet",
+      "tag",
+      "tags",
+      "tape-measure",
+      "tax",
+      "taxi",
+      "tea",
+      "telescope",
+      "temple",
+      "tennis",
+      "tent",
+      "terminal",
+      "test-tube",
+      "text-align",
+      "thermometer",
+      "thermos",
+      "thinking",
+      "three-d-printer",
+      "thumbs-down",
+      "thumbs-up",
+      "ticket",
+      "timer",
+      "timesheet",
+      "tissue-box",
+      "toaster",
+      "toggle-left",
+      "toggle-right",
+      "toilet",
+      "tomato",
+      "tongue-out",
+      "toolbox",
+      "tooth",
+      "towel",
+      "traffic-cone",
+      "traffic-light",
+      "train",
+      "train-station",
+      "tram",
+      "trash",
+      "tree",
+      "trending-up",
+      "tripod",
+      "trophy",
+      "trowel",
+      "truck",
+      "trumpet",
+      "tunnel",
+      "turn-left",
+      "turn-right",
+      "turtle",
+      "tv",
+      "tv-remote",
+      "type",
+      "u-turn",
+      "ufo",
+      "underline",
+      "undo",
+      "university",
+      "unlink",
+      "upload",
+      "usb",
+      "user",
+      "user-check",
+      "user-circle",
+      "user-minus",
+      "user-plus",
+      "user-x",
+      "users",
+      "vaccine-vial",
+      "vacuum-cleaner",
+      "van",
+      "video",
+      "video-off",
+      "video-plus",
+      "vinyl",
+      "virus",
+      "voice-prompt",
+      "voicemail",
+      "volcano",
+      "volleyball",
+      "volume",
+      "volume-1",
+      "volume-2",
+      "volume-x",
+      "vr-headset",
+      "waffle",
+      "walkie-talkie",
+      "wallet",
+      "warehouse",
+      "washing-machine",
+      "watch",
+      "water-cup",
+      "water-heater",
+      "water-tower",
+      "watermelon",
+      "waypoint",
+      "webcam",
+      "whale",
+      "wheat",
+      "whisk",
+      "whiteboard",
+      "whiteboard-eraser",
+      "wifi",
+      "wifi-off",
+      "wind",
+      "windmill",
+      "window",
+      "wine",
+      "wink",
+      "worried",
+      "x-circle",
+      "yacht",
+      "yield-sign",
+      "yoyo",
+      "zoom-in",
+      "zoom-out"
+    ],
+    "carried": {
+      "airport": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "axe": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "badminton": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#E76F51",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "bird": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "bone": {
+        "upstream_changed_elements": [
+          "0"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": [
+          "0"
+        ]
+      },
+      "bowling": {
+        "upstream_changed_elements": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "chisel": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "clamp": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "clover": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#588157",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "cotton-swab": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "dna": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "role carry: upstream moved only this element's geometry (same position, tag and paint attributes)"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#E76F51",
+            "authored": "currentColor",
+            "reason": "role carry: upstream moved only this element's geometry (same position, tag and paint attributes)"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": [
+          "0",
+          "1"
+        ]
+      },
+      "ear": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "eye-chart": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "helicopter": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          },
+          {
+            "element": "5",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "5",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "helmet": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": [
+          "0"
+        ]
+      },
+      "hiking": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "image-off": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": null,
+            "authored": "#2A2A2A",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "iv-drip": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "lemon": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": null,
+            "authored": "#2A2A2A",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": null,
+            "authored": "#2A2A2A",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "lungs": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "medal": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "medical-glove": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "megaphone": {
+        "upstream_changed_elements": [
+          "3",
+          "4"
+        ],
+        "repairs_carried": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "role carry: upstream moved only this element's geometry (same position, tag and paint attributes)"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "role carry: upstream moved only this element's geometry (same position, tag and paint attributes)"
+          }
+        ],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": [
+          "3",
+          "4"
+        ]
+      },
+      "music": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "pickaxe": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#8B5E3C",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "piggy-bank": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "6",
+            "attribute": "stroke",
+            "upstream": "#F4A6A4",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "7",
+            "attribute": "stroke",
+            "upstream": "#F4A6A4",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "pliers": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#E76F51",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#E76F51",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#E76F51",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "running": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "satellite-dish": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "5",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "6",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "scalpel": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#264653",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "security-camera": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "soccer": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "stethoscope": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "0",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "swimming": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "glyph-wide authored substitution re-applied to a redrawn element"
+          }
+        ],
+        "repairs_dropped": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "treadmill": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "umbrella": {
+        "upstream_changed_elements": [
+          "0",
+          "1"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "2",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "utility-knife": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "walker": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "watering-can": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A9D8F",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "wheelchair": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "1",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          },
+          {
+            "element": "4",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "whistle": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [
+          {
+            "element": "3",
+            "attribute": "stroke",
+            "upstream": "#2A2A2A",
+            "authored": "currentColor",
+            "reason": "upstream redrew this element"
+          }
+        ],
+        "roles_settled_by_role_carry": []
+      },
+      "wrench": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "x-ray": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "yoga": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      },
+      "zoo": {
+        "upstream_changed_elements": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "repairs_carried": [],
+        "repairs_dropped": [],
+        "roles_settled_by_role_carry": []
+      }
+    },
+    "added": [
+      "ai-chip",
+      "deploy",
+      "group-chat",
+      "http-request",
+      "image-generation",
+      "memo",
+      "percentage",
+      "slides",
+      "text-message"
+    ],
+    "removed": [],
+    "settled": {
+      "ai-chip": [
+        {
+          "element": "1",
+          "category": "inherited-interior",
+          "rule": "O7",
+          "kept": "upstream paint by owner decision",
+          "measured": "O3 not applied: fixed #2A2A2A measures 1.42:1 on own #264653; stays currentColor"
+        },
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#8B5E3C",
+          "after": "currentColor"
+        }
+      ],
+      "airport": [
+        {
+          "element": "1",
+          "category": "inherited-interior",
+          "rule": "O7",
+          "kept": "upstream paint by owner decision",
+          "measured": "O3 not applied: fixed #2A2A2A measures 1.42:1 on own #264653; stays currentColor"
+        }
+      ],
+      "bird": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #E76F51 on own #2A9D8F 1.07:1"
+        },
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "4",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "bowling": [
+        {
+          "element": "5",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #E76F51 on own #FAEDCD 2.66:1"
+        }
+      ],
+      "chisel": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #264653 on own #8B5E3C 1.81:1"
+        }
+      ],
+      "clamp": [
+        {
+          "element": "5",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #E76F51 2.66:1"
+        }
+      ],
+      "clover": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "cotton-swab": [
+        {
+          "element": "0",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#8B5E3C",
+          "after": "currentColor"
+        }
+      ],
+      "deploy": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#E76F51",
+          "after": "currentColor"
+        },
+        {
+          "element": "3",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #2A9D8F on own #E76F51 1.07:1"
+        }
+      ],
+      "dna": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "ear": [
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#F4A6A4",
+          "after": "currentColor"
+        }
+      ],
+      "eye-chart": [
+        {
+          "element": "0",
+          "category": "fixed-ink-on-host",
+          "rule": "O2",
+          "before": "#2A2A2A",
+          "after": "currentColor"
+        }
+      ],
+      "group-chat": [
+        {
+          "element": "4",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "5",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "helicopter": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "helmet": [
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #E76F51 2.66:1"
+        }
+      ],
+      "hiking": [
+        {
+          "element": "0",
+          "category": "fixed-ink-on-host",
+          "rule": "O2",
+          "before": "#2A2A2A",
+          "after": "currentColor"
+        },
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#E76F51",
+          "after": "currentColor"
+        }
+      ],
+      "http-request": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#2A9D8F",
+          "after": "currentColor"
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#E9C46A",
+          "after": "currentColor"
+        }
+      ],
+      "image-generation": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #E9C46A on own #FAEDCD 1.44:1"
+        },
+        {
+          "element": "2",
+          "category": "inherited-interior",
+          "rule": "O3",
+          "before": "currentColor (R1)",
+          "after": "#2A2A2A",
+          "ratios": {
+            "#FAEDCD": 12.34
+          }
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#E76F51",
+          "after": "currentColor"
+        }
+      ],
+      "image-off": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #E76F51 on own #FAEDCD 2.66:1"
+        }
+      ],
+      "iv-drip": [
+        {
+          "element": "0",
+          "category": "fixed-ink-on-host",
+          "rule": "O2",
+          "before": "#2A2A2A",
+          "after": "currentColor"
+        },
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #2A9D8F on own #FAEDCD 2.86:1"
+        },
+        {
+          "element": "3",
+          "category": "fixed-ink-on-host",
+          "rule": "O2",
+          "before": "#2A2A2A",
+          "after": "currentColor"
+        }
+      ],
+      "lemon": [
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #E9C46A 1.44:1"
+        }
+      ],
+      "lungs": [
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "medal": [
+        {
+          "element": "3",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #E9C46A 1.44:1"
+        },
+        {
+          "element": "4",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #E76F51 on own #E9C46A 1.85:1"
+        }
+      ],
+      "medical-glove": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "music": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "percentage": [
+        {
+          "element": "0",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#E76F51",
+          "after": "currentColor"
+        }
+      ],
+      "running": [
+        {
+          "element": "3",
+          "category": "fixed-ink-on-host",
+          "rule": "O2",
+          "before": "#2A2A2A",
+          "after": "currentColor"
+        }
+      ],
+      "satellite-dish": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "4",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "security-camera": [
+        {
+          "element": "0",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "4",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #E9C46A 1.44:1"
+        }
+      ],
+      "slides": [
+        {
+          "element": "1",
+          "category": "inherited-interior",
+          "rule": "O3",
+          "before": "currentColor (R1)",
+          "after": "#2A2A2A",
+          "ratios": {
+            "#FAEDCD": 12.34
+          }
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#8B5E3C",
+          "after": "currentColor"
+        }
+      ],
+      "stethoscope": [
+        {
+          "element": "0",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "5",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "swimming": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "3",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "text-message": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "3",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        }
+      ],
+      "treadmill": [
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "4",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "stroke #FAEDCD on own #E76F51 2.66:1"
+        },
+        {
+          "element": "5",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "umbrella": [
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "walker": [
+        {
+          "element": "0",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        },
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "watering-can": [
+        {
+          "element": "1",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "wheelchair": [
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#2A9D8F",
+          "after": "currentColor"
+        },
+        {
+          "element": "4",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#2A9D8F",
+          "after": "currentColor"
+        }
+      ],
+      "whistle": [
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#264653",
+          "after": "currentColor"
+        }
+      ],
+      "wrench": [
+        {
+          "element": "1",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #2A9D8F 2.86:1"
+        },
+        {
+          "element": "2",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#2A9D8F",
+          "after": "currentColor"
+        },
+        {
+          "element": "3",
+          "category": "colour-on-host",
+          "rule": "O1",
+          "before": "#2A9D8F",
+          "after": "currentColor"
+        }
+      ],
+      "yoga": [
+        {
+          "element": "2",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #E76F51 on own #FAEDCD 2.66:1"
+        },
+        {
+          "element": "4",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #2A9D8F on own #E76F51 1.07:1"
+        }
+      ],
+      "zoo": [
+        {
+          "element": "3",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #E9C46A on own #E76F51 1.85:1"
+        },
+        {
+          "element": "6",
+          "category": "interior-contrast",
+          "rule": "O5",
+          "kept": "fill #FAEDCD on own #E9C46A 1.44:1"
+        }
+      ]
+    },
+    "repairs": {},
+    "pending": {}
   }
 }

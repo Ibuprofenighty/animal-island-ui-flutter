@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -27,6 +28,7 @@ Widget bar(
   bool wave = false,
   bool animated = true,
   IslandScene? scene,
+  IslandProgressTone tone = IslandProgressTone.mint,
 }) => RepaintBoundary(
   key: boundary,
   child: SizedBox(
@@ -38,6 +40,7 @@ Widget bar(
       wave: wave,
       animated: animated,
       scene: scene,
+      tone: tone,
       showInfo: false,
       duration: Duration.zero,
     ),
@@ -138,6 +141,93 @@ void main() {
       ]);
     },
   );
+
+  // Reference 4.1.1 tone presets: (solid fill, 100% gradient top and bottom,
+  // registered same-hue edge).
+  const tones = {
+    IslandProgressTone.yellow: (0xfdca49, 0xffe6a3, 0xffd158, 0xb4890c),
+    IslandProgressTone.green: (0x87bf43, 0xb5e99f, 0x7bd45c, 0x699e18),
+    IslandProgressTone.brown: (0x9a835a, 0xc7b79d, 0xab9671, 0x9a835a),
+    IslandProgressTone.pink: (0xf8a6b2, 0xffd0d8, 0xf58b9e, 0xc77a86),
+  };
+  List<int> rgb(int v) => [v >> 16, (v >> 8) & 0xff, v & 0xff];
+  double luminance(List<int> c) {
+    double f(int v) {
+      final s = v / 255;
+      return s <= .04045
+          ? s / 12.92
+          : math.pow((s + .055) / 1.055, 2.4).toDouble();
+    }
+
+    return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]);
+  }
+
+  testWidgets('a tone is solid in progress, brightens at 100% and keeps a '
+      '3:1 same-hue edge on the track', (t) async {
+    expect(IslandProgressTone.values, hasLength(tones.length + 1));
+    for (final MapEntry(key: tone, value: (fill, top, bottom, edge))
+        in tones.entries) {
+      await t.pumpWidget(host(bar(45, tone: tone)));
+      await t.pump();
+      // Mid-bar column: edge on fill rows 0-1 (y 2-3), highlight on rows
+      // 2-3, the solid fill below it down to the edge at the bottom.
+      for (final y in [2, 3, 20, 21]) {
+        expect(await pixel(t, 60, y), rgb(edge), reason: '$tone edge $y');
+      }
+      for (final y in [6, 12, 19]) {
+        expect(await pixel(t, 60, y), rgb(fill), reason: '$tone fill $y');
+      }
+      final track = await pixel(t, 200, 12);
+      final lighter = luminance(track) + .05;
+      expect(
+        lighter / (luminance(rgb(edge)) + .05),
+        greaterThanOrEqualTo(3),
+        reason: '$tone edge on the track',
+      );
+
+      await t.pumpWidget(host(bar(100, tone: tone)));
+      await t.pump();
+      expect(await pixel(t, 60, 2), rgb(edge), reason: '$tone edge at 100%');
+      // Vertical gradient over the 20px fill: row 4 of it is still close to
+      // the top colour, row 17 close to the bottom one.
+      final upper = await pixel(t, 60, 6), lower = await pixel(t, 60, 19);
+      for (var channel = 0; channel < 3; channel++) {
+        final a = rgb(top)[channel], b = rgb(bottom)[channel];
+        expect(
+          upper[channel],
+          closeTo(a + (b - a) * 4.5 / 20, 2),
+          reason: '$tone 100% upper $channel',
+        );
+        expect(
+          lower[channel],
+          closeTo(a + (b - a) * 17.5 / 20, 2),
+          reason: '$tone 100% lower $channel',
+        );
+      }
+    }
+  });
+
+  testWidgets('a caller colour and a scene both win over the tone', (t) async {
+    await t.pumpWidget(host(bar(45, color: peach)));
+    await t.pump();
+    final plain = [await pixel(t, 60, 2), await pixel(t, 60, 12)];
+    await t.pumpWidget(
+      host(bar(45, color: peach, tone: IslandProgressTone.yellow)),
+    );
+    await t.pump();
+    expect([await pixel(t, 60, 2), await pixel(t, 60, 12)], plain);
+
+    await t.pumpWidget(host(bar(45, scene: IslandScene.forestGrove)));
+    await t.pump();
+    final scene = [await pixel(t, 60, 2), await pixel(t, 60, 12)];
+    await t.pumpWidget(
+      host(
+        bar(45, scene: IslandScene.forestGrove, tone: IslandProgressTone.pink),
+      ),
+    );
+    await t.pump();
+    expect([await pixel(t, 60, 2), await pixel(t, 60, 12)], scene);
+  });
 
   testWidgets('scene takes precedence over colour', (t) async {
     await t.pumpWidget(

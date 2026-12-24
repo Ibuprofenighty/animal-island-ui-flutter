@@ -296,10 +296,9 @@ abstract final class GalleryPalette {
   /// 4.5:1.
   static const chartNote = Color(0xff837460);
 
-  /// Catalog card hover fill and decorative border (reference `#f0f5eb`,
-  /// `#b8cbb2`).
-  static const chartCatalogHover = Color(0xfff0f5eb);
-  static const chartCatalogHoverBorder = Color(0xffb8cbb2);
+  /// Chart type switcher: hovered fill and border of the selected type
+  /// (reference `#14b6a8`), read with the library `onLeaf`.
+  static const chartSwitcherActiveHover = Color(0xff14b6a8);
 
   /// Gallery item action hover (reference `#f0e8d8`).
   static const chartActionHover = codeChip;
@@ -371,11 +370,6 @@ abstract final class GalleryPalette {
   /// Chart gallery 查看配置 summary and its marker (`reset.less`
   /// `[class^='animal-']`): reference `#794f27` passes (5.8:1 on the hover).
   static const chartSummaryInk = demoStrongInk;
-
-  /// Chart catalog card description (`.catalog a`): reference `#9f927d`
-  /// (2.9:1 on the `#f8f8f0` card, 2.8:1 on the `#f0f5eb` hover) deepened in
-  /// hue to 4.5:1 on both.
-  static const chartCatalogBody = Color(0xff7a6e5a);
 
   /// Typewriter third line: reference `#FD9303` (2.1:1 on the `#faf8f2`
   /// dashed demo box) moved along OKLCH lightness in its own hue, chroma

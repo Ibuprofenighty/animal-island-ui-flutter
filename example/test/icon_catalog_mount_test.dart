@@ -68,6 +68,14 @@ void main() {
     expect(glyphIn(first), findsOneWidget);
     expect(glyphIn(last), findsNothing);
     final before = t.getSize(tile(last));
+    // Reference tile 124px (measured, its transparent border included) and
+    // `gap: 14`: a 138px row pitch.
+    Rect box(String name) => t.getRect(
+      find.ancestor(of: tile(name), matching: find.byType(DecoratedBox)).first,
+    );
+    final below = names.firstWhere((name) => box(name).top > box(first).top);
+    expect(box(names[1]).height, 124);
+    expect(box(below).top - box(first).top, 138);
 
     await t.ensureVisible(find.text(last));
     await t.pumpAndSettle();

@@ -9,6 +9,24 @@ import '../foundation/size.dart';
 import '../foundation/scene.dart';
 import '../internal/wave.dart';
 
+/// Preset fill colourway of an [IslandProgress].
+enum IslandProgressTone {
+  /// The reference mint fill; the default.
+  mint,
+
+  /// Warm yellow.
+  yellow,
+
+  /// Leaf green.
+  green,
+
+  /// Earth brown.
+  brown,
+
+  /// Soft pink.
+  pink,
+}
+
 /// Pill progress bar with the percentage to its right.
 class IslandProgress extends StatelessWidget {
   const IslandProgress({
@@ -17,6 +35,7 @@ class IslandProgress extends StatelessWidget {
     required this.label,
     this.size = IslandSize.middle,
     this.scene,
+    this.tone = IslandProgressTone.mint,
     this.color,
     this.wave = false,
     this.animated = true,
@@ -38,8 +57,13 @@ class IslandProgress extends StatelessWidget {
   /// Scene picture revealed from the left; takes precedence over [color].
   final IslandScene? scene;
 
+  /// Preset fill when neither [scene] nor [color] is given. Mint is the
+  /// vertical gradient; the others are solid. Each brightens to its own
+  /// gradient at 100% and carries a 2px same-hue edge.
+  final IslandProgressTone tone;
+
   /// Solid fill colour under the reference sheen and top highlight; it stays
-  /// the same at 100%. Null keeps the mint gradient. Contrast of a caller
+  /// the same at 100% and takes precedence over [tone]. Contrast of a caller
   /// colour against the track is the caller's responsibility.
   final Color? color;
 
@@ -69,6 +93,15 @@ class IslandProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = safePercent;
+    final preset = scene != null
+        ? null
+        : switch (tone) {
+            IslandProgressTone.mint => null,
+            IslandProgressTone.yellow => ProgressColors.yellowTone,
+            IslandProgressTone.green => ProgressColors.greenTone,
+            IslandProgressTone.brown => ProgressColors.brownTone,
+            IslandProgressTone.pink => ProgressColors.pinkTone,
+          };
     final height = switch (size) {
       IslandSize.small => 14.0,
       IslandSize.middle => 24.0,
@@ -124,16 +157,23 @@ class IslandProgress extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                  ] else if (scene == null)
+                                  ] else if (preset != null &&
+                                      value.round() != 100)
+                                    ColoredBox(color: preset.fill)
+                                  else if (scene == null)
                                     DecoratedBox(
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: value.round() == 100
-                                              ? const [
-                                                  ProgressColors.completeTop,
-                                                  ProgressColors.completeBottom,
+                                              ? [
+                                                  preset?.completeTop ??
+                                                      ProgressColors
+                                                          .completeTop,
+                                                  preset?.completeBottom ??
+                                                      ProgressColors
+                                                          .completeBottom,
                                                 ]
                                               : const [
                                                   ProgressColors.fillTop,
@@ -192,7 +232,9 @@ class IslandProgress extends StatelessWidget {
                                           ),
                                           // Same-hue 3:1 edge beside the fill.
                                           border: Border.all(
-                                            color: ProgressColors.fillEdge,
+                                            color:
+                                                preset?.edge ??
+                                                ProgressColors.fillEdge,
                                             width: 2,
                                           ),
                                         ),

@@ -2,10 +2,39 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:island_gallery/pages/home.dart';
+import 'package:island_gallery/shared/theme.dart';
+import 'package:island_gallery/shared/version.g.dart';
+
+import 'support/gallery_fonts.dart';
 
 // Reference `iconFloat ${5.5 + i % 3}s ease-in-out ${-i * 1.2}s infinite`:
 // translateY 0 -> -8px -> 0.
 void main() {
+  testWidgets('the version badge is 21.2px tall', (t) async {
+    // Reference `heroVersion`: 12px text at the h1 `line-height: 1.1` with
+    // `padding: 4px 10px`, measured 21.19px.
+    await loadGalleryFonts();
+    t.view.physicalSize = const Size(1440, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: galleryTheme(),
+        home: Scaffold(
+          body: GalleryHome(onNavigate: (_) {}, wallpaperSeed: 42),
+        ),
+      ),
+    );
+    final badge = find
+        .ancestor(
+          of: find.text('v$galleryVersion'),
+          matching: find.byType(DecoratedBox),
+        )
+        .first;
+    expect(t.getSize(badge).height, closeTo(21.2, .05));
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Home background icons float on their own cycle without a '
       'jump', (t) async {
     t.view.physicalSize = const Size(1440, 1000);

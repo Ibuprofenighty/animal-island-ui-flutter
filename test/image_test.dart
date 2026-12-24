@@ -14,15 +14,15 @@ Finder button(String label) => find.byWidgetPredicate(
       w.properties.button == true &&
       w.properties.label == label,
 );
-ui.Image picture() {
+ui.Image picture([int width = 40, int height = 20]) {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
   canvas.drawRect(
-    const Rect.fromLTWH(0, 0, 40, 20),
+    Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
     Paint()..color = Colors.teal,
   );
   final drawing = recorder.endRecording();
-  final image = drawing.toImageSync(40, 20);
+  final image = drawing.toImageSync(width, height);
   drawing.dispose();
   return image;
 }
@@ -44,6 +44,102 @@ class _Photo extends ImageProvider<_Photo> {
 }
 
 void main() {
+  testWidgets('the default frame and the preview use the reference 4.1.1 '
+      'corner radii', (t) async {
+    final key = GlobalKey();
+    final source = _Photo(picture(200, 120));
+    await t.pumpWidget(
+      host(
+        Align(
+          alignment: Alignment.topLeft,
+          child: RepaintBoundary(
+            key: key,
+            child: IslandImage(
+              image: source,
+              alt: 'Coast',
+              width: 200,
+              height: 120,
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final data = await t.runAsync(() async {
+      final shot =
+          await (key.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary)
+              .toImage(pixelRatio: 1);
+      final bytes = await shot.toByteData(format: ui.ImageByteFormat.rawRgba);
+      shot.dispose();
+      return bytes!;
+    });
+    // (3, 3) is inside an 8px corner (7.1px from its centre) and outside the
+    // earlier 12px one; (1, 1) is outside both.
+    expect(data!.getUint8((3 * 200 + 3) * 4 + 3), 255, reason: 'inside 8px');
+    expect(
+      data.getUint8((1 * 200 + 1) * 4 + 3),
+      lessThan(255),
+      reason: 'outside 8px',
+    );
+
+    await t.tap(button('Coast'));
+    await t.pumpAndSettle();
+    final preview = find.descendant(
+      of: find.ancestor(
+        of: button('Close preview'),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.scopesRoute == true,
+        ),
+      ),
+      matching: find.byType(ClipRRect),
+    );
+    expect(
+      t.widget<ClipRRect>(preview).borderRadius,
+      BorderRadius.circular(12),
+    );
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    source.image.dispose();
+  });
+
+  testWidgets('the preview close button sits on the picture, and in the '
+      'viewport corner once the picture is 80% of the viewport wide', (
+    t,
+  ) async {
+    // 800x600 test viewport: 80% is 640 wide.
+    for (final (width, corner) in [(300, false), (639, false), (640, true)]) {
+      final source = _Photo(picture(width, 100));
+      await t.pumpWidget(
+        host(IslandImage(image: source, alt: 'Coast', width: 200, height: 120)),
+      );
+      await t.pumpAndSettle();
+      await t.tap(button('Coast'));
+      await t.pumpAndSettle();
+      final close = t.getRect(button('Close preview'));
+      final shown = t.getRect(
+        find.byWidgetPredicate(
+          (w) => w is Image && w.semanticLabel == 'Coast' && w.image == source,
+        ),
+      );
+      expect(shown.width, width, reason: 'picture $width');
+      expect(shown.center, const Offset(400, 300), reason: 'picture $width');
+      expect(close.size, const Size.square(40));
+      expect(
+        close.topRight,
+        corner ? const Offset(788, 12) : shown.topRight + const Offset(-12, 12),
+        reason: 'picture $width',
+      );
+      // Outside the picture the barrier still dismisses.
+      await t.tapAt(const Offset(20, 300));
+      await t.pumpAndSettle();
+      expect(button('Close preview'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpAndSettle();
+      source.image.dispose();
+    }
+  });
+
   testWidgets(
     'stamp year keeps the reference white .88 at 4.5:1 over any photo pixel',
     (t) async {

@@ -29,7 +29,10 @@ final class ChartColors {
     required this.needle,
     required this.candleRise,
     required this.candleFall,
-    required this.scrollbar,
+    required this.movingAverage,
+    required this.toggleOnFill,
+    required this.toggleOnInk,
+    required this.toggleOnBorder,
     required this.series,
   });
 
@@ -78,10 +81,17 @@ final class ChartColors {
   /// Falling candle (reference mint #3b9d85).
   final Color candleFall;
 
-  /// Plot viewport scrollbar thumb on a transparent track (reference
-  /// `.viewport` `scrollbar-color: var(--animal-text-color-disabled)`,
-  /// #c4b89e; a decorative scroll affordance).
-  final Color scrollbar;
+  /// Moving average line of a candle chart (reference #97703e, 2.66:1 on
+  /// dark; lightened).
+  final Color movingAverage;
+
+  /// Fill (reference `--animal-primary-color-bg`, #e6f9f6) and text of a
+  /// candle tool that is on.
+  final Color toggleOnFill, toggleOnInk;
+
+  /// Border of a candle tool that is on, the cue of its state (reference
+  /// #19c8b9, 1.9:1 on the light fill; deepened).
+  final Color toggleOnBorder;
 
   /// Default series/item palette in reference order: mint, peach, green,
   /// purple, yellow, blue, pink, brown. Light deepens the seven values below
@@ -118,7 +128,10 @@ final class ChartColors {
     needle: Primitive.brown492,
     candleRise: Primitive.red667,
     candleFall: Primitive.teal632,
-    scrollbar: Primitive.sand786,
+    movingAverage: Primitive.orange574,
+    toggleOnFill: Primitive.teal967,
+    toggleOnInk: Primitive.brown466,
+    toggleOnBorder: Primitive.teal626,
     series: [
       Primitive.teal637,
       Primitive.orange661,
@@ -146,7 +159,10 @@ final class ChartColors {
     needle: Primitive.brown603,
     candleRise: Primitive.red673,
     candleFall: Primitive.teal632,
-    scrollbar: Primitive.green730,
+    movingAverage: Primitive.orange603,
+    toggleOnFill: Primitive.teal394,
+    toggleOnInk: Primitive.sand956,
+    toggleOnBorder: Primitive.teal750,
     series: [
       Primitive.teal702,
       Primitive.orange736,

@@ -1,5 +1,5 @@
 {
-  "reference_commit": "d161f45a58749234777403dbdbd31222e233e81d",
+  "reference_commit": "deb2de38fb988338bdab901bb655e39861229a5c",
   "groups": [
     {
       "label": "指南",
@@ -57,7 +57,7 @@
         {
           "id": "background",
           "label": "Background 背景",
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "footer",
@@ -167,7 +167,7 @@
         {
           "id": "no-data",
           "label": "NoData 空状态",
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "backtop",
@@ -192,7 +192,7 @@
         {
           "id": "badge",
           "label": "Badge 徽标数",
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "collapse",
@@ -242,7 +242,7 @@
         {
           "id": "countup",
           "label": "CountUp 数字滚动",
-          "isNew": true
+          "isNew": false
         }
       ]
     },
@@ -251,105 +251,107 @@
       "items": [
         {
           "id": "charts",
-          "label": "Chart 图表总览",
+          "label": "Chart 图表",
           "isNew": true
-        },
-        {
-          "id": "chart-column",
-          "label": "Column 柱状图",
-          "isNew": false
-        },
-        {
-          "id": "chart-bar",
-          "label": "Bar 条状图",
-          "isNew": false
-        },
-        {
-          "id": "chart-line",
-          "label": "Line 折线图",
-          "isNew": false
-        },
-        {
-          "id": "chart-area",
-          "label": "Area 面积图",
-          "isNew": false
-        },
-        {
-          "id": "chart-mount",
-          "label": "Mountain 山峰图",
-          "isNew": false
-        },
-        {
-          "id": "chart-mix",
-          "label": "Mixed 混合图",
-          "isNew": false
-        },
-        {
-          "id": "chart-pie",
-          "label": "Pie 饼图",
-          "isNew": false
-        },
-        {
-          "id": "chart-ring",
-          "label": "Ring 环形图",
-          "isNew": false
-        },
-        {
-          "id": "chart-rose",
-          "label": "Rose 玫瑰图",
-          "isNew": false
-        },
-        {
-          "id": "chart-radar",
-          "label": "Radar 雷达图",
-          "isNew": false
-        },
-        {
-          "id": "chart-scatter",
-          "label": "Scatter 散点图",
-          "isNew": false
-        },
-        {
-          "id": "chart-bubble",
-          "label": "Bubble 气泡图",
-          "isNew": false
-        },
-        {
-          "id": "chart-arcbar",
-          "label": "ArcBar 圆弧进度",
-          "isNew": false
-        },
-        {
-          "id": "chart-gauge",
-          "label": "Gauge 仪表盘",
-          "isNew": false
-        },
-        {
-          "id": "chart-funnel",
-          "label": "Funnel 漏斗图",
-          "isNew": false
-        },
-        {
-          "id": "chart-word",
-          "label": "WordCloud 词云图",
-          "isNew": false
-        },
-        {
-          "id": "chart-candle",
-          "label": "Candlestick K线图",
-          "isNew": false
-        },
-        {
-          "id": "chart-time",
-          "label": "TimeSeries 时序图",
-          "isNew": false
-        },
-        {
-          "id": "chart-map",
-          "label": "Map 地图统计",
-          "isNew": false
         }
       ]
+    }
+  ],
+  "linked_routes": [
+    {
+      "id": "chart-column",
+      "label": "Column 柱状图",
+      "isNew": false
+    },
+    {
+      "id": "chart-bar",
+      "label": "Bar 条状图",
+      "isNew": false
+    },
+    {
+      "id": "chart-line",
+      "label": "Line 折线图",
+      "isNew": false
+    },
+    {
+      "id": "chart-area",
+      "label": "Area 面积图",
+      "isNew": false
+    },
+    {
+      "id": "chart-mount",
+      "label": "Mountain 山峰图",
+      "isNew": false
+    },
+    {
+      "id": "chart-mix",
+      "label": "Mixed 混合图",
+      "isNew": false
+    },
+    {
+      "id": "chart-pie",
+      "label": "Pie 饼图",
+      "isNew": false
+    },
+    {
+      "id": "chart-ring",
+      "label": "Ring 环形图",
+      "isNew": false
+    },
+    {
+      "id": "chart-rose",
+      "label": "Rose 玫瑰图",
+      "isNew": false
+    },
+    {
+      "id": "chart-radar",
+      "label": "Radar 雷达图",
+      "isNew": false
+    },
+    {
+      "id": "chart-scatter",
+      "label": "Scatter 散点图",
+      "isNew": false
+    },
+    {
+      "id": "chart-bubble",
+      "label": "Bubble 气泡图",
+      "isNew": false
+    },
+    {
+      "id": "chart-arcbar",
+      "label": "ArcBar 圆弧进度",
+      "isNew": false
+    },
+    {
+      "id": "chart-gauge",
+      "label": "Gauge 仪表盘",
+      "isNew": false
+    },
+    {
+      "id": "chart-funnel",
+      "label": "Funnel 漏斗图",
+      "isNew": false
+    },
+    {
+      "id": "chart-word",
+      "label": "WordCloud 词云图",
+      "isNew": false
+    },
+    {
+      "id": "chart-candle",
+      "label": "Candlestick K线图",
+      "isNew": false
+    },
+    {
+      "id": "chart-time",
+      "label": "TimeSeries 时序图",
+      "isNew": false
+    },
+    {
+      "id": "chart-map",
+      "label": "Map 地图统计",
+      "isNew": false
     }
   ],
   "pages": {
@@ -531,7 +533,7 @@
     },
     "skill": {
       "title": "Skill 介绍",
-      "description": "项目配套的 animal-island-ui-style 技能 — 可安装到 AI 编码代理（Claude Code / Codex / Cursor），教模型按治愈系海岛风格搭建 React 页面或单文件 HTML · 从首页「开始使用」进入时会先盖一层圆形展开 Loading"
+      "description": "项目配套的 animal-island-ui-style 技能 — 可安装到 AI 编码代理（Claude Code / Codex / Cursor），教模型按治愈系海岛风格搭建 React 页面或单文件 HTML"
     },
     "chart-column": {
       "title": "柱状图",
@@ -599,7 +601,7 @@
     },
     "chart-candle": {
       "title": "K线图",
-      "description": "开盘、收盘、最高、最低四个值的区间变化。"
+      "description": "查看开收盘与高低价，可叠加 5 期均线、成交量副图和手绘趋势线。"
     },
     "chart-time": {
       "title": "时序图",

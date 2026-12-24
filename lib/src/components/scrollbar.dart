@@ -43,7 +43,10 @@ class IslandScrollbar extends StatefulWidget {
     this.verticalController,
     this.horizontalController,
     required this.child,
-  }) : assert(thumbSize > 0, 'thumbSize must be positive');
+  }) : assert(
+         thumbSize >= 0 && thumbSize < double.infinity,
+         'thumbSize must be finite and not negative',
+       );
 
   /// Fixed height of the area. Null takes the child's height, limited by
   /// [maxHeight] and the parent.
@@ -65,10 +68,12 @@ class IslandScrollbar extends StatefulWidget {
   /// under the pointer stays the theme's.
   final Color? thumbColor;
 
-  /// Thumb and track thickness in logical pixels.
+  /// Thumb and track thickness in logical pixels, finite and not negative.
+  /// 0 hides the thumb, its track and its gutter; the content still scrolls.
   final double thumbSize;
 
-  /// Whether the track behind the thumb is filled.
+  /// Whether the track behind the thumb is filled, with the corner where two
+  /// tracks meet.
   final bool showTrack;
 
   /// Space around [child] inside the scrolling content. The thumb sits
@@ -268,6 +273,22 @@ class _IslandScrollbarState extends State<IslandScrollbar> {
         trackColor: track,
         inset: EdgeInsets.only(bottom: horizontalGutter),
         child: area,
+      );
+    }
+    if (track != null && verticalGutter > 0 && horizontalGutter > 0) {
+      // Reference `::-webkit-scrollbar-corner`: the square where the two
+      // tracks meet takes the track colour and joins them.
+      area = Stack(
+        children: [
+          area,
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            width: size,
+            height: size,
+            child: ColoredBox(color: track),
+          ),
+        ],
       );
     }
     return ConstrainedBox(

@@ -422,7 +422,7 @@ final specialtyExamples = <IslandChartType, List<ChartExample>>{
     ChartExample(
       'narrow-range',
       '局部量程 · 平稳交易',
-      '缩小显示量程，观察幅度较小的区间变化。',
+      '仅开启成交量副图，对照每天的成交价与交易量。',
       const ChartSpec(
         IslandChartType.candle,
         categories: ['一', '二', '三', '四', '五'],
@@ -430,15 +430,46 @@ final specialtyExamples = <IslandChartType, List<ChartExample>>{
         max: 110,
         legend: false,
         surface: mintSurface,
+        candleFeatures: {IslandChartCandleFeature.volume},
         candles: [
           IslandChartCandleSeries(
             name: '成交价（虚构）',
             data: [
-              IslandChartCandle(open: 96, close: 100, low: 94, high: 103),
-              IslandChartCandle(open: 100, close: 98, low: 95, high: 104),
-              IslandChartCandle(open: 98, close: 104, low: 96, high: 107),
-              IslandChartCandle(open: 104, close: 101, low: 98, high: 108),
-              IslandChartCandle(open: 101, close: 105, low: 99, high: 109),
+              IslandChartCandle(
+                open: 96,
+                close: 100,
+                low: 94,
+                high: 103,
+                volume: 420,
+              ),
+              IslandChartCandle(
+                open: 100,
+                close: 98,
+                low: 95,
+                high: 104,
+                volume: 310,
+              ),
+              IslandChartCandle(
+                open: 98,
+                close: 104,
+                low: 96,
+                high: 107,
+                volume: 660,
+              ),
+              IslandChartCandle(
+                open: 104,
+                close: 101,
+                low: 98,
+                high: 108,
+                volume: 390,
+              ),
+              IslandChartCandle(
+                open: 101,
+                close: 105,
+                low: 99,
+                high: 109,
+                volume: 540,
+              ),
             ],
           ),
         ],

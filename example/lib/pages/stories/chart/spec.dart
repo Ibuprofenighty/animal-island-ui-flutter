@@ -47,6 +47,10 @@ class ChartSpec {
     this.height,
     this.format,
     this.surface,
+    this.candleFeatures = const {},
+    this.entryDuration,
+    this.gaugeNeedleDuration,
+    this.arcProgressDuration,
   });
 
   final IslandChartType type;
@@ -60,6 +64,10 @@ class ChartSpec {
   final List<Color>? colors;
   final ChartFormat? format;
   final ChartSurface? surface;
+
+  /// Candle tools on at first (reference `defaultCandleFeatures`).
+  final Set<IslandChartCandleFeature> candleFeatures;
+  final Duration? entryDuration, gaugeNeedleDuration, arcProgressDuration;
 
   static const _itemTypes = {
     IslandChartType.pie,
@@ -79,6 +87,7 @@ class ChartSpec {
     bool? showLabels,
     double? height,
     ChartSurface? surface,
+    Duration? entryDuration,
   }) => ChartSpec(
     type,
     categories: categories,
@@ -97,6 +106,10 @@ class ChartSpec {
     height: height ?? this.height,
     format: format,
     surface: surface ?? this.surface,
+    candleFeatures: candleFeatures,
+    entryDuration: entryDuration ?? this.entryDuration,
+    gaugeNeedleDuration: gaugeNeedleDuration,
+    arcProgressDuration: arcProgressDuration,
   );
 
   /// The same configuration without data (reference `series: []`).
@@ -118,6 +131,10 @@ class ChartSpec {
     height: height,
     format: format,
     surface: surface,
+    candleFeatures: candleFeatures,
+    entryDuration: entryDuration,
+    gaugeNeedleDuration: gaugeNeedleDuration,
+    arcProgressDuration: arcProgressDuration,
   );
 
   IslandChartSeries get _item =>
@@ -240,6 +257,10 @@ class ChartSpec {
     onDataActivate: onDataActivate,
     backgroundColor: surface?.background,
     borderColor: surface?.border,
+    initialCandleFeatures: candleFeatures,
+    entryDuration: entryDuration,
+    gaugeNeedleDuration: gaugeNeedleDuration,
+    arcProgressDuration: arcProgressDuration,
   );
 
   /// Copyable Dart for this configuration, adapted from the reference
@@ -265,6 +286,28 @@ class ChartSpec {
     if (surface case final surface?) {
       field('backgroundColor', 'const ${_color(surface.background)}');
       field('borderColor', 'const ${_color(surface.border)}');
+    }
+    if (candleFeatures.length == IslandChartCandleFeature.values.length) {
+      field('initialCandleFeatures', 'IslandChartCandleFeature.values.toSet()');
+    } else if (candleFeatures.isNotEmpty) {
+      final names = candleFeatures.map(
+        (feature) => 'IslandChartCandleFeature.${feature.name}',
+      );
+      field('initialCandleFeatures', 'const {${names.join(', ')}}');
+    }
+    for (final (name, duration) in [
+      ('entryDuration', entryDuration),
+      ('gaugeNeedleDuration', gaugeNeedleDuration),
+      ('arcProgressDuration', arcProgressDuration),
+    ]) {
+      if (duration != null) {
+        field(
+          name,
+          duration == Duration.zero
+              ? 'Duration.zero'
+              : 'const Duration(milliseconds: ${duration.inMilliseconds})',
+        );
+      }
     }
     out.write(');');
     return out.toString();
@@ -349,7 +392,9 @@ class ChartSpec {
         c == null
             ? 'null'
             : 'IslandChartCandle(open: ${_num(c.open)}, close: ${_num(c.close)}, '
-                  'low: ${_num(c.low)}, high: ${_num(c.high)})',
+                  'low: ${_num(c.low)}, high: ${_num(c.high)}'
+                  '${c.volume == null ? '' : ', volume: ${_num(c.volume!)}'}'
+                  '${c.name == null ? '' : ', name: ${_str(c.name!)}'})',
     ];
     return _object('IslandChartCandleSeries', [
       'name: ${_str(s.name)}',
