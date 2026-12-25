@@ -107,11 +107,16 @@ SemanticsData _data(WidgetTester t, String label) =>
 bool _on(WidgetTester t, String label) =>
     _data(t, label).flagsCollection.isToggled == ui.Tristate.isTrue;
 
-/// Volume bars: the only shapes at the reference 0.7 opacity.
-List<(Rect, int)> _bars(WidgetTester t) => [
+/// Volume bars: the opaque rise and fall fills that stand on the axis of a
+/// chart [height] tall. Prices end above the volume plot, so no candle body
+/// reaches it.
+List<(Rect, int)> _bars(WidgetTester t, [double height = 300]) => [
   for (final (path, paint) in painted(t).paths)
-    if (paint.style == PaintingStyle.fill && (paint.color.a - .7).abs() < 1e-6)
-      (path.getBounds(), paint.color.withValues(alpha: 1).toARGB32()),
+    if (paint.style == PaintingStyle.fill &&
+        (paint.color.toARGB32() == _rise || paint.color.toARGB32() == _fall) &&
+        path.getBounds().height > 0 &&
+        (path.getBounds().bottom - (height - 44)).abs() < .01)
+      (path.getBounds(), paint.color.toARGB32()),
 ];
 
 List<(Path, Paint)> _colored(WidgetTester t, int argb) => [
@@ -510,6 +515,28 @@ void main() {
       expect(rows.first.children, hasLength(4));
     });
 
+    candle('bars are opaque and 3:1 on the chart in both themes', (t) async {
+      for (final brightness in Brightness.values) {
+        await _show(t, _chart(features: {_volume}), brightness: brightness);
+        final colors = ChartColors.of(brightness);
+        final bars = [
+          for (final (path, paint) in painted(t).paths)
+            if (paint.style == PaintingStyle.fill &&
+                path.getBounds().height > 0 &&
+                (path.getBounds().bottom - _axisBottom).abs() < .01)
+              paint.color,
+        ];
+        expect(bars, isNotEmpty);
+        for (final color in bars) {
+          expect(
+            color.toARGB32(),
+            anyOf(colors.candleRise.toARGB32(), colors.candleFall.toARGB32()),
+          );
+          expect(contrast(color, colors.surface), greaterThanOrEqualTo(3));
+        }
+      }
+    });
+
     candle('the pane keeps 46 to 96 pixels and its captions', (t) async {
       Future<double> top(double height) async {
         await t.pumpWidget(const SizedBox());
@@ -521,7 +548,7 @@ void main() {
             data: IslandChartData.candle(series: _series),
           ),
         );
-        return height - 44 - _bars(t).last.$1.top;
+        return height - 44 - _bars(t, height).last.$1.top;
       }
 
       expect(await top(180), closeTo(46 - 22, .01));

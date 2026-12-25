@@ -298,11 +298,7 @@ class _GalleryPageState extends State<GalleryPage>
                         child: ExcludeSemantics(
                           child: Text(
                             '── ${group.key} ──',
-                            strutStyle: const StrutStyle(
-                              fontSize: 11,
-                              height: 17 / 11,
-                              forceStrutHeight: true,
-                            ),
+                            strutStyle: galleryNormalLine(11),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,

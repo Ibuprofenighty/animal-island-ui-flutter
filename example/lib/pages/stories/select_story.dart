@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 class SelectStory extends StatefulWidget {
   const SelectStory({super.key});
@@ -93,11 +94,7 @@ class _SelectStoryState extends State<SelectStory> {
   Widget label(String text, {bool first = false}) => StoryLabel(
     text,
     spaceBefore: first ? 20 : 0,
-    strutStyle: const StrutStyle(
-      fontSize: 14,
-      height: 1.5,
-      forceStrutHeight: true,
-    ),
+    strutStyle: storyCaptionStrut,
   );
   @override
   Widget build(BuildContext context) => StoryPanel(
@@ -140,11 +137,7 @@ class _SelectStoryState extends State<SelectStory> {
               ),
             ],
           ),
-          strutStyle: const StrutStyle(
-            fontSize: 13,
-            height: 20 / 13,
-            forceStrutHeight: true,
-          ),
+          strutStyle: galleryNormalLine(13),
           style: TextStyle(fontSize: 13, color: IslandTokens.light.muted),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/icon_labels.dart';
 import '../../shared/palette.dart';
 
@@ -314,13 +315,13 @@ class _IconTileState extends State<_IconTile> {
         ),
         Text(
           iconLabels[name] ?? title,
-          strutStyle: StrutStyle(
-            fontSize: 13,
-            height: _cjkPattern.hasMatch(iconLabels[name] ?? title)
-                ? 20 / 13
-                : 18 / 13,
-            forceStrutHeight: true,
-          ),
+          strutStyle: _cjkPattern.hasMatch(iconLabels[name] ?? title)
+              ? galleryNormalLine(13)
+              : const StrutStyle(
+                  fontSize: 13,
+                  height: 18 / 13,
+                  forceStrutHeight: true,
+                ),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,

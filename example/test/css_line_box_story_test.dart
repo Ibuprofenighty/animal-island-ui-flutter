@@ -112,6 +112,38 @@ void main() {
     expect(tracks[2] - tracks[1], 18 + 4 + 24 + 8 + 32 + 14);
   });
 
+  testWidgets('one-line captions keep the normal-line baseline', (t) async {
+    // Largest rounded ascent: 16 at 14px (line 21), 15 at 13px (20), 14 at
+    // 12px (18), 19 at 16px (25). A forced strut without even leading put
+    // these about 1px high.
+    expect(storyCaptionStrut, galleryNormalLine(14));
+    for (final (path, text, line, baseline) in [
+      ('/tabs', '非受控模式', 21.0, 16.0),
+      ('/select', '默认状态', 21.0, 16.0),
+      ('/tabs', '当前选中: 岛屿概况', 20.0, 15.0),
+      ('/card', '默认奶油色', 18.0, 14.0),
+      ('/card', '虚线边框卡片', 25.0, 19.0),
+    ]) {
+      await pumpPage(t, path, 1440);
+      final paragraph = t.renderObject<RenderParagraph>(
+        find
+            .byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText() == text,
+            )
+            .first,
+      );
+      expect(paragraph.size.height, line, reason: '$path $text');
+      expect(
+        paragraph.getDryBaseline(
+          paragraph.constraints,
+          TextBaseline.alphabetic,
+        ),
+        closeTo(baseline, .05),
+        reason: '$path $text',
+      );
+    }
+  });
+
   testWidgets('StoryText puts the first baseline where Blink does', (t) async {
     await pumpPage(t, '/no-data', 1440);
     expect(baselineInBox(t, '这里还是空白的一页'), 17);

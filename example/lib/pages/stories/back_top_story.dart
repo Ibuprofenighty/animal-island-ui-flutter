@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import 'residents.dart';
 import '../../shared/palette.dart';
 
@@ -129,11 +130,7 @@ class _BackTopStoryState extends State<BackTopStory> {
                       children: [
                         Text(
                           residents[i].$1,
-                          strutStyle: const StrutStyle(
-                            fontSize: 15,
-                            height: 22 / 15,
-                            forceStrutHeight: true,
-                          ),
+                          strutStyle: galleryNormalLine(15),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -150,11 +147,7 @@ class _BackTopStoryState extends State<BackTopStory> {
                           ),
                           child: Text(
                             '${residents[i].$3} · ${residents[i].$4}',
-                            strutStyle: const StrutStyle(
-                              fontSize: 11,
-                              height: 17 / 11,
-                              forceStrutHeight: true,
-                            ),
+                            strutStyle: galleryNormalLine(11),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w400,
@@ -166,11 +159,7 @@ class _BackTopStoryState extends State<BackTopStory> {
                     const SizedBox(height: 2),
                     Text(
                       residents[i].$5,
-                      strutStyle: const StrutStyle(
-                        fontSize: 13,
-                        height: 20 / 13,
-                        forceStrutHeight: true,
-                      ),
+                      strutStyle: galleryNormalLine(13),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ],

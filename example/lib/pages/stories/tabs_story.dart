@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
 class TabsStory extends StatefulWidget {
@@ -135,11 +136,7 @@ class _TabsStoryState extends State<TabsStory> {
         Padding(
           padding: const EdgeInsets.only(top: 16),
           child: Text.rich(
-            strutStyle: const StrutStyle(
-              fontSize: 13,
-              height: 20 / 13,
-              forceStrutHeight: true,
-            ),
+            strutStyle: galleryNormalLine(13),
             TextSpan(
               children: [
                 const TextSpan(text: '当前选中: '),
@@ -172,11 +169,13 @@ class _TabsStoryState extends State<TabsStory> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       caption,
-                      strutStyle: StrutStyle(
-                        fontSize: 12,
-                        height: (caption.contains('默认') ? 18 : 16) / 12,
-                        forceStrutHeight: true,
-                      ),
+                      strutStyle: caption.contains('默认')
+                          ? galleryNormalLine(12)
+                          : const StrutStyle(
+                              fontSize: 12,
+                              height: 16 / 12,
+                              forceStrutHeight: true,
+                            ),
                       style: TextStyle(
                         fontSize: 12,
                         color: IslandTokens.light.muted,

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.5.1 — small offsets (2026-12-25)
+
+- **Appearance change, Chart volume bars:** the bars of the candle volume plot are opaque instead of the reference 0.7 opacity, at which the default colours measured 2.1:1 on the light surface and 2.5:1 on the dark one; they now measure at least 3.0:1 and 3.6:1. Their colour is still that of their candle.
+- **Appearance change, Tabs:** the state dot sits in the reference's 16px line with its baseline 4px under the row centre (it was 0.6px lower); in the browser it is now on the reference pixel rows.
+- **Gallery:** the Home title, subtitle, badge and button are on the reference positions at 1440 wide (the title block was 7px high and the subtitle lines 2px further apart), and the caption text of the stories uses whole-pixel line metrics as the browser does. Component text that is still 1 to 3px low against the reference is listed in `docs/ACCEPTANCE.md`.
+
 ## 0.5.0 — reference 4.1.1 (2026-12-24)
 
 - **Reference:** re-pinned to the reference release v4.1.1; the change list and what each item means here is `docs/reference-4.1.1-changes.md`.

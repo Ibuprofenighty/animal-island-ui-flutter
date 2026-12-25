@@ -14,14 +14,7 @@ class CollapseStory extends StatelessWidget {
     title: 'Collapse',
     tags: const ["FAQ"],
     children: [
-      const StoryLabel(
-        '基础用法',
-        strutStyle: StrutStyle(
-          fontSize: 14,
-          height: 1.5,
-          forceStrutHeight: true,
-        ),
-      ),
+      const StoryLabel('基础用法', strutStyle: storyCaptionStrut),
       limited(
         const Column(
           children: [

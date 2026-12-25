@@ -56,9 +56,9 @@ class ModalStory extends StatelessWidget {
       title: 'Modal',
       tags: const ["弹窗"],
       children: [
-        const StoryLabel('异形弹窗 (game)', strutStyle: _labelMetrics),
+        const StoryLabel('异形弹窗 (game)', strutStyle: storyCaptionStrut),
         primary('异形 Modal', action: () => open()),
-        const StoryLabel('基础弹窗', strutStyle: _labelMetrics),
+        const StoryLabel('基础弹窗', strutStyle: storyCaptionStrut),
         storyRow([
           primary('基础 Modal', action: () => open()),
           IslandButton(
@@ -78,7 +78,7 @@ class ModalStory extends StatelessWidget {
             child: const Text('自定义 Footer'),
           ),
         ]),
-        const StoryLabel('关闭打字机效果', strutStyle: _labelMetrics),
+        const StoryLabel('关闭打字机效果', strutStyle: storyCaptionStrut),
         primary(
           '关闭打字机效果',
           action: () => open(
@@ -87,7 +87,7 @@ class ModalStory extends StatelessWidget {
             text: '明天天气晴朗，气温 20-28°C，适合外出活动！',
           ),
         ),
-        const StoryLabel('自定义遮罩样式', strutStyle: _labelMetrics),
+        const StoryLabel('自定义遮罩样式', strutStyle: storyCaptionStrut),
         storyRow([
           primary(
             '浅色遮罩',
@@ -225,9 +225,3 @@ class _FishingCopy extends StatelessWidget {
     },
   );
 }
-
-const _labelMetrics = StrutStyle(
-  fontSize: 14,
-  height: 1.5,
-  forceStrutHeight: true,
-);

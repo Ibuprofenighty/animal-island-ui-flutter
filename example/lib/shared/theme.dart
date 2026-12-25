@@ -23,9 +23,7 @@ const _cjkAscent = 1.160, _cjkDescent = .288;
 /// Nunito strut even on a line set only in the fallback, so a 12px line is
 /// 18px with its baseline 14px below the top (Nunito 12/4, CJK 14/3) for
 /// any mix of Latin and CJK; Flutter's paragraph sizes a mixed line by the
-/// fractional sum instead (19px at 12px). With even half-leading the
-/// baseline is line / 2 + size * (ascent - descent) / 2, and the Nunito
-/// strut size below solves it for the rounded ascent.
+/// fractional sum instead (19px at 12px).
 StrutStyle galleryNormalLine(double fontSize) {
   final ascent = math.max(
     (fontSize * _nunitoAscent).round(),
@@ -35,8 +33,16 @@ StrutStyle galleryNormalLine(double fontSize) {
     (fontSize * _nunitoDescent).round(),
     (fontSize * _cjkDescent).round(),
   );
-  final line = (ascent + descent).toDouble();
-  final strutSize = 2 * (ascent - line / 2) / (_nunitoAscent - _nunitoDescent);
+  return galleryLine((ascent + descent).toDouble(), ascent.toDouble());
+}
+
+/// Text lines of [line] pixels, each with its baseline [baseline] below its
+/// top, whatever fonts draw them: a CSS line box with known numbers. With
+/// even half-leading the baseline is line / 2 + size * (ascent - descent) / 2,
+/// and the Nunito strut size below solves it for [baseline].
+StrutStyle galleryLine(double line, double baseline) {
+  final strutSize =
+      2 * (baseline - line / 2) / (_nunitoAscent - _nunitoDescent);
   return StrutStyle(
     fontFamily: 'Nunito',
     fontSize: strutSize,

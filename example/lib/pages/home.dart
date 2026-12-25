@@ -32,6 +32,22 @@ abstract final class HomeWallpaperInk {
 /// 14.8 (20px), about 1px high.
 final galleryNormalLine14 = galleryNormalLine(14);
 
+/// x-height of GROBOLD in em.
+const _groboldXHeight = .607;
+
+/// The h1 line box: `line-height: 1.1`, with the baseline at the rounded font
+/// ascent plus floor(half-leading), 56px down a 66px line. Chrome on Windows
+/// takes GROBOLD's OS/2 win metrics (.990 / .202); CanvasKit takes its hhea
+/// metrics (.800 / .200), which would set the title about 4px higher.
+StrutStyle _heroLine(double size) {
+  final line = size * 1.1;
+  final ascent = (size * .990).round(), descent = (size * .202).round();
+  return galleryLine(
+    line,
+    (ascent + ((line - ascent - descent) / 2).floor()).toDouble(),
+  );
+}
+
 /// A Gallery page or sidebar scroller with the reference hidden scrollbar
 /// (`*::-webkit-scrollbar { display: none; }` in demo/main.tsx). Wheel,
 /// keyboard, drag and touch scrolling are unchanged. The platform bar is
@@ -256,6 +272,7 @@ class _GalleryHomeState extends State<GalleryHome>
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
     final mobile = viewport.width < 768;
+    final heroSize = mobile ? 37.0 : 60.0;
     Widget section(String title, String description, Widget child) => Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 960),
@@ -415,11 +432,20 @@ class _GalleryHomeState extends State<GalleryHome>
                                                 : 'Animal\nIsland UI',
                                           ),
                                           WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.middle,
+                                            // `vertical-align: middle`: the
+                                            // centre half an x-height above
+                                            // the baseline.
+                                            alignment: PlaceholderAlignment
+                                                .aboveBaseline,
+                                            baseline: TextBaseline.alphabetic,
                                             child: Container(
-                                              margin: const EdgeInsets.only(
+                                              margin: EdgeInsets.only(
                                                 left: 8,
+                                                bottom:
+                                                    heroSize *
+                                                        _groboldXHeight /
+                                                        2 -
+                                                    21.2 / 2,
                                               ),
                                               padding:
                                                   const EdgeInsets.symmetric(
@@ -437,6 +463,12 @@ class _GalleryHomeState extends State<GalleryHome>
                                               ),
                                               child: Text(
                                                 'v$galleryVersion',
+                                                // Nunito 12 / 4 in 13.2px:
+                                                // 12 + floor(-1.4).
+                                                strutStyle: galleryLine(
+                                                  13.2,
+                                                  10,
+                                                ),
                                                 style: TextStyle(
                                                   fontFamily: 'Nunito',
                                                   fontSize: 12,
@@ -456,9 +488,10 @@ class _GalleryHomeState extends State<GalleryHome>
                                       textAlign: mobile
                                           ? TextAlign.center
                                           : TextAlign.left,
+                                      strutStyle: _heroLine(heroSize),
                                       style: TextStyle(
                                         fontFamily: 'GROBOLD',
-                                        fontSize: mobile ? 37 : 60,
+                                        fontSize: heroSize,
                                         height: 1.1,
                                         color: HomeWallpaperInk.cream,
                                         shadows: const [
@@ -472,14 +505,24 @@ class _GalleryHomeState extends State<GalleryHome>
                                       ),
                                     ),
                                     const SizedBox(height: 12),
-                                    IslandTypewriter(
-                                      'Kawaii 风格的 Flutter 组件库，基于 Dart 构建，让 Windows 与 Web 应用充满温暖质感',
-                                      speed: const Duration(milliseconds: 60),
+                                    DefaultTextStyle.merge(
                                       style: TextStyle(
                                         fontSize: mobile ? 14 : 17,
                                         height: 1.7,
                                         fontWeight: FontWeight.w500,
                                         color: HomeWallpaperInk.body,
+                                      ),
+                                      child: IslandTypewriter.builder(
+                                        'Kawaii 风格的 Flutter 组件库，基于 Dart 构建，让 Windows 与 Web 应用充满温暖质感',
+                                        speed: const Duration(milliseconds: 60),
+                                        // CSS lines of 28.89px, where a
+                                        // Flutter line of mixed fonts is 31.
+                                        builder: (_, shown) => StoryText(
+                                          shown,
+                                          textAlign: mobile
+                                              ? TextAlign.center
+                                              : TextAlign.start,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 28),
@@ -875,11 +918,7 @@ class _FeatureState extends State<_Feature>
             ),
             Text(
               widget.title,
-              strutStyle: const StrutStyle(
-                fontSize: 15,
-                height: 22 / 15,
-                forceStrutHeight: true,
-              ),
+              strutStyle: galleryNormalLine(15),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -950,14 +989,7 @@ class _HomeFooterAction extends StatelessWidget {
       spacing: 4,
       children: [
         ?leading,
-        Text(
-          label,
-          strutStyle: const StrutStyle(
-            fontSize: 13,
-            height: 20 / 13,
-            forceStrutHeight: true,
-          ),
-        ),
+        Text(label, strutStyle: galleryNormalLine(13)),
       ],
     ),
   );

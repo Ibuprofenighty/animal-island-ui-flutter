@@ -1,9 +1,31 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 void main() {
+  setUpAll(() async {
+    for (final (family, files) in [
+      (
+        'TabsNunito',
+        ['nunito-latin-500-normal.ttf', 'nunito-latin-700-normal.ttf'],
+      ),
+      ('TabsSans', ['IslandGallerySans-500.ttf', 'IslandGallerySans-900.ttf']),
+    ]) {
+      final loader = FontLoader(family);
+      for (final file in files) {
+        loader.addFont(
+          File('example/assets/fonts/$file')
+              .readAsBytes()
+              .then((b) => ByteData.sublistView(b)),
+        );
+      }
+      await loader.load();
+    }
+  });
   for (final externalWins in [false, true]) {
     testWidgets(
       'Tab reorder reconciles view blur and preserves explicit external focus external=$externalWins',
@@ -78,6 +100,58 @@ void main() {
       },
     );
   }
+
+  testWidgets('the state dot sits in a CSS normal line box', (t) async {
+    // Reference `.tabIcon`: 10px in Nunito with a Noto Sans SC fallback glyph
+    // is a 16px line (12 + 4) with its baseline 12px down, centred on the
+    // label; the selected dot is scaled 1.2 about the box centre.
+    final base = IslandTheme.create(fontFamily: 'TabsNunito');
+    await t.pumpWidget(
+      MaterialApp(
+        theme: base.copyWith(
+          textTheme: base.textTheme.apply(fontFamilyFallback: ['TabsSans']),
+        ),
+        home: Scaffold(
+          body: Center(
+            child: IslandTabs.uncontrolled(
+              items: const [
+                IslandTab(
+                  value: 'a',
+                  label: SizedBox(
+                    key: ValueKey('label'),
+                    width: 28,
+                    height: 21,
+                  ),
+                  child: Text('A'),
+                ),
+                IslandTab(
+                  value: 'b',
+                  label: SizedBox(width: 28, height: 21),
+                  child: Text('B'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final centre = t.getCenter(find.byKey(const ValueKey('label'))).dy;
+    for (final (glyph, scale) in [('○', 1.0), ('●', 1.2)]) {
+      final dot = t.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(glyph), matching: find.byType(RichText)),
+      );
+      final baseline = dot.getDryBaseline(
+        dot.constraints,
+        TextBaseline.alphabetic,
+      )!;
+      expect(
+        dot.localToGlobal(Offset(0, baseline)).dy - centre,
+        closeTo(4 * scale, .01),
+        reason: glyph,
+      );
+    }
+  });
 
   testWidgets('tab label subtree survives focus decoration changes', (
     tester,

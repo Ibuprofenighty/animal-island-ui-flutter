@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/photos.dart';
 import '../../shared/palette.dart';
 
@@ -31,13 +32,7 @@ class _AvatarStoryState extends State<AvatarStory> {
         Flexible(
           child: Text.rich(
             titleSpan ?? TextSpan(text: title),
-            strutStyle: titleSpan != null
-                ? null
-                : const StrutStyle(
-                    fontSize: 18,
-                    height: 1.5,
-                    forceStrutHeight: true,
-                  ),
+            strutStyle: titleSpan != null ? null : galleryNormalLine(18),
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
