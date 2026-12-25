@@ -502,7 +502,19 @@ void main() {
 
       await showPath(tester, '/title', reduced: false);
       expect(scale(), closeTo(1, 1e-6));
-      await tester.pump(const Duration(milliseconds: 900));
+      // The pulse advances every 50 ms and asks for no frame in between.
+      await tester.pump(const Duration(milliseconds: 49));
+      expect(scale(), closeTo(1, 1e-6));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(scale(), greaterThan(1));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      // Still the first step 49 ms later.
+      final first = scale();
+      await tester.pump(const Duration(milliseconds: 49));
+      expect(scale(), first);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pump(const Duration(milliseconds: 801));
       expect(scale(), closeTo(1.08, 1e-6));
       await tester.pump(const Duration(milliseconds: 900));
       expect(scale(), closeTo(1, 1e-6));

@@ -314,6 +314,7 @@ The Time colon is a decorative separator: it blinks on the reference 1s step-end
 | Scrollbar focus ring (upstream main) / Scrollbar 焦点环 | The browser's `:focus-visible` outline outside the box | The library's focus colour, 2px inside the area so a clipping frame cannot cut it; like the reference it shows for keyboard use only / 使用本库焦点色，画在区域内侧 2px，避免被裁剪外框切掉；与参考一样仅在键盘操作时显示 |
 | Icon names (naive-icons 1.17.0) / 图标名称 | 228 added glyphs have no Chinese label in the demo and show their English name | The same; the stale `BoxingGlove` label, whose glyph upstream removed, is not projected / 相同：新增的 228 个图标显示英文名；上游已移除图标的 `BoxingGlove` 标签不再投影 |
 | Icon names (naive-icons 1.18.0) / 图标名称 | The 9 added glyphs have no Chinese label in the demo and show their English name | The same; 237 glyphs in all show their English name / 相同：新增的 9 个图标显示英文名，合计 237 个 |
+| Gallery sidebar NEW badge pulse / 侧栏 NEW 徽标呼吸 | `menuBadgePulse`: 1.8s, scale 1 to 1.08 and back, a CSS animation the browser advances every display frame on the compositor | Same period, scale and curve, advanced in 50 ms steps (20 per second; a badge edge moves at most about 0.14px per step). A step per display frame makes Flutter's web renderer rasterize the whole page for every frame of an otherwise still page. Owner decision 2026-12-25 / 周期、幅度、曲线不变，每 50 毫秒一步；所有者 2026-12-25 决定 |
 
 <a id="pending-owner-decisions-400"></a>
 ## Pending owner decisions (4.0.0) / 待所有者裁决（4.0.0）
