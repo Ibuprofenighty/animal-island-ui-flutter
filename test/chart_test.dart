@@ -34,10 +34,14 @@ Widget chartHost(
   ),
 );
 
+/// The plot; the toolbar above a candle plot paints canvases of its own.
 final chartCanvas = find
     .descendant(
       of: find.byType(IslandChart),
-      matching: find.byType(CustomPaint),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is CustomPaint && '${w.painter.runtimeType}' == '_ChartPainter',
+      ),
     )
     .first;
 
@@ -803,15 +807,14 @@ void main() {
     for (final reduced in [false, true]) {
       await g.moveTo(Offset.zero);
       await t.pumpWidget(chartHost(IslandChart(data: data), reduced: reduced));
-      final fade = t.widget<FadeTransition>(
-        find.descendant(
-          of: find.byType(IslandChart),
-          matching: find.byType(FadeTransition),
-        ),
-      );
-      expect(fade.opacity.value, reduced ? 1 : 0);
+      // Reference 4.1.1 draws the columns in; the plot itself does not fade.
+      int columns() =>
+          painted(t).paths
+              .where((p) => p.$2.style == PaintingStyle.fill)
+              .length;
+      expect(columns(), reduced ? 2 : 0);
       await t.pumpAndSettle();
-      expect(fade.opacity.value, 1);
+      expect(columns(), 2);
       await g.moveTo(t.getCenter(find.text('甲')));
       await t.pump();
       if (!reduced) {
@@ -966,44 +969,34 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a plot wider than its parent shows the reference thin '
-      'scrollbar; a fitting plot shows none', (t) async {
-    final chart = IslandChart(
-      data: IslandChartData.column(
-        series: [
-          IslandChartSeries.values('甲', const [10, 20]),
-        ],
-      ),
-    );
-    // Reference `.viewport` thumb `--animal-text-color-disabled` #c4b89e,
-    // 4px thick over a transparent track at the bottom of the plot.
-    const thumb = Color(0xffc4b89e);
-    final scrollbar = find.descendant(
-      of: find.byType(IslandChart),
-      matching: find.byType(RawScrollbar),
-    );
-    await t.pumpWidget(chartHost(chart, width: 260));
-    await t.pumpAndSettle();
-    final viewport = t.getRect(scrollbar);
-    expect(viewport.width, lessThan(280));
-    expect(
-      t.renderObject(scrollbar),
-      paints..rrect(
-        rrect: RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-            0,
-            viewport.height - 4,
-            viewport.width * viewport.width / 280,
-            4,
+  testWidgets('the plot follows a parent narrower than 280 and does not '
+      'scroll horizontally', (t) async {
+    // Reference 4.1.1 draws at the container width; 4.0.0 drew at least
+    // 280px and scrolled.
+    await t.pumpWidget(
+      chartHost(
+        IslandChart(
+          data: IslandChartData.column(
+            series: [
+              IslandChartSeries.values('甲', const [10, 20]),
+            ],
           ),
-          Radius.zero,
         ),
-        color: thumb,
+        width: 260,
       ),
     );
-    await t.pumpWidget(chartHost(chart));
     await t.pumpAndSettle();
-    expect(t.renderObject(scrollbar), isNot(paints..rrect(color: thumb)));
+    // 20px padding and a 1.5px border, 4/3 at the test pixel ratio.
+    expect(plotSize(t).width, closeTo(260 - 40 - 8 / 3, .01));
+    expect(
+      find.descendant(
+        of: find.byType(IslandChart),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axis == Axis.horizontal,
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('a title or description mixing Latin and CJK keeps the line '

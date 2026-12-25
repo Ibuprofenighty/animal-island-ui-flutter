@@ -2,7 +2,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'chart_test.dart' show chartHost, semanticTap;
+import 'chart_test.dart' show chartCanvas, chartHost, plotSize, semanticTap;
 
 void main() {
   const contentKey = ValueKey('tooltip-content');
@@ -49,20 +49,20 @@ void main() {
     return seen;
   }
 
-  double viewportWidth(WidgetTester t) => t
-      .getSize(
-        find
-            .descendant(
-              of: find.byType(IslandChart),
-              matching: find.byWidgetPredicate(
-                (w) =>
-                    w is SingleChildScrollView &&
-                    w.scrollDirection == Axis.horizontal,
-              ),
-            )
-            .first,
-      )
-      .width;
+  /// The tooltip panel's left and right in plot coordinates.
+  (double, double) panel(WidgetTester t) {
+    final rect = t
+        .getRect(
+          find
+              .ancestor(
+                of: find.byKey(contentKey),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        )
+        .shift(-t.getTopLeft(chartCanvas));
+    return (rect.left, rect.right);
+  }
 
   testWidgets('narrow builder content keeps the reference 260px panel', (
     t,
@@ -119,10 +119,50 @@ void main() {
     t,
   ) async {
     final constraints = await builderConstraints(t, width: 240);
-    final viewport = viewportWidth(t);
+    final viewport = plotSize(t).width;
     expect(viewport, lessThan(260 + 16));
     expect(constraints.maxWidth, closeTo(viewport - 16 - 32, .01));
     expect(constraints.minWidth, constraints.maxWidth);
+    final (left, right) = panel(t);
+    expect(left, closeTo(8, .01));
+    expect(right, closeTo(viewport - 8, .01));
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a tooltip with room to the right starts 16px after its '
+      'reading', (t) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(
+      chartHost(
+        IslandChart(
+          data: IslandChartData.line(
+            series: [
+              IslandChartSeries.values('到访', const [1, 2, 3, 4]),
+            ],
+          ),
+          tooltip: IslandChartTooltip(
+            builder: (context, tip) =>
+                const SizedBox(key: contentKey, width: 100, height: 20),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await semanticTap(t, '到访，1，1');
+    await t.pumpAndSettle();
+    semantics.dispose();
+    // Plot margins 62 and 24; the first of four categories.
+    final x = 62 + (plotSize(t).width - 86) / 8;
+    final (left, right) = panel(t);
+    expect(left, closeTo(x + 16, .01));
+    expect(right, closeTo(x + 16 + 260, .01));
+  });
+
+  testWidgets('a tooltip without room on either side keeps 8px to the plot '
+      'edge', (t) async {
+    await builderConstraints(t, width: 400, content: 100);
+    final (left, right) = panel(t);
+    expect(left, closeTo(8, .01));
+    expect(right, closeTo(8 + 260, .01));
   });
 }

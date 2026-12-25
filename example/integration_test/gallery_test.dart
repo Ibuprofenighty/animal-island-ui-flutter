@@ -320,7 +320,7 @@ void main() {
               bytes.getUint8(pixel + 1),
               bytes.getUint8(pixel + 2),
             ],
-            [214, 240, 234],
+            [236, 228, 204],
           );
           image.dispose();
           expect(tester.getRect(rows.at(1)), bounds);

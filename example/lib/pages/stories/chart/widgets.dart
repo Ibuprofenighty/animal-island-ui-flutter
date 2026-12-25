@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
@@ -40,12 +39,22 @@ void openGalleryRoute(BuildContext context, String id) {
 /// the browser's baseline, so wrapped notes and descriptions do not pull the
 /// following blocks up.
 class ChartLineText extends StatelessWidget {
-  const ChartLineText(this.text, {super.key, required this.style});
+  const ChartLineText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.underline,
+  });
   final String text;
   final TextStyle style;
+
+  /// Colour of a link underline.
+  final Color? underline;
   @override
-  Widget build(BuildContext context) =>
-      DefaultTextStyle.merge(style: style, child: StoryText(text));
+  Widget build(BuildContext context) => DefaultTextStyle.merge(
+    style: style,
+    child: StoryText(text, underline: underline),
+  );
 }
 
 /// Reference demo.module.less `.note` (margin 12 0 20, 13px / 1.8).
@@ -99,25 +108,12 @@ class ChartGrid extends StatelessWidget {
     required this.children,
     this.rowGap = 24,
     this.columnGap = 20,
-    this.equalRows = false,
   });
   final int columns;
   final double rowGap, columnGap;
-
-  /// Reference `grid-auto-rows: 1fr`: every row of the grid as tall as the
-  /// tallest one, and every item stretched to its row.
-  final bool equalRows;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
-    if (equalRows) {
-      return _UniformRowGrid(
-        columns: columns,
-        rowGap: rowGap,
-        columnGap: columnGap,
-        children: children,
-      );
-    }
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += columns) {
       rows.add(
@@ -139,128 +135,6 @@ class ChartGrid extends StatelessWidget {
       children: rows,
     );
   }
-}
-
-class _UniformRowGrid extends MultiChildRenderObjectWidget {
-  const _UniformRowGrid({
-    required this.columns,
-    required this.rowGap,
-    required this.columnGap,
-    required super.children,
-  });
-  final int columns;
-  final double rowGap, columnGap;
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderUniformRowGrid(columns, rowGap, columnGap);
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderUniformRowGrid renderObject,
-  ) {
-    renderObject
-      ..columns = columns
-      ..rowGap = rowGap
-      ..columnGap = columnGap;
-  }
-}
-
-class _GridCell extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderUniformRowGrid extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _GridCell>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _GridCell> {
-  _RenderUniformRowGrid(this._columns, this._rowGap, this._columnGap);
-  int _columns;
-  double _rowGap, _columnGap;
-  set columns(int value) {
-    if (value == _columns) return;
-    _columns = value;
-    markNeedsLayout();
-  }
-
-  set rowGap(double value) {
-    if (value == _rowGap) return;
-    _rowGap = value;
-    markNeedsLayout();
-  }
-
-  set columnGap(double value) {
-    if (value == _columnGap) return;
-    _columnGap = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _GridCell) child.parentData = _GridCell();
-  }
-
-  double _cellWidth(double width) =>
-      math.max(0, (width - _columnGap * (_columns - 1)) / _columns);
-
-  double _rowHeight(double cellWidth) {
-    var height = 0.0;
-    for (final child in getChildrenAsList()) {
-      height = math.max(height, child.getMaxIntrinsicHeight(cellWidth));
-    }
-    return height;
-  }
-
-  double _height(double width) {
-    if (childCount == 0) return 0;
-    final rows = (childCount / _columns).ceil();
-    return rows * _rowHeight(_cellWidth(width)) + (rows - 1) * _rowGap;
-  }
-
-  @override
-  double computeMinIntrinsicHeight(double width) => _height(width);
-  @override
-  double computeMaxIntrinsicHeight(double width) => _height(width);
-  @override
-  double computeMinIntrinsicWidth(double height) => 0;
-  @override
-  double computeMaxIntrinsicWidth(double height) {
-    var cell = 0.0;
-    for (final child in getChildrenAsList()) {
-      cell = math.max(cell, child.getMaxIntrinsicWidth(double.infinity));
-    }
-    return cell * _columns + _columnGap * (_columns - 1);
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
-    Size(constraints.maxWidth, _height(constraints.maxWidth)),
-  );
-
-  @override
-  void performLayout() {
-    final width = constraints.maxWidth;
-    final cellWidth = _cellWidth(width);
-    final rowHeight = _rowHeight(cellWidth);
-    var index = 0;
-    for (final child in getChildrenAsList()) {
-      child.layout(
-        BoxConstraints.tightFor(width: cellWidth, height: rowHeight),
-      );
-      final column = index % _columns, row = index ~/ _columns;
-      (child.parentData! as _GridCell).offset = Offset(
-        column * (cellWidth + _columnGap),
-        row * (rowHeight + _rowGap),
-      );
-      index++;
-    }
-    size = constraints.constrain(Size(width, _height(width)));
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
 }
 
 /// Reference gallery.module.less `.gallery`: a headed block of examples with
@@ -347,100 +221,212 @@ class ChartGallerySection extends StatelessWidget {
   );
 }
 
-/// Reference `ChartGalleryItem`: the chart, a 查看配置 disclosure and, in
-/// the overview, a link to the type page.
-class ChartGalleryItem extends StatelessWidget {
-  const ChartGalleryItem({super.key, required this.example, this.link});
+/// Reference `entryDurations` (null: the chart's default).
+const _entryDurations = [
+  IslandOption(value: 'default', label: '入场 · 默认'),
+  IslandOption(value: '1200', label: '入场 · 1.2 秒'),
+  IslandOption(value: '2000', label: '入场 · 2 秒'),
+];
+
+/// Reference `ChartGalleryItem`: the chart, a 查看配置 disclosure and, when
+/// [replayable], the entry duration and replay controls; in the overview a
+/// link to the type instead.
+class ChartGalleryItem extends StatefulWidget {
+  const ChartGalleryItem({
+    super.key,
+    required this.example,
+    this.link,
+    this.replayable = false,
+    this.controls,
+  });
   final ChartExample example;
 
   /// Link text and target route of the overview showcase.
   final (String, String)? link;
+  final bool replayable;
+
+  /// Reference `children`: a row between the chart and its actions.
+  final Widget? controls;
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    label: '${example.title}示例',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        example.chart(),
-        ChartActions(disclosure: '查看配置', code: example.code, link: link),
-      ],
+  State<ChartGalleryItem> createState() => _ChartGalleryItemState();
+}
+
+class _ChartGalleryItemState extends State<ChartGalleryItem> {
+  int replay = 0;
+  String duration = 'default';
+
+  @override
+  Widget build(BuildContext context) {
+    final base = widget.example;
+    final milliseconds = widget.replayable ? int.tryParse(duration) : null;
+    final example = milliseconds == null
+        ? base
+        : ChartExample(
+            base.id,
+            base.title,
+            base.description,
+            base.spec.copyWith(
+              entryDuration: Duration(milliseconds: milliseconds),
+            ),
+          );
+    return Semantics(
+      container: true,
+      label: '${example.title}示例',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Reference `key={`${duration}-${replay}`}`: a new chart draws again.
+          KeyedSubtree(
+            key: ValueKey('$duration-$replay'),
+            child: example.chart(),
+          ),
+          ?widget.controls,
+          ChartActions(
+            disclosure: '查看配置',
+            code: example.code,
+            trailing: [
+              if (widget.replayable) ...[
+                IslandSelect<String>(
+                  label: '入场动画时长',
+                  options: _entryDurations,
+                  value: duration,
+                  onChanged: (value) =>
+                      setState(() => duration = value ?? duration),
+                ),
+                IslandButton(
+                  size: IslandSize.small,
+                  onPressed: () => setState(() => replay++),
+                  child: const Text('重播入场动画'),
+                ),
+              ],
+              if (widget.link case (final text, final route))
+                ChartPressable(
+                  label: text,
+                  link: true,
+                  onPressed: () => openGalleryRoute(context, route),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Reference `.actions`: items spread to both ends with `gap: 4px 12px`,
+/// wrapping, 8px under the previous block.
+class ChartActionRow extends StatelessWidget {
+  const ChartActionRow({super.key, required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(
+        fontSize: 12,
+        color: GalleryPalette.chartActionInk,
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 12,
+        runSpacing: 4,
+        children: children,
+      ),
     ),
   );
 }
 
-/// Reference `.actions`: a `<details>` code disclosure and an optional link,
-/// spread to both ends and wrapping; the open disclosure takes the row.
+/// Reference `.actions` with its `<details>` code disclosure first; the open
+/// disclosure takes a whole row and the [trailing] items follow under it.
 class ChartActions extends StatefulWidget {
   const ChartActions({
     super.key,
     required this.disclosure,
     required this.code,
-    this.link,
+    this.trailing = const [],
   });
   final String disclosure, code;
-  final (String, String)? link;
+  final List<Widget> trailing;
   @override
   State<ChartActions> createState() => _ChartActionsState();
 }
 
-class _ChartActionsState extends State<ChartActions> {
+class _ChartActionsState extends State<ChartActions>
+    with SingleTickerProviderStateMixin {
   bool open = false;
+
+  /// Reference `::details-content { transition: height 0.3s }`.
+  late final _reveal = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+  late final _height = CurvedAnimation(
+    parent: _reveal,
+    curve: _ease,
+    reverseCurve: _ease.flipped,
+  );
+
+  void _toggle() {
+    setState(() => open = !open);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _reveal.value = open ? 1 : 0;
+    } else {
+      open ? _reveal.forward() : _reveal.reverse();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final summary = ChartPressable(
-      label: widget.disclosure,
-      expanded: open,
-      onPressed: () => setState(() => open = !open),
-    );
-    final link = switch (widget.link) {
-      (final text, final route) => ChartPressable(
-        label: text,
-        link: true,
-        onPressed: () => openGalleryRoute(context, route),
-      ),
-      null => null,
-    };
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(
-          fontSize: 12,
-          color: GalleryPalette.chartActionInk,
-        ),
-        child: open
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(alignment: Alignment.centerLeft, child: summary),
-                  // The library CodeBlock keeps `.wrapper { margin: 1em 0 }`
-                  // (12px at the 12px `.actions` size); its top collapses
-                  // with the open summary's 8px bottom margin and its bottom
-                  // stays inside the `<details>` flex item.
-                  IslandCodeBlock(
-                    code: widget.code,
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  // Alone on its flex line, `space-between` starts it.
-                  if (link != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
+  void dispose() {
+    _height.dispose();
+    _reveal.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ChartActionRow(
+    children: [
+      AnimatedBuilder(
+        animation: _reveal,
+        builder: (context, code) {
+          final shown = open || !_reveal.isDismissed;
+          return SizedBox(
+            width: shown ? double.infinity : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ChartPressable(
+                  label: widget.disclosure,
+                  expanded: open,
+                  onPressed: _toggle,
+                ),
+                if (shown)
+                  // Reference `[open] summary { margin-bottom: 8px }`.
+                  Padding(
+                    padding: EdgeInsets.only(top: open ? 8 : 0),
+                    child: ClipRect(
                       child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: link,
+                        alignment: Alignment.topLeft,
+                        heightFactor: _height.value,
+                        child: code,
                       ),
                     ),
-                ],
-              )
-            : Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 12,
-                runSpacing: 4,
-                children: [summary, ?link],
-              ),
+                  ),
+              ],
+            ),
+          );
+        },
+        // The library CodeBlock keeps `.wrapper { margin: 1em 0 }` (12px at
+        // the 12px `.actions` size). The clipped details content holds both
+        // margins, so the block starts 8 + 12 under the summary.
+        child: IslandCodeBlock(
+          code: widget.code,
+          margin: const EdgeInsets.symmetric(vertical: 12),
+        ),
       ),
-    );
-  }
+      ...widget.trailing,
+    ],
+  );
 }
 
 /// Keys of a focused reference `<a>`: Enter follows it; Space scrolls the
@@ -458,9 +444,9 @@ const _linkKeys = <ShortcutActivator, Intent>{
   ),
 };
 
-/// Reference `summary` / `.actions a`: 8px padding, radius 12, `#f0e8d8`
-/// hover over 0.2s, 2px focus ring 2px outside. A disclosure ([expanded]
-/// set) leads with the native `<summary>` marker in the summary ink.
+/// Reference `summary` / `.actions a`: radius 12, `#f0e8d8` hover over 0.2s,
+/// 2px focus ring 2px outside. A link has 8px padding; a disclosure
+/// ([expanded] set) `8px 12px 8px 10px` and a chevron 6px before its label.
 class ChartPressable extends StatefulWidget {
   const ChartPressable({
     super.key,
@@ -486,8 +472,6 @@ class _ChartPressableState extends State<ChartPressable> {
     final style = TextStyle(
       height: 1.6,
       color: expanded != null ? GalleryPalette.chartSummaryInk : null,
-      decoration: widget.link ? TextDecoration.underline : null,
-      decorationColor: GalleryPalette.chartActionInk,
     );
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
@@ -514,7 +498,9 @@ class _ChartPressableState extends State<ChartPressable> {
             child: AnimatedContainer(
               duration: reduced ? Duration.zero : _short,
               curve: _ease,
-              padding: const EdgeInsets.all(8),
+              padding: expanded != null
+                  ? const EdgeInsets.fromLTRB(10, 8, 12, 8)
+                  : const EdgeInsets.all(8),
               foregroundDecoration: focus
                   ? BoxDecoration(
                       border: Border.all(
@@ -533,13 +519,18 @@ class _ChartPressableState extends State<ChartPressable> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                spacing: 6,
                 children: [
-                  if (expanded != null)
-                    CustomPaint(
-                      size: const Size(13, 8),
-                      painter: _SummaryMarker(open: expanded),
+                  if (expanded != null) _SummaryMarker(open: expanded),
+                  Flexible(
+                    child: ChartLineText(
+                      widget.label,
+                      style: style,
+                      underline: widget.link
+                          ? GalleryPalette.chartActionInk
+                          : null,
                     ),
-                  Flexible(child: ChartLineText(widget.label, style: style)),
+                  ),
                 ],
               ),
             ),
@@ -550,140 +541,31 @@ class _ChartPressableState extends State<ChartPressable> {
   }
 }
 
-/// Chromium's `<summary>` `disclosure-closed` / `disclosure-open` marker: a
-/// solid 6×8 triangle (8×6 when open) and its gap to the label.
-class _SummaryMarker extends CustomPainter {
+/// Reference `summary::before`: a 6px box with a 1.5px right and bottom
+/// border, `translateY(-1px) rotate(-45deg)`, turned to 45deg over 0.2s when
+/// open.
+class _SummaryMarker extends StatelessWidget {
   const _SummaryMarker({required this.open});
   final bool open;
   @override
-  void paint(Canvas canvas, Size size) {
-    final path = open
-        ? (Path()
-            ..moveTo(0, 1)
-            ..lineTo(8, 1)
-            ..lineTo(4, 7))
-        : (Path()
-            ..moveTo(0, 0)
-            ..lineTo(6, 4)
-            ..lineTo(0, 8));
-    canvas.drawPath(
-      path..close(),
-      Paint()..color = GalleryPalette.chartSummaryInk,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SummaryMarker old) => old.open != open;
-}
-
-/// Reference catalog card: a link to one chart type page.
-class ChartCatalogCard extends StatefulWidget {
-  const ChartCatalogCard({
-    super.key,
-    required this.label,
-    required this.desc,
-    required this.onPressed,
-  });
-  final String label, desc;
-  final VoidCallback onPressed;
-  @override
-  State<ChartCatalogCard> createState() => _ChartCatalogCardState();
-}
-
-class _ChartCatalogCardState extends State<ChartCatalogCard> {
-  bool hover = false, focus = false, pressed = false;
-  @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final duration = reduced ? Duration.zero : _short;
-    // Reference `border: 1.5px`: the browser snaps a border width down to
-    // whole device pixels (at least one), so it paints and lays out 1px at
-    // 1x and 1.5px at 2x. The content then starts 25px below the card top.
-    final border = IslandTheme.borderWidth(context, 1.5);
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (value) => setState(() => hover = value),
-      onShowFocusHighlight: (value) => setState(() => focus = value),
-      shortcuts: _linkKeys,
-      actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (_) {
-            widget.onPressed();
-            return null;
-          },
-        ),
-      },
-      child: Semantics(
-        link: true,
-        label: '${widget.label} ${widget.desc}',
-        child: ExcludeSemantics(
-          // Reference `a:active { transform: translateY(0) }`: a press drops
-          // the hover lift until the pointer is released.
-          child: Listener(
-            onPointerDown: (_) => setState(() => pressed = true),
-            onPointerUp: (_) => setState(() => pressed = false),
-            onPointerCancel: (_) => setState(() => pressed = false),
-            child: GestureDetector(
-              onTap: widget.onPressed,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: hover && !pressed && !reduced ? -2 : 0),
-                duration: duration,
-                curve: _ease,
-                builder: (context, lift, child) =>
-                    Transform.translate(offset: Offset(0, lift), child: child),
-                child: AnimatedContainer(
-                  duration: duration,
-                  curve: _ease,
-                  constraints: const BoxConstraints(minHeight: 110),
-                  padding: const EdgeInsets.all(24),
-                  foregroundDecoration: focus
-                      ? BoxDecoration(
-                          border: Border.all(
-                            color: IslandTokens.light.focus,
-                            width: 2,
-                            strokeAlign: BorderSide.strokeAlignOutside + 3,
-                          ),
-                          borderRadius: BorderRadius.circular(23),
-                        )
-                      : null,
-                  decoration: BoxDecoration(
-                    color: hover
-                        ? GalleryPalette.chartCatalogHover
-                        : IslandTokens.light.paper,
-                    border: Border.all(
-                      width: border,
-                      color: hover
-                          ? GalleryPalette.chartCatalogHoverBorder
-                          : GalleryPalette.rule,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
-                    children: [
-                      ChartLineText(
-                        widget.label,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.5,
-                          fontWeight: FontWeight.w700,
-                          color: GalleryPalette.demoStrongInk,
-                        ),
-                      ),
-                      ChartLineText(
-                        widget.desc,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.8,
-                          color: GalleryPalette.chartCatalogBody,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+    final side = BorderSide(
+      color: GalleryPalette.chartSummaryInk,
+      width: IslandTheme.borderWidth(context, 1.5),
+    );
+    return Transform.translate(
+      offset: const Offset(0, -1),
+      child: AnimatedRotation(
+        turns: open ? 1 / 8 : -1 / 8,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : _short,
+        curve: _ease,
+        child: Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            border: Border(right: side, bottom: side),
           ),
         ),
       ),

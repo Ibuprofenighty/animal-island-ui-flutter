@@ -178,8 +178,16 @@ class _GalleryPageState extends State<GalleryPage>
         if (item.id == id) return item;
       }
     }
+    for (final item in galleryLinkedPages) {
+      if (item.id == id) return item;
+    }
     return null;
   }
+
+  /// The per-type chart links are the charts page (reference
+  /// `CHART_DEMO_PAGES`), which stays mounted between them.
+  String get _pageKey =>
+      galleryLinkedPages.any((item) => item.id == id) ? 'charts' : id;
 
   /// Reference `skillIntro`: set only by a navigation from the home page to
   /// the Skill page; any menu navigation clears it.
@@ -434,10 +442,10 @@ class _GalleryPageState extends State<GalleryPage>
             const SizedBox(height: 20),
             // Each reference route mounts its own page, so an opened
             // disclosure or an edited field never carries over to the next
-            // route's widgets of the same type.
+            // route's widgets of the same type. The chart links share one page.
             if (storyBuilders[id] != null)
               KeyedSubtree(
-                key: ValueKey(id),
+                key: ValueKey(_pageKey),
                 child: id == 'skill'
                     ? SkillStory(intro: _skillIntro)
                     : storyBuilders[id]!(context),

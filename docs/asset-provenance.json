@@ -32,6 +32,14 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
   },
   {
+    "path": "assets/icons/ai-chip.svg",
+    "sha256": "2605272083ffb34412d8130d13078d077a546a5c1fc436a8fda51ab2abab17d6",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/ai-chip.svg",
+    "upstream_sha256": "677ab1363b705a157349a1ec186319fd1a6bb434d364c8414bb5cd32c3e7cbbb",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Owner rule O7 (2026-12-24) keeps the upstream paint of the element roles it lists in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/air-conditioner.svg",
     "sha256": "1df376aa4f1c76f512421c53e37d32401e3683ecb97cc2575c32e6d443cdba1e",
     "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/air-conditioner.svg",
@@ -58,11 +66,11 @@
   },
   {
     "path": "assets/icons/airport.svg",
-    "sha256": "67ccc1e8db3089410f9944832e085ec5e7690851a267a3b95460a69ea67b9609",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/airport.svg",
-    "upstream_sha256": "2bfd3a1f5f801c9276fbd397952a265b30e2fe9f210d52c8fa3e2d9c880c4e00",
+    "sha256": "5c0526f6292e28d50383a78b0aa5fda3f0d847ae29e7ee1c85c51af99fe5067a",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/airport.svg",
+    "upstream_sha256": "5b450629fc63a282237ed6471b4358273616654ad9413de9f0646c88c476856a",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 1 carried, 2 dropped where upstream changed the element or attribute. Owner rule O7 (2026-12-24) keeps the upstream paint of the element roles it lists in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/alarm-clock.svg",
@@ -393,11 +401,11 @@
   },
   {
     "path": "assets/icons/axe.svg",
-    "sha256": "f05dff8e6ef9155f31e6fe8c5cc2e4cc620d5a79401e0e53cbfd0a53db8edfae",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/axe.svg",
-    "upstream_sha256": "985d2fdf2dc220a9323a1a463331884124f09aada530a4bf717485ed6c31979e",
+    "sha256": "42333748161fb8b8efa7b3680c334462103392dc8d741415b623988dfe7f5aae",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/axe.svg",
+    "upstream_sha256": "dab89cb9fd7377933df5274de612f7af35df3f48d32d9a7f376e75723466040b",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 1 carried, 1 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/baby-bottle.svg",
@@ -434,11 +442,11 @@
   },
   {
     "path": "assets/icons/badminton.svg",
-    "sha256": "a222b9596cb145a2519d077fe245c58735c22d42cf665ae8c35427792cd0d62c",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/badminton.svg",
-    "upstream_sha256": "70c2537ae1505a44ca36bf33c53ddf221e4976cd3849b54ddbe8225a26556aed",
+    "sha256": "926dbdb3472022eaa1f7cfb36edd1841a65f235fa98e9aae8bf25334110c4275",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/badminton.svg",
+    "upstream_sha256": "4c105427d3e233c8b29196f5ac25c64e8a131a448f43ed43b5ad4b6250ffddc7",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/bakery.svg",
@@ -701,11 +709,11 @@
   },
   {
     "path": "assets/icons/bird.svg",
-    "sha256": "05ffaaf653d7b788b2210eb5381f32c76c2535b75a513a51e1c9ece80a8f53dc",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/bird.svg",
-    "upstream_sha256": "eea0a10ca91706cf468b4b6973c883351c867301a8cd2e90aee8978bb9444632",
+    "sha256": "189703e5e0391550bd8e07c0def13954a92fc42d10905c06509f54162db290eb",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/bird.svg",
+    "upstream_sha256": "68bbaee945d0f66e043051688f0e1a86121ec50f12b4ece950479a5fd5c4d2e8",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ec05573efde4 carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/bitcoin.svg",
@@ -773,11 +781,11 @@
   },
   {
     "path": "assets/icons/bone.svg",
-    "sha256": "05920dfc1e66c1a6fc5c60b699cf16eecfd3a0b250ee3e086581b51dd4288050",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/bone.svg",
-    "upstream_sha256": "3343ad4fc84eab1142112649505bd1240bc6a539249365cdbf143e15a9972cfc",
+    "sha256": "06fbd9a644dde62803383b71d4541182546a2baa9b13952061db95c1c7d0bbba",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/bone.svg",
+    "upstream_sha256": "7d7eb41cb16172999ef7dc393f42cc2b597ccd5dd0743e928fccc20b480839ec",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/book-open.svg",
@@ -838,11 +846,11 @@
   },
   {
     "path": "assets/icons/bowling.svg",
-    "sha256": "18129ae55d822a6d3e4d0ecd22b99a9be782327c2eca753b7529dced1f4198db",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/bowling.svg",
-    "upstream_sha256": "ed5b3f7f8d73aad96ddfaa5083f94b02503534d22120d60cb352a0678fdaf391",
+    "sha256": "7ce5be4983c77f58b4dcb9e490bcc6cf6c29e65ca0f9e195293426f520d6ac2f",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/bowling.svg",
+    "upstream_sha256": "4244d88f1dd9af72e6dd8fcdd44f49516e5a3c13c9a11e7d2e45f5ab3371dddd",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/boxing.svg",
@@ -1377,11 +1385,11 @@
   },
   {
     "path": "assets/icons/chisel.svg",
-    "sha256": "0807b10a22dd0b6a747503038f47c9c6f7a7042445d097e64e8c7651b72930bf",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/chisel.svg",
-    "upstream_sha256": "7737ac6de8aba7ad9590e4cde58b7dd8211031a3c1af106b69382d3cc7373e04",
+    "sha256": "fb548d3f816131a61fdf8f90a4e4c7252e7462171da6147f81724a9002358518",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/chisel.svg",
+    "upstream_sha256": "6ef71f0662ed1597f8b33ae61200d369cd3ee80548b9f87f8af034e341600fc0",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/chocolate.svg",
@@ -1433,11 +1441,11 @@
   },
   {
     "path": "assets/icons/clamp.svg",
-    "sha256": "006e62038defb2cbf299b0dd529a977bd83b336a4da90ecc68dac9a344e2e7e8",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/clamp.svg",
-    "upstream_sha256": "2a171e12d063e621c7e2648fd9f7a1e33ac5c01126c1d0d08bdd1546687cbae4",
+    "sha256": "dd4ae48daf3d3d794f09298f3cccd2292c58795e0f71f789dabfc5d0f3257adb",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/clamp.svg",
+    "upstream_sha256": "b5df35f0359ae488fa3f16e5c68707663206e833043b84e6aeda0553f6a1f8f5",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 2 carried, 3 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/clapperboard.svg",
@@ -1580,11 +1588,11 @@
   },
   {
     "path": "assets/icons/clover.svg",
-    "sha256": "1a27621abf3b22f933dfbf9bab8263f7cebd226c83c89472d690a12f76b95f5f",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/clover.svg",
-    "upstream_sha256": "268f685b25dd3a5238d08981eca20429762a02e5710964118fdde1f72b7a9ccd",
+    "sha256": "111df7e0a503123f0db72905b0512345328c5b68e165845819162bd998b53b7d",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/clover.svg",
+    "upstream_sha256": "47ccefe12473a260f68be722162f96121e47e72bc2f2734ed6d730d70c5d027c",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_17.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/clown.svg",
@@ -1822,11 +1830,11 @@
   },
   {
     "path": "assets/icons/cotton-swab.svg",
-    "sha256": "0eb4ef625a6512cff2e67137ef9b08398ee79dec3874d7d511586bdea9eda7f3",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/cotton-swab.svg",
-    "upstream_sha256": "402eb0bfb558cf167de2cef87f1407c00b9de3c0e582d223de7d24d9c2bfc890",
+    "sha256": "f74ae425df3a122299020a1a52c4f5905c76d31c29206486ad1a2f513f162f3a",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/cotton-swab.svg",
+    "upstream_sha256": "af5bc7fe3b74701e9fcc7c21456494e858cc77f2a607c784c609c00edc21c2f6",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/coupon.svg",
@@ -2054,6 +2062,14 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O3 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_17.settled. Other paint and all geometry are the upstream bytes."
   },
   {
+    "path": "assets/icons/deploy.svg",
+    "sha256": "d7a204c2549d39341866d3276fd20a23efe16dc225992dfa6de54ef5f3d654e2",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/deploy.svg",
+    "upstream_sha256": "dcef5fadf2991e8de261a6f54c1f04ab0f3a5e22c999c535e140c12d3e6a4416",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/desk.svg",
     "sha256": "f56b8df7f5c7328a60e462cd96ab414b8cdc8aafd883af9bc224ac5ef6f63169",
     "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/desk.svg",
@@ -2095,11 +2111,11 @@
   },
   {
     "path": "assets/icons/dna.svg",
-    "sha256": "77018c34171634ea815a8d42fe54b79f0b7ac48092ad55d85d4ff424dd1d1b9e",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/dna.svg",
-    "upstream_sha256": "12a0c4d6a33a69cc91a1ddb38dd64f16dc5dc3f13cfc85984e8e7fff8d354753",
+    "sha256": "c319cb01128835486cd46f95497f350b3334142c256080046b5903e4e37918e3",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/dna.svg",
+    "upstream_sha256": "1debebc834b3d8b08695f4804b66a02a981063ae79db7ccdeb9ad5dd63579ae4",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 2 carried, 1 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/dog.svg",
@@ -2232,11 +2248,11 @@
   },
   {
     "path": "assets/icons/ear.svg",
-    "sha256": "d27e75f11eca960a6598e8c72d69a27bbae2868dfee4e107a7997ca081c13160",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/ear.svg",
-    "upstream_sha256": "7d6a5d5527dbfa57594cc78498b84af7d0228e57c4ae6e8353062c29d665d430",
+    "sha256": "76f55f31e2816ea8c2d1be70c412435304c6d7dedb4a93a4f242662302487828",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/ear.svg",
+    "upstream_sha256": "2be270ed7b1496eef7728a49fe817e4a0121849f9a764b44856e64a19f21e05b",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/earbuds.svg",
@@ -2338,11 +2354,11 @@
   },
   {
     "path": "assets/icons/eye-chart.svg",
-    "sha256": "ddd7c55bed899c40107de6d314894032c9cec4949e8161529d82176be2566b7d",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/eye-chart.svg",
-    "upstream_sha256": "fc061e16a1d78cdd75a358803475261618317793b26c158e035ed7243c937d01",
+    "sha256": "8463d4a75304e530d06c5b29a1b89f2e97af3befc78491a421c7e05379518eec",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/eye-chart.svg",
+    "upstream_sha256": "95f240361271cbdef859d29ce9ce0ba942f34b3b78fab4e0c620a9bad9d8eb72",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/eye-off.svg",
@@ -3072,6 +3088,14 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rule O7 (2026-11-18) keeps the upstream paint of the element roles it lists in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
   },
   {
+    "path": "assets/icons/group-chat.svg",
+    "sha256": "b628b481eb0abfcaeed0fc2eaa48e8212c7b21e2f907af105ba36a1ab337435f",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/group-chat.svg",
+    "upstream_sha256": "24e02e50ec2ced768130d723fd95a2337dc370d67be33beb2f5ab1afe6aab90d",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/guitar.svg",
     "sha256": "0da7cd2c857ec1457fdc477217469118e54dbf816119a253d4869af7e2e6314e",
     "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/guitar.svg",
@@ -3211,19 +3235,19 @@
   },
   {
     "path": "assets/icons/helicopter.svg",
-    "sha256": "24b616ac2659be5dfcf8943eb2345b88cef16cb7086a4047899e5ada1268afe0",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/helicopter.svg",
-    "upstream_sha256": "3a082c896c8602823487bee60e8f9d2e95c76b9aeb131352fad2b000d63aa685",
+    "sha256": "983125525565775437b958547e2f9e394c6ce4eb63f9948e3caa44aef4f31c25",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/helicopter.svg",
+    "upstream_sha256": "bcd2b365fb6521e6a8e88f7d57348beb3843c7a503bc1a1c74009dd7ff48eaf5",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 4 carried, 3 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/helmet.svg",
-    "sha256": "0f58095b76aa4b0a20b554d24f0d014927935e7829a1fd254e339cb26e9ea9c0",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/helmet.svg",
-    "upstream_sha256": "34b7c1b0e76fd25cbbecf3a3d83a25bbd42b1c8ca3f300917da7733afcc25d7c",
+    "sha256": "58b9ac0171de236f59eb6faf17fc5d17fb435f2960c57fe89d444facbbb66b50",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/helmet.svg",
+    "upstream_sha256": "5a11158546c0b88b59ff8d814f349f41e282b0c090333f42beeb4e545e031a48",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_17.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/help-circle.svg",
@@ -3244,11 +3268,11 @@
   },
   {
     "path": "assets/icons/hiking.svg",
-    "sha256": "70fcf5fb97b82648ae99664e814813e3586f3469918689bac8354b6c0c76b576",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/hiking.svg",
-    "upstream_sha256": "5d39143929d3cbde6afe9dd71b76cf68902ecee47a30549e2ab3e70b7bc9827b",
+    "sha256": "abd2cc23b73ba76d70d290dc6d60037b53cba341f55ee6fc214add2474f6fa51",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/hiking.svg",
+    "upstream_sha256": "5c99164cbdc3c1958f859265d0565be0639abbd9928256e917af954a9fa7bd5b",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/hole-punch.svg",
@@ -3332,6 +3356,14 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
   },
   {
+    "path": "assets/icons/http-request.svg",
+    "sha256": "a0d06bd96189f198383e9b067594ac8a61e8ed50b8f76b7f6ccb1db292d84acf",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/http-request.svg",
+    "upstream_sha256": "4bf52ff972d920609ecd5faa6d03fae8e895aa8eb40403582498da211929dfe7",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/humidifier.svg",
     "sha256": "99cc43f486ad3a9da65d99c0a3b72604c68a54e7816332e3f5595ef40ab4fcf7",
     "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/humidifier.svg",
@@ -3364,12 +3396,20 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O3 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
   },
   {
-    "path": "assets/icons/image-off.svg",
-    "sha256": "72e6796d9442dd53e63f8e1ac022d26a9cf6fc2fab55e1fdafb058d7efcefc29",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/image-off.svg",
-    "upstream_sha256": "aee637d9a328323f23baa43367955d640db90fc036695133ce5707730a8228e0",
+    "path": "assets/icons/image-generation.svg",
+    "sha256": "bea00ab14937cbbe3fe8f7863af90d8b518d5340d1bc4cb92ee6b94437dfb033",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/image-generation.svg",
+    "upstream_sha256": "d8bb0b4ec4783584f01775ebb6771cb6b832541689923510b8ed819e3de85592",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O3 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_17.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O3 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
+    "path": "assets/icons/image-off.svg",
+    "sha256": "16ae7bf75accaccbe62f389c0e36b2565fdcf14ab8541fa1846e974dc2b3e8df",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/image-off.svg",
+    "upstream_sha256": "e36075434e9c1c89e9d17329ebde14fc2719f8d2b0719042128bf1c6bea1823c",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/image-plus.svg",
@@ -3455,11 +3495,11 @@
   },
   {
     "path": "assets/icons/iv-drip.svg",
-    "sha256": "3282f2be6a5217111efaa08cd65f30430882e482b9d3044dfc476fae2e398e75",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/iv-drip.svg",
-    "upstream_sha256": "0d7afc43837010296dc198d54e8452962460c0b4348b6058b18ca4681ccb3a0d",
+    "sha256": "ee0b90eaf96d7a69a6de7650a0e40b2956c731f15e3d4e061f14fa96f608b0de",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/iv-drip.svg",
+    "upstream_sha256": "c4497a100cedf13331ea0a364b9851fb9efe412f9c79cf80a122f6b22cf735ef",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/jackhammer.svg",
@@ -3699,12 +3739,11 @@
   },
   {
     "path": "assets/icons/lemon.svg",
-    "sha256": "0aa96b9c8added66944e8612ee48be2fdc793de6a2db16a6cee7c26c07d36076",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/edcc6ddb6aa62b8dcb80b7607a4df6a24fe32559/svg/lemon.svg",
+    "sha256": "7825d0136018ecd8e37d423f74c9e667a2b09ec86f64f5d41ab1c7200bf31bb9",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/lemon.svg",
+    "upstream_sha256": "5ab8efcdd0de793bfa64d7926342aa6223fc9384ba8bdadc83df4583f25c9810",
     "license": "MIT",
-    "transformation": "Root stroke uses currentColor; explicit child strokes and fills retained.  Interior art elements[3, 4] retain original fixed drawing ink on their own opaque filled backing; outer contextual role and geometry unchanged.",
-    "prior_crlf_sha256": "8a98773095090b2fbfb58ccee46698bd4d0e625153d8ae42631acdef33bb6cac",
-    "line_ending_normalization": "CRLF to LF only under .gitattributes; SVG geometry/paint and source-specific terms unchanged. Historical raw evidence retains original bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/letter-tray.svg",
@@ -3913,11 +3952,11 @@
   },
   {
     "path": "assets/icons/lungs.svg",
-    "sha256": "296c2c149c953d97c885c4f714ce2cc95783d7969aab62de3880e80d037b76e9",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/lungs.svg",
-    "upstream_sha256": "1d56c8e6a6f82947a42c9a34e582fa90979ded253ae5fe649f20b412e5df2d88",
+    "sha256": "001b7a089c64930c6f47927771f2659de59d260e07289d569ae1e4cd4521da9f",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/lungs.svg",
+    "upstream_sha256": "23a6e83302199058655937025e82e3de3571764fad43ca6f6f12fa132394a70d",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/macaron.svg",
@@ -4085,19 +4124,19 @@
   },
   {
     "path": "assets/icons/medal.svg",
-    "sha256": "803326d34e8d10c11eef94cb5c95a1aeb3819627e643166ec64901fc69a74431",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/medal.svg",
-    "upstream_sha256": "89500bfb47fd19b9efbd21dc35333d2910e3385d3b61a9ad981d3b2fc61ddb9b",
+    "sha256": "1be62c1f8ca94d2fac767d7006fabd1871e9be5b72a2e37b495a69073877bd2b",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/medal.svg",
+    "upstream_sha256": "cec69b66cb91f02b3e4e6461b9e73d9e4ae739536da5a6be6e1de0d1618014b3",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/medical-glove.svg",
-    "sha256": "0b49a635b8ad58b00032d4af6b991511640becb306b61065525d9f3c06777d69",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/medical-glove.svg",
-    "upstream_sha256": "526a70b68ec2d41959d95db8855d35359839b5ac34cd2ef396bf055dbb944ae2",
+    "sha256": "ec68b9c2b459799a59c6f675680f934e9f9450c98d7373693526fb919f369eac",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/medical-glove.svg",
+    "upstream_sha256": "9d34ada165484d94eb344d5dd44879aa7e0def4ce393ff52bcea604367448787",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/medical-mask.svg",
@@ -4125,11 +4164,19 @@
   },
   {
     "path": "assets/icons/megaphone.svg",
-    "sha256": "2ca295f9ce563f23c55bf43a44ed015dc2bfe8724888cf8b61d432984f3d1d35",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/megaphone.svg",
-    "upstream_sha256": "0871d29eca1ecc10a883c33e9f3bf2189965583e740d081bb1c61ccaeb34244b",
+    "sha256": "c20bcd7a7464213320a23360ff62ebad15630536d5bda480bed4b5541d31d977",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/megaphone.svg",
+    "upstream_sha256": "5078ebd28188fe7580d13e75840c2c3e60711b5da851853c557554e0a2d53f16",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 2 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
+  },
+  {
+    "path": "assets/icons/memo.svg",
+    "sha256": "47005804e6d14879c9140b818c12a9e31c2d3bd0e79a24f24768ecc66ecb2102",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/memo.svg",
+    "upstream_sha256": "a9a229ebbd60a4defaf4af2e4551bc66da4f148e04b96dfabb6a328a76dc963e",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/menu.svg",
@@ -4405,11 +4452,11 @@
   },
   {
     "path": "assets/icons/music.svg",
-    "sha256": "bc76902f242e0cbb8004c896f8a979ab66dbac39bed2e65abafa2ca93e9bb328",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/music.svg",
-    "upstream_sha256": "db64fc0dee5dd2dfee9d60ac44cf58eff09f7467e4e25bcd263f024f536fe0d5",
+    "sha256": "55a71c7bf7393247e2b794808c7769bf4893083dd66f50976b96b33e139ea76a",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/music.svg",
+    "upstream_sha256": "08c147ffc2d193f869d8d493963efa464e846633d77583ac324f901dd0688d22",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ec05573efde4 carried onto unchanged upstream elements or roles: 1 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/nail.svg",
@@ -4775,6 +4822,14 @@
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
   },
   {
+    "path": "assets/icons/percentage.svg",
+    "sha256": "f8b21a205150404e92c2c52f650722fc2bafddd1fa73329bf3172fc0408eeab9",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/percentage.svg",
+    "upstream_sha256": "2f8edd3a27461802f94be9d66d84fa8f78567e397495f7c3fe17c80ea0f8713f",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/perfume.svg",
     "sha256": "e16761bdac7f5f2663a5ddf4797a20cb45ae526e8215d8ec61b25c0d7a0f3081",
     "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/perfume.svg",
@@ -4841,11 +4896,11 @@
   },
   {
     "path": "assets/icons/pickaxe.svg",
-    "sha256": "cfce056a67f28c77a2a7e37ed5179d674ed9ebd1cbe5ee4fa0dac406ab802e00",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/pickaxe.svg",
-    "upstream_sha256": "b37e43c72cb89e91051078c022e9dea29d4c6f8e7168ac4e2a8465dac01fedc6",
+    "sha256": "0c4c2d670471215a8870ad2342a9d70fe1e5404d9893fb1a15ff7c00204db53b",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/pickaxe.svg",
+    "upstream_sha256": "c92dd56ea4d9e29310afc8391987b8406e07039042f55e38a86853a531913180",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 1 carried, 3 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/pickup-truck.svg",
@@ -4889,11 +4944,11 @@
   },
   {
     "path": "assets/icons/piggy-bank.svg",
-    "sha256": "26351c9cb8a6b5f52c5f7609042ee2e47ed722c9c883717dc62fe0b228772db3",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/piggy-bank.svg",
-    "upstream_sha256": "a16986ff6f5122b3e68920655ad0769526332b1b7485fa4536b38fc061dd56aa",
+    "sha256": "e19f2fa15b3c84f02a4b2196f5df6071d0eb3225b39e80ee7d934024abc80d91",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/piggy-bank.svg",
+    "upstream_sha256": "e5c5d1f782c450468d37438aa7cb7f66e4ff34b1f0d2df31c6f6844c9fb47a2d",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/pill.svg",
@@ -4993,11 +5048,11 @@
   },
   {
     "path": "assets/icons/pliers.svg",
-    "sha256": "b88ff8a781d4a8990047b599725c2ad3bda86a5a0655b5f2a26f1f0f651af0d6",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/pliers.svg",
-    "upstream_sha256": "21b6a811c3e9710a02482750cc6ff08225de1aa378429ce71273e223daa2a2eb",
+    "sha256": "6ffee817d2c7970d4fddaf7ed1d06544b1cde57eeb7b40a328aefa257b7dfb54",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/pliers.svg",
+    "upstream_sha256": "2010614afe45b37785b3a21863f760bfcc3500a04096d383c96940e0d8357616",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 2 carried, 4 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/plug.svg",
@@ -5477,11 +5532,11 @@
   },
   {
     "path": "assets/icons/running.svg",
-    "sha256": "ad673a445f177baaa715963929db9a6dd3b1a5ed9a3367e6a23c77189a92756d",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/running.svg",
-    "upstream_sha256": "a308f7434785c0d43a7997741e0a941d005924512fff791d3f1680e87bb197fc",
+    "sha256": "25960e2b0e7ea2352d714d3aef849a68da8a832e016a8dc8ee35ba1ef78ceeb3",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/running.svg",
+    "upstream_sha256": "4b6f4bbeca373c69a25ec59f97be464090a1a8880e17e0138b7419aad4a06df9",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/sad.svg",
@@ -5549,11 +5604,11 @@
   },
   {
     "path": "assets/icons/satellite-dish.svg",
-    "sha256": "1fe3c174fd0ea6a58dc6c7be033ffdc92d3109a18a27777e9a95ea16c40a6441",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/55978e414455e69c1997a5c424554699aca7ab34/svg/satellite-dish.svg",
-    "upstream_sha256": "49906959464fd18188e3b82c989e93c9f2f662d3b1816034fa123d225761e42e",
+    "sha256": "4b6c3000c80cb6e1cb048847feb18b83182efaee15027719a794c63c7d265ce8",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/satellite-dish.svg",
+    "upstream_sha256": "b89f61c90341be3cbe13fa1ba7053d41b3555512d1f66741ea9ddcde1eb8aa43",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_17.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 5 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/satellite.svg",
@@ -5590,11 +5645,11 @@
   },
   {
     "path": "assets/icons/scalpel.svg",
-    "sha256": "8cdf7d5e212e8ea4accc6bfc10c1270346672a7f74e468863c2dea2413d90cc5",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/scalpel.svg",
-    "upstream_sha256": "b22f8a60d08e899c41b2ee48aa320bc99ee774ec1607ed7d5e51fcf057c38ba7",
+    "sha256": "869a78b7d8f0121cfba83e3fb73227dac48000f989cd96c8b3a8dcdab978f642",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/scalpel.svg",
+    "upstream_sha256": "5d517eebd8968ea810538da88331c43d0bc28016c1b114751eddb25ef5e45f7b",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 1 carried, 2 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/scan.svg",
@@ -5710,11 +5765,11 @@
   },
   {
     "path": "assets/icons/security-camera.svg",
-    "sha256": "e2a332b7152a026f3e0eb79036661547f6814fdb515cb2039aa7bd977ea46adb",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/security-camera.svg",
-    "upstream_sha256": "2c3b213debcba0c25c2266ff5ae7356c7e8aca2fa4ed948e594aaa2de6224105",
+    "sha256": "f7c346a2496cb36e646a8291eef5f5d841d6c04cdcc2bf63fb230c45255571c6",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/security-camera.svg",
+    "upstream_sha256": "4e55c2fef2b7c6fee205ddba0fa8ea4123888ec0f73cb83a0a00014dd8e9286a",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/seedling.svg",
@@ -6043,6 +6098,14 @@
     "line_ending_normalization": "CRLF to LF only under .gitattributes; SVG geometry/paint and source-specific terms unchanged. Historical raw evidence retains original bytes."
   },
   {
+    "path": "assets/icons/slides.svg",
+    "sha256": "1644f42ac9c4d279c5bc4e345490779b0a455d0a9bda19a5ff364d76e892fbde",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/slides.svg",
+    "upstream_sha256": "e875c26d7e39d5c8bd564faa994315b68360220a4be543d373d7ae23a7033c86",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O3 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
     "path": "assets/icons/smartphone.svg",
     "sha256": "90ef5128d3e260e828e35a40b4914c3191cade40ee50f14638ca969b2c5c73b8",
     "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/smartphone.svg",
@@ -6125,11 +6188,11 @@
   },
   {
     "path": "assets/icons/soccer.svg",
-    "sha256": "7f11151dbb07e88fb69ba16b92c02ff6076dc2e45ad3ea164ff6841ec79c52bb",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/soccer.svg",
-    "upstream_sha256": "b1a213b6f0287b6b10989ebc23c29a91e63ac344326bd8eb81b36480e1675e81",
+    "sha256": "91af115cdd1fc0aae64dfa830a30ed09552a1872b8b6ed01db16b1301c1e3095",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/soccer.svg",
+    "upstream_sha256": "4c83f3255fc0412496bd1b33aed20f9c3c30e625050c49b866180d3087f2c1b8",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/sock.svg",
@@ -6360,11 +6423,11 @@
   },
   {
     "path": "assets/icons/stethoscope.svg",
-    "sha256": "ca41334d8951696f86445db5cb227835937e23fd9024f587ef519cdee481925a",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/stethoscope.svg",
-    "upstream_sha256": "f036236d5f964608f970a5749e0507b8c765cb6112dbb703dd035f4ba9e4952e",
+    "sha256": "b71948e9efe38bab24ff0d873d61110a5760c5982e853536f353cb31ca66ddc4",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/stethoscope.svg",
+    "upstream_sha256": "97b284ce8fab8ed55cd6d02f1e72fec72352b8f63857e9fd5edd4c370c494542",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/sticky-note.svg",
@@ -6528,11 +6591,11 @@
   },
   {
     "path": "assets/icons/swimming.svg",
-    "sha256": "5aaba78d62d91804ef5bc5b57cac5e0f9aca601a6f73469f4bd9ea27078ced08",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/swimming.svg",
-    "upstream_sha256": "a24bf94895ac8ac06d3bcb0b3a6e1a0e960840c57f7ad0a3d5db8c44c3713fef",
+    "sha256": "e5725c9dbc0544c35b8d95681b9552b70d8ae416550ac78977f887c5952b7423",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/swimming.svg",
+    "upstream_sha256": "ab29fc7a5e7b847bf971d772eb2f084c5456f15b31c827b771f252172ac94f3a",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 1 carried, 2 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/syringe.svg",
@@ -6670,6 +6733,14 @@
     "upstream_sha256": "2fa88e8783a499590f56b30d436077a529dd6396d0a968bd33cfb15b4ff69d51",
     "license": "MIT",
     "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+  },
+  {
+    "path": "assets/icons/text-message.svg",
+    "sha256": "3cb80500bfbd3a40df149b5e524f0449e3992e03f5d416c87d9a6d70d1f350fd",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/text-message.svg",
+    "upstream_sha256": "d825718661b5bfe1337aa5119657c3a29ee30405ec79209698fb99d9e557c948",
+    "license": "MIT",
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/thermometer.svg",
@@ -6876,11 +6947,11 @@
   },
   {
     "path": "assets/icons/treadmill.svg",
-    "sha256": "9f1ad2a582c5dccda7c6b7585eb64a0c082ec6a7eec15ca48d8835dfff31df28",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/treadmill.svg",
-    "upstream_sha256": "3982dbe23222358f6c1c5574ee93d8fc4dcdf4e747da09c3973ca407a4ce5e0e",
+    "sha256": "a9ed4863cf84d4b1b916c74370360733e49f1e926af925d8c2c989c2d3b02184",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/treadmill.svg",
+    "upstream_sha256": "17676de7b87c272d4ebf2d2b79a67975b0eca6e4220055d7646103aa4ac0c4ba",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/tree.svg",
@@ -7012,12 +7083,11 @@
   },
   {
     "path": "assets/icons/umbrella.svg",
-    "sha256": "e2ca233d3190e1b1e164839f6a400f09f6b83299d35d777ae78cfdcac1df1dc1",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/edcc6ddb6aa62b8dcb80b7607a4df6a24fe32559/svg/umbrella.svg",
+    "sha256": "8108ef4120e2b1f5e74f4fee1611297040e4a6fd27173a2d18cfe148c9c2ffa9",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/umbrella.svg",
+    "upstream_sha256": "38cb4cd02f652a3c824778538d21ccf10631c391241058a4c6791f8faf0e5e7b",
     "license": "MIT",
-    "transformation": "Root stroke uses currentColor; explicit child strokes and fills retained.  Necessary transparent-host stem and curved handle inherits existing contextual currentColor; geometry unchanged.",
-    "prior_crlf_sha256": "d72a60022a77294c0f397f508d7315cef7d8bca82d4ee5af2f4d1df77b7deae4",
-    "line_ending_normalization": "CRLF to LF only under .gitattributes; SVG geometry/paint and source-specific terms unchanged. Historical raw evidence retains original bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/underline.svg",
@@ -7127,11 +7197,11 @@
   },
   {
     "path": "assets/icons/utility-knife.svg",
-    "sha256": "97bfef82e8ea177fc752377ca1aaf3c46da960d61e9bb656d757e63caffc9595",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/utility-knife.svg",
-    "upstream_sha256": "f035aaf891cf075d4373297f3bc0ad888801cfd492b5c902b77875a2f1a58bcd",
+    "sha256": "d5891821c0606304ec87b5c3134c172d0d7d6bca6dadb5eba516ae2470da24ff",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/utility-knife.svg",
+    "upstream_sha256": "85444a6a0fa856fcda33e9c61b6928ee3640f971c9030425138668916881f12d",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/vaccine-vial.svg",
@@ -7281,11 +7351,11 @@
   },
   {
     "path": "assets/icons/walker.svg",
-    "sha256": "3c8d842dde9a67062d1c5854219d4c2c21dbbabeecfd140cdc6d9516ef1af893",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/walker.svg",
-    "upstream_sha256": "eeff5b6b94a0a5b136100be7c340ff6f313269f84296d36a6b8bac1b524329d9",
+    "sha256": "3c7b687a88e689eab08eb9ec67d0103948595413eef6ffedb6dabfbcd7b68687",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/walker.svg",
+    "upstream_sha256": "234e4f1b6b252d6c680a9968b41d83b82c70a97d8f40e3602d9ebbb22ca14cc8",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/walkie-talkie.svg",
@@ -7353,11 +7423,11 @@
   },
   {
     "path": "assets/icons/watering-can.svg",
-    "sha256": "2ec3039e74af56047ebce3c4b152fa6707872d15061af798a7b1efe5ffe759e7",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/watering-can.svg",
-    "upstream_sha256": "c950ec4a64bc78caeaa27d543f82028c585307cf47a1cb5f2ee37382ac08d07e",
+    "sha256": "408d36a41f67e219b99deb1f6d044c9da97918ab716d9ee99d0da2f19296e033",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/watering-can.svg",
+    "upstream_sha256": "4f41200d0bc9517abe63fb2db5cb11aa0e21a73a324e710dbfaa709a869ac655",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O1/O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/watermelon.svg",
@@ -7402,11 +7472,11 @@
   },
   {
     "path": "assets/icons/wheelchair.svg",
-    "sha256": "351d5c781b5a4e3ccacfd37378de2a2cd155867f26ab77e8117b8baa9fb975d0",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/wheelchair.svg",
-    "upstream_sha256": "6e4d47430ef2456e892537138e66ccaa946d2fd634a80e157e6c59fe4ebb7aea",
+    "sha256": "f8d64f097863ebf3b755f3941096b778688f5f5b4eeee7fd1c865f569055c086",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/wheelchair.svg",
+    "upstream_sha256": "7214a9912a1f2593f1823b2ce06bb2d5ee81041573089a7f3a1eb94526dab880",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 2 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/whisk.svg",
@@ -7418,11 +7488,11 @@
   },
   {
     "path": "assets/icons/whistle.svg",
-    "sha256": "11b9fc948cf273690863d3069640ff2822fd1b1606ba831b1fdedca18474f982",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/whistle.svg",
-    "upstream_sha256": "4e5679ddf9b77fe35eceaa06410bad945d02d41a0b1458f047eee7ffebb795ec",
+    "sha256": "bd43a0e32c1b373e19bccb0e8db76815c12aa34df7fe880a5f4414ec8784a5f4",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/whistle.svg",
+    "upstream_sha256": "76d9c83fb31f455ecca236626a9b70b8a81de51898fd970027e879e9c4762df3",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Owner rules O2 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_14.settled. Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 1 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/whiteboard-eraser.svg",
@@ -7507,11 +7577,11 @@
   },
   {
     "path": "assets/icons/wrench.svg",
-    "sha256": "dcd9349e7536ac7a688de65c901f3f4f1d3216a71894c215ee4c6bc7a17860f6",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/wrench.svg",
-    "upstream_sha256": "10d9df8abd7862d94e51165d0d1ee0415606c03126e18fbcb6d8ea96fb5da8e5",
+    "sha256": "d399cf008da83fe1bd05de8a0042b569b0bf82cdc867ca888edc0db5ea182364",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/wrench.svg",
+    "upstream_sha256": "b3c9dd605a8d73ec63e24ef6f821504779730f547192ff9d18878549b8a56ccb",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Owner rules O1 (2026-11-17) set the stroke or fill paint of the elements listed in docs/icon-paint-roles.json import_v1_18.settled. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/x-circle.svg",
@@ -7524,11 +7594,11 @@
   },
   {
     "path": "assets/icons/x-ray.svg",
-    "sha256": "62ff22091eecc68546b1b5e23621b6871906ae6a04fd866d07ee20341af59d55",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/x-ray.svg",
-    "upstream_sha256": "5c3bf5f32ed62c3d2639fdb6eb3ac796635d2e23f37bcd0a81a61ae22da2d9eb",
+    "sha256": "81c9a2feade598c610f935006a5d6c54aace47c378da8ad55a0fe6616c3aa376",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/x-ray.svg",
+    "upstream_sha256": "40087e19f8808a0fa6decd1278aaf5f58b8ad64810a5f755818f44256efd6e5c",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/yacht.svg",
@@ -7548,11 +7618,11 @@
   },
   {
     "path": "assets/icons/yoga.svg",
-    "sha256": "82bbdd9256eb82894154565c5482338015dc99d247182866bb1caeb408292fff",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/yoga.svg",
-    "upstream_sha256": "468183cdd9a9302767c3b4534a896b8ae72b944d706f82b2cf32c14dcd3a637b",
+    "sha256": "f2b79d3be0e5ac38fd03093fb09c8a4bfe8db96a4f257b061f30ae49ed81710e",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/yoga.svg",
+    "upstream_sha256": "a4dcd9729596c161bcd6f14b53bc89abc83df912fd2f808dd51346e23bcc3f86",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/yoyo.svg",
@@ -7564,11 +7634,11 @@
   },
   {
     "path": "assets/icons/zoo.svg",
-    "sha256": "4e5434efdf0372cf68da38edd46d06c3b6f1606b5f63bef451c2c91cb1162b9c",
-    "source": "https://github.com/guokaigdg/naive-icons/blob/13103049a6ceee09797bb41d535bc84bb927158a/svg/zoo.svg",
-    "upstream_sha256": "e3137775a9af1900935ac1f7c62282a0c8fbd2e1af1a6e5f4ba9438ef208ac74",
+    "sha256": "abc817a0b6319fc7371e4994b4300318d153e0ba0ed52fe785e12ffe44323b7e",
+    "source": "https://github.com/guokaigdg/naive-icons/blob/3ca714e0f947edfa82db4c2398e4e84743d89ff5/svg/zoo.svg",
+    "upstream_sha256": "1d6b046f49206430725c3ce44ca32e344ce37a887f1ca3f989cfe7c04d4e0704",
     "license": "MIT",
-    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Other paint and all geometry are the upstream bytes."
+    "transformation": "Root drawing ink #2A2A2A -> currentColor (rule R1, tool/import_icons.py). Authored per-element repairs from project baseline ee560a6ddb5c carried onto unchanged upstream elements or roles: 0 carried, 0 dropped where upstream changed the element or attribute. Other paint and all geometry are the upstream bytes."
   },
   {
     "path": "assets/icons/zoom-in.svg",

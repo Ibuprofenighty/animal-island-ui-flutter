@@ -28,6 +28,12 @@ const _coordinateTypes = {
   IslandChartType.time,
 };
 
+/// Canvas width the margins are drawn for; a narrower canvas scales them down
+/// so the plot keeps a positive width (reference `CHART_REFERENCE_WIDTH`).
+const _referenceWidth = 280.0;
+
+double _marginScale(double width) => math.min(1, width / _referenceWidth);
+
 bool _finite(double? value) => value != null && value.isFinite;
 
 /// One input series in the shape every chart family shares.
@@ -70,6 +76,15 @@ class _Point {
   final Object datum;
   final Color color;
   final IslandChartCandle? candle;
+
+  /// Average close of the last five consecutive candles of the series.
+  double? average;
+
+  /// The candle's volume; null when absent or invalid.
+  double? get volume => switch (candle?.volume) {
+    final volume? when volume.isFinite && volume >= 0 => volume,
+    _ => null,
+  };
 
   IslandChartDataEvent get event => IslandChartDataEvent(
     type: type,
@@ -151,6 +166,21 @@ List<_Point> _normalize(
       );
     }
   }
+  if (type == IslandChartType.candle) {
+    const period = 5;
+    for (var i = period - 1; i < points.length; i++) {
+      final window = points.sublist(i - period + 1, i + 1);
+      // Points follow their source index, so the span of the window rules out
+      // both a missing candle and another series.
+      if (window.first.seriesIndex == window.last.seriesIndex &&
+          window.last.dataIndex - window.first.dataIndex == period - 1) {
+        points[i].average = window.fold<double>(
+          0,
+          (sum, p) => sum + p.value / period,
+        );
+      }
+    }
+  }
   return item ? points.where((p) => p.seriesIndex == 0).toList() : points;
 }
 
@@ -180,11 +210,13 @@ int _floorLog10(double value) {
   return e;
 }
 
-/// Automatic axes use 1/2/2.5/5 decimal steps; explicit bounds keep the
-/// caller's range in four equal steps.
+/// Automatic axes use 1/2/2.5/5 decimal steps; two explicit bounds keep the
+/// caller's range in four equal steps. A single bound is the first or last
+/// tick and the other end still takes readable steps.
 List<double> _axisTicks(List<double> values, [double? min, double? max]) {
   final (low, high) = _extent(values, min, max);
-  if (_finite(min) || _finite(max)) {
+  final fixedLow = _finite(min), fixedHigh = _finite(max);
+  if (fixedLow && fixedHigh) {
     return [for (var i = 0; i < 5; i++) low + (high - low) * i / 4];
   }
   final target = (high - low) / 4;
@@ -197,11 +229,19 @@ List<double> _axisTicks(List<double> values, [double? min, double? max]) {
     10,
   ].firstWhere((m) => m * magnitude >= target, orElse: () => 10);
   final step = multiple * magnitude;
-  final start = (low / step).floor();
-  final end = (high / step).ceil();
-  return [
+  // An automatic end widens to a step; an explicit one never does.
+  final start = fixedLow ? (low / step).ceil() : (low / step).floor();
+  final end = fixedHigh ? (high / step).floor() : (high / step).ceil();
+  final ticks = [
     for (var i = 0; i <= end - start; i++)
       double.parse(((start + i) * step).toStringAsPrecision(12)),
+  ];
+  // Ticks are rounded: one this close to the bound is the bound.
+  final slack = step * 1e-9;
+  return [
+    if (fixedLow && ticks.first > low + slack) low,
+    ...ticks,
+    if (fixedHigh && ticks.last < high - slack) high,
   ];
 }
 
@@ -286,6 +326,7 @@ enum _Ink {
   needle,
   candleRise,
   candleFall,
+  movingAverage,
 }
 
 /// A colour that is either caller/palette data or a theme role.
@@ -297,7 +338,10 @@ class _Tone {
 }
 
 sealed class _Shape {
-  const _Shape();
+  const _Shape({this.entry});
+
+  /// Its part in the first drawing; null is painted finished throughout.
+  final _Entry? entry;
   Rect get bounds;
 }
 
@@ -309,13 +353,17 @@ class _PathShape extends _Shape {
     this.stroke,
     this.strokeWidth = 0,
     this.round = false,
+    this.roundJoin = false,
     this.dash,
     this.evenOdd = false,
+    super.entry,
   });
   final Path path;
   final _Tone? fill, stroke;
   final double fillOpacity, strokeWidth;
-  final bool round, evenOdd;
+
+  /// Round caps and joins; [roundJoin] leaves the caps flat.
+  final bool round, roundJoin, evenOdd;
   final List<double>? dash;
   @override
   Rect get bounds =>
@@ -335,12 +383,17 @@ class _TextShape extends _Shape {
     this.central = false,
     this.color,
     this.fontSize,
+    this.whole = false,
+    super.entry,
   });
   final String text;
   final Offset at;
   final _TextRole role;
   final _Anchor anchor;
   final bool central;
+
+  /// Left out when it would start left of the plot.
+  final bool whole;
   final Color? color;
   final double? fontSize;
 
@@ -380,12 +433,18 @@ class _Mark {
     required this.y,
     required this.shapes,
     this.axisPosition,
+    this.indicator,
   });
   final String key;
   final _Point point;
   final double x, y;
   final double? axisPosition;
+
+  /// Finished shapes; also the hit area.
   final List<_Shape> shapes;
+
+  /// Needle and arc of a gauge or arc mark.
+  final _Indicator? indicator;
 
   /// Transparent 12px target around small marks and zeros (reference).
   bool hitHalo = false;
@@ -467,6 +526,14 @@ class _Plot {
   final bool horizontal;
 }
 
+/// Where candle prices are drawn, above any volume plot.
+class _CandlePlot {
+  const _CandlePlot(this.area, this.min, this.max, this.count);
+  final Rect area;
+  final double min, max;
+  final int count;
+}
+
 class _PolarPlot {
   const _PolarPlot(this.cx, this.cy, this.radius, this.count);
   final double cx, cy, radius;
@@ -487,8 +554,11 @@ class _Scene {
     this.emptyRegions = const [],
     this.plot,
     this.polarPlot,
+    this.candlePlot,
+    this.reveal = _Reveal.none,
   });
   final List<_Shape> background;
+  final _Reveal reveal;
 
   /// Map regions without data, by outline and name: the reference wraps each
   /// in a `<g>` with `<title>{name}：暂无数据</title>` (hover text and
@@ -498,6 +568,9 @@ class _Scene {
   final List<_Layer> layers;
   final _Plot? plot;
   final _PolarPlot? polarPlot;
+
+  /// Set for candle charts, whose layers are painted over the marks.
+  final _CandlePlot? candlePlot;
 }
 
 class _SceneContext {
@@ -511,8 +584,10 @@ class _SceneContext {
     required this.showAxes,
     required this.showLabels,
     required this.strings,
+    required this.features,
   });
   final IslandChartData data;
+  final Set<IslandChartCandleFeature> features;
   final List<_Series> series;
   final List<_Point> points;
   final double width, height;
@@ -549,8 +624,12 @@ class _SceneInputs {
     required this.showAxes,
     required this.showLabels,
     required this.strings,
+    required this.features,
   });
   final IslandChartData data;
+
+  /// Candle tools that shape the scene and its readings.
+  final Set<IslandChartCandleFeature> features;
   final List<Color> palette;
   final Set<String> hidden;
   final double width, height;
@@ -569,7 +648,8 @@ class _SceneInputs {
       other.format == format &&
       other.showAxes == showAxes &&
       other.showLabels == showLabels &&
-      other.strings.locale == strings.locale;
+      other.strings.locale == strings.locale &&
+      setEquals(other.features, features);
 
   @override
   int get hashCode => Object.hash(
@@ -582,6 +662,7 @@ class _SceneInputs {
     showAxes,
     showLabels,
     strings.locale,
+    Object.hashAllUnordered(features),
   );
 }
 
@@ -604,7 +685,7 @@ class _Derived {
   final List<String> labels;
 
   /// Data table rows per valid datum, hidden ones included.
-  final List<(String, String, String)> rows;
+  final List<List<String>> rows;
 }
 
 _Scene _buildScene(_SceneContext c) => switch (c.data.type) {

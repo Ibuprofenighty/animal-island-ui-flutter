@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'foundation_test.dart' show contrast;
 
 // Membership is every packaged glyph whose SVG source paints no internal fill
-// (61 at naive-icons v1.17.0). Every geometric stroke is necessary to
+// (60 at naive-icons v1.18.0). Every geometric stroke is necessary to
 // distinguish the glyph except spinner's pale decorative track. Filled
 // multicolor assets require their own adjacency audit and are excluded.
-const transparentGlyphCount = 61;
+const transparentGlyphCount = 60;
 
 // Kept with upstream paint by owner decision (2026-11-25) and not certified
 // here, each with its measurement.

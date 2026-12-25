@@ -88,12 +88,13 @@ class ScrollbarStory extends StatelessWidget {
   );
 
   /// Reference `frameStyle` on the scroll area itself: the border, the 12px
-  /// corners (which clip the thumb ends, as in the reference) and the 16px
-  /// padding inside the scrolling content. The height includes the border.
+  /// corners and the 16px padding inside the scrolling content. The height
+  /// includes the border. Chrome does not cut a scrollbar by the corners of
+  /// its box, so the thumb keeps its round ends over them; nothing is clipped
+  /// here either, and the padding keeps the rows clear of the corners.
   Widget frame({double? height, required Widget Function(EdgeInsets) child}) =>
       Container(
         height: height,
-        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: GalleryPalette.demoPanel,
           borderRadius: BorderRadius.circular(12),
@@ -308,7 +309,7 @@ class ScrollbarStory extends StatelessWidget {
             'vertical',
           ),
           ('thumbColor', '滑块颜色，省略时取主题 outline', 'Color?', 'null'),
-          ('thumbSize', '滑块粗细，默认 8 —— 比系统经典滚动条更细', 'double', '8'),
+          ('thumbSize', '滑块粗细，默认 8 —— 比系统经典滚动条更细；0 隐藏滚动条', 'double', '8'),
           ('showTrack', '是否显示轨道底色', 'bool', 'false'),
           ('padding', '滚动内容的内边距，滑块在其外侧', 'EdgeInsetsGeometry', 'zero'),
           ('verticalController', '纵向滚动控制器，借用不释放', 'ScrollController?', 'null'),
@@ -318,7 +319,7 @@ class ScrollbarStory extends StatelessWidget {
             'ScrollController?',
             'null',
           ),
-          ('child', '滚动区域内容', 'Widget', '必填'),
+          ('child *', '滚动区域内容', 'Widget', '-'),
         ],
       ),
     ],

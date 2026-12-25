@@ -334,7 +334,12 @@ class _IconTileState extends State<_IconTile> {
     if (!interacted) {
       tile = DecoratedBox(
         decoration: decoration,
-        child: Padding(padding: tilePadding, child: content),
+        // The transparent 1px border takes room, as in the reference (124px
+        // tiles, a 138px row pitch); a DecoratedBox does not add it.
+        child: Padding(
+          padding: tilePadding + const EdgeInsets.all(1),
+          child: content,
+        ),
       );
     } else {
       final duration = MediaQuery.disableAnimationsOf(context)

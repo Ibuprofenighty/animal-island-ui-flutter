@@ -63,7 +63,7 @@ export 'src/foundation/field_status.dart' show IslandFieldStatus;
 export 'src/foundation/time_value.dart' show IslandTimeValue, IslandTimeLocale;
 export 'src/components/time_picker.dart' show IslandTimePicker;
 
-export 'src/components/progress.dart' show IslandProgress;
+export 'src/components/progress.dart' show IslandProgress, IslandProgressTone;
 export 'src/foundation/scene.dart' show IslandScene;
 export 'src/components/footer.dart' show IslandFooter;
 export 'src/components/scrollbar.dart'
@@ -87,6 +87,7 @@ export 'src/components/chart/chart.dart'
         IslandChartValue,
         IslandChartPoint,
         IslandChartCandle,
+        IslandChartCandleFeature,
         IslandChartRegion,
         IslandChartDataEvent,
         IslandChartTooltip,

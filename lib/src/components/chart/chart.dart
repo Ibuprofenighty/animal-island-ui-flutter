@@ -3,8 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../foundation/icon.dart';
 import '../../foundation/localizations.dart';
 import '../../foundation/recipes/chart.dart';
 import '../../foundation/size.dart';
@@ -12,20 +14,30 @@ import '../../foundation/theme.dart';
 import '../../internal/action_surface.dart';
 import '../../internal/css_line_box.dart';
 import '../../internal/focus_outline.dart';
+import '../../internal/viewport_presence.dart';
 import '../actions.dart';
+import '../inputs.dart' show IslandSwitch;
 import '../no_data.dart';
 import '../tooltip.dart';
 
+part 'candle_studies.dart';
 part 'cartesian.dart';
+part 'drawing.dart';
 part 'geometry.dart';
 part 'interaction.dart';
 part 'model.dart';
+part 'motion.dart';
 part 'painter.dart';
 part 'polar.dart';
 part 'specialty.dart';
+part 'toolbar.dart';
 
 const _ease = Cubic(0.4, 0, 0.2, 1);
 const _shortMotion = Duration(milliseconds: 200);
+
+/// Reference defaults of `entryDuration` and of the needle and arc updates.
+const _entryMotion = Duration(milliseconds: 800);
+const _indicatorMotion = Duration(milliseconds: 350);
 
 String _trimmed(double value) {
   final fixed = value.toStringAsFixed(2);
@@ -35,6 +47,9 @@ String _trimmed(double value) {
   return trimmed == '-0' ? '0' : trimmed;
 }
 
+const _zhUnits = [(1e4, '万'), (1e8, '亿'), (1e12, '万亿')];
+const _enUnits = [(1e3, 'K'), (1e6, 'M'), (1e9, 'B'), (1e12, 'T')];
+
 /// Reference default: up to two decimals, compact from 10 000 with the
 /// units of the locale (万/亿/万亿 in Chinese, K/M/B/T otherwise). Like
 /// `Intl.NumberFormat` the unit follows the rounded value, so 99 999 999
@@ -42,9 +57,7 @@ String _trimmed(double value) {
 String _defaultFormat(double value, {required bool zh}) {
   final magnitude = value.abs();
   if (magnitude >= 10000) {
-    final units = zh
-        ? const [(1e4, '万'), (1e8, '亿'), (1e12, '万亿')]
-        : const [(1e3, 'K'), (1e6, 'M'), (1e9, 'B'), (1e12, 'T')];
+    final units = zh ? _zhUnits : _enUnits;
     var unit = units.lastIndexWhere((u) => magnitude >= u.$1);
     var scaled = _trimmed(value / units[unit].$1);
     if (unit < units.length - 1 &&
@@ -66,13 +79,18 @@ String _defaultFormat(double value, {required bool zh}) {
   return '${negative ? '-' : ''}$grouped${dot < 0 ? '' : digits.substring(dot)}';
 }
 
+// Named, so that the scene derived from a default format is reused.
+String _defaultFormatZh(double value) => _defaultFormat(value, zh: true);
+String _defaultFormatEn(double value) => _defaultFormat(value, zh: false);
+
 /// An island-style statistical chart: 19 kinds sharing a legend, tooltips,
 /// keyboard reading, a data table and empty states.
 ///
 /// The [data] constructor chooses the kind and holds its typed data; every
 /// other parameter is shared presentation. The plot fills the available
-/// width (at least 280, scrolling horizontally inside narrower parents;
-/// 640 when unbounded) and is [height] tall (minimum 180).
+/// width (640 when unbounded) and is [height] tall (minimum 180). In a narrow
+/// parent margins shrink, and labels without room are cut or left out; the
+/// tooltip and the data table keep the full text.
 ///
 /// Tab enters the plot at one roving stop; arrow keys move between readings,
 /// Home/End jump to the first/last, Enter/Space or a click calls
@@ -80,6 +98,9 @@ String _defaultFormat(double value, {required bool zh}) {
 /// activated again, an arrow key moves, Escape is pressed or empty plot space
 /// is clicked. Legend entries show and hide series or items; the expandable
 /// data table lists every valid datum, hidden ones included.
+///
+/// A candle chart has a toolbar that switches its volume plot, moving average
+/// and trend line drawing on and off; see [candleFeatures].
 class IslandChart extends StatefulWidget {
   const IslandChart({
     super.key,
@@ -94,10 +115,16 @@ class IslandChart extends StatefulWidget {
     this.selectable = true,
     this.showAxes = true,
     this.showLabels = false,
+    this.candleFeatures,
+    this.initialCandleFeatures = const {},
+    this.onCandleFeaturesChanged,
     this.valueFormatter,
     this.loading = false,
     this.empty,
     this.animated = true,
+    this.entryDuration,
+    this.gaugeNeedleDuration,
+    this.arcProgressDuration,
     this.onDataActivate,
     this.semanticLabel,
     this.backgroundColor,
@@ -118,7 +145,8 @@ class IslandChart extends StatefulWidget {
   final double height;
 
   /// Palette by series index (item charts: by item index). Point and series
-  /// colours win; null or empty uses the island palette.
+  /// colours win; null or empty uses the island palette. Candles never take
+  /// it: they use their series colour or the rising and falling colours.
   final List<Color>? colors;
 
   /// Shows the clickable legend.
@@ -140,8 +168,24 @@ class IslandChart extends StatefulWidget {
   /// values (funnel) or region names (map).
   final bool showLabels;
 
-  /// Formats values on axes, tooltips and centres; defaults to zh-CN with up
-  /// to two decimals, `万`/`亿` from 10 000.
+  /// Controlled tools of a candle chart when non-null: exactly these are on
+  /// and the toolbar only reports requests to [onCandleFeaturesChanged].
+  /// Other kinds ignore it.
+  ///
+  /// The drawn trend lines belong to the chart. They follow the prices and the
+  /// candle names, stay while the tool is off, and are dropped when the names
+  /// of the series change.
+  final Set<IslandChartCandleFeature>? candleFeatures;
+
+  /// Tools that are on at first while [candleFeatures] is null.
+  final Set<IslandChartCandleFeature> initialCandleFeatures;
+
+  /// The tools the user asked for with the toolbar, after each switch.
+  final ValueChanged<Set<IslandChartCandleFeature>>? onCandleFeaturesChanged;
+
+  /// Formats values on axes, tooltips and centres. The default follows the
+  /// locale: Chinese groups digits with up to two decimals and uses
+  /// `万`/`亿` from 10 000; other locales use `K`/`M`/`B`/`T`.
   final String Function(double value)? valueFormatter;
 
   /// Replaces the plot with a busy status.
@@ -151,8 +195,32 @@ class IslandChart extends StatefulWidget {
   /// state still explains hidden legends and missing map outlines.
   final Widget? empty;
 
-  /// Fades the plot in over 250ms; reduced motion shows it at once.
+  /// Draws the data in the first time the plot is visible, and turns the
+  /// gauge needle and fills the progress arcs to a new reading. False, like
+  /// reduced motion, shows every state at once.
+  ///
+  /// The drawing plays once: hiding a series, new data or scrolling back do
+  /// not repeat it; another chart kind or the end of [loading] does. Focusing
+  /// a reading or pressing the plot completes it.
   final bool animated;
+
+  /// Length of the first drawing; null takes 800ms, or the
+  /// [gaugeNeedleDuration] or [arcProgressDuration] given for that kind.
+  /// [Duration.zero] shows the finished chart at once whatever those are.
+  /// Must not be negative.
+  final Duration? entryDuration;
+
+  /// How long the needle and arc of a gauge take to a new reading; null takes
+  /// 350ms, [Duration.zero] moves them at once. A value given here is also
+  /// the length of the gauge's first drawing unless [entryDuration] is set.
+  /// Must not be negative.
+  final Duration? gaugeNeedleDuration;
+
+  /// How long the arcs of an arc progress chart take to a new reading; null
+  /// takes 350ms, [Duration.zero] moves them at once. A value given here is
+  /// also the length of that chart's first drawing unless [entryDuration] is
+  /// set. Must not be negative.
+  final Duration? arcProgressDuration;
 
   /// A reading was clicked or activated with Enter/Space.
   final ValueChanged<IslandChartDataEvent>? onDataActivate;
@@ -174,7 +242,7 @@ class IslandChart extends StatefulWidget {
 }
 
 class _IslandChartState extends State<IslandChart>
-    with TickerProviderStateMixin
+    with SingleTickerProviderStateMixin
     implements _Emphasis {
   final _hidden = <String>{};
   String? _activeKey, _focusedKey, _selectedKey, _legendFocus, _focusOwner;
@@ -184,16 +252,6 @@ class _IslandChartState extends State<IslandChart>
   bool _dismissed = false;
   bool _detailsOpen = false;
   final _nodes = <String, FocusNode>{};
-  final _scroll = ScrollController();
-  late final AnimationController _fade = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 250),
-    value: widget.animated && !widget.loading ? 0 : 1,
-  );
-  late final Animation<double> _fadeCurve = CurvedAnimation(
-    parent: _fade,
-    curve: _ease,
-  );
   late final AnimationController _emphasis = AnimationController(
     vsync: this,
     duration: _shortMotion,
@@ -201,50 +259,72 @@ class _IslandChartState extends State<IslandChart>
   );
   final _from = <String, double>{}, _to = <String, double>{};
   _Derived? _derived;
-  List<_Mark> get _marks => _derived?.scene.marks ?? const [];
+
+  late Set<IslandChartCandleFeature> _features;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_scrolled);
-    if (_fade.value < 1) _fade.forward();
+    InputModality.attach();
+    _features = {...widget.initialCandleFeatures};
   }
+
+  /// A trend line is being drawn; readings are out of reach meanwhile.
+  bool _drawing = false;
+  var _lines = const <_TrendLine>[];
+
+  /// Names of the series the [_lines] were drawn on.
+  List<String>? _linesOf;
+  final _drawFocus = FocusNode(debugLabel: 'draw trend line');
+  List<_Mark> get _marks => _derived?.scene.marks ?? const [];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _fade.value = 1;
       _emphasis.value = 1;
     }
   }
 
-  @override
-  void didUpdateWidget(covariant IslandChart old) {
-    super.didUpdateWidget(old);
-    if (old.loading && !widget.loading) {
-      if (widget.animated && !MediaQuery.disableAnimationsOf(context)) {
-        _fade.forward(from: 0);
-      } else {
-        _fade.value = 1;
-      }
+  bool _durationsValid() {
+    for (final duration in [
+      widget.entryDuration,
+      widget.gaugeNeedleDuration,
+      widget.arcProgressDuration,
+    ]) {
+      assert(
+        duration == null || !duration.isNegative,
+        'Chart durations must not be negative.',
+      );
     }
+    return true;
+  }
+
+  /// Lengths of the first drawing and of a gauge or arc update (reference
+  /// `entryMs` and `updateMs`).
+  (Duration, Duration) _durations(IslandChartType type, bool reduced) {
+    if (reduced || !widget.animated) return (Duration.zero, Duration.zero);
+    final indicator = switch (type) {
+      IslandChartType.gauge => widget.gaugeNeedleDuration,
+      IslandChartType.arcbar => widget.arcProgressDuration,
+      _ => null,
+    };
+    return (
+      widget.entryDuration ?? indicator ?? _entryMotion,
+      indicator ?? _indicatorMotion,
+    );
   }
 
   @override
   void dispose() {
-    _scroll
-      ..removeListener(_scrolled)
-      ..dispose();
-    _fade.dispose();
+    InputModality.detach();
     _emphasis.dispose();
+    _drawFocus.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
     super.dispose();
   }
-
-  void _scrolled() => setState(() {});
 
   double _current(String key, double fallback) {
     final to = _to[key];
@@ -272,7 +352,8 @@ class _IslandChartState extends State<IslandChart>
     _to
       ..clear()
       ..addAll(targets);
-    if (reduced) {
+    // New marks start at their target: no clock runs when nothing moves.
+    if (reduced || mapEquals(now, targets)) {
       _emphasis.value = 1;
     } else {
       _emphasis.forward(from: 0);
@@ -283,6 +364,30 @@ class _IslandChartState extends State<IslandChart>
     _activeKey = null;
     _focusedKey = null;
     _selectedKey = null;
+  }
+
+  void _finishDrawing([_TrendLine? line]) {
+    setState(() {
+      _drawing = false;
+      if (line != null) _lines = [..._lines, line];
+    });
+    _drawFocus.requestFocus();
+  }
+
+  /// Leaves the chart without focus after a pointer press on something that
+  /// cannot hold it, as a browser does: a control that goes away or turns off
+  /// with the press, or empty plot space. Otherwise focus would stay on, or
+  /// fall back to, another control, whose ring the next key would show.
+  /// Keyboard focus keeps its place.
+  void _dropPointerFocus() {
+    if (!InputModality.pointer) return;
+    final focus = FocusManager.instance.primaryFocus;
+    var inside = false;
+    focus?.context?.visitAncestorElements((element) {
+      inside = element == context;
+      return !inside;
+    });
+    if (inside) focus!.unfocus(disposition: UnfocusDisposition.scope);
   }
 
   void _activate(_Mark mark) {
@@ -357,6 +462,25 @@ class _IslandChartState extends State<IslandChart>
     _Point p,
     String Function(double) format,
     IslandLocalizations strings,
+    Set<IslandChartCandleFeature> features,
+  ) => [
+    _describeValue(p, format, strings),
+    if (features.contains(IslandChartCandleFeature.volume))
+      '${strings.chartVolume} ${switch (p.volume) {
+        final volume? => _volumeText(volume, zh: strings.locale.languageCode == 'zh'),
+        null => '—',
+      }}',
+    if (features.contains(IslandChartCandleFeature.movingAverage))
+      '${strings.chartMovingAverageShort} ${_average(p, format)}',
+  ].join(' · ');
+
+  static String _average(_Point p, String Function(double) format) =>
+      p.average == null ? '—' : format(p.average!);
+
+  String _describeValue(
+    _Point p,
+    String Function(double) format,
+    IslandLocalizations strings,
   ) {
     final type = p.type;
     if (p.candle case final c?) {
@@ -378,8 +502,7 @@ class _IslandChartState extends State<IslandChart>
   }
 
   /// The scene and every string derived from it, rebuilt only when an input
-  /// that shapes them changes; hover, focus, legend hover and scrolling
-  /// reuse it (reference `useMemo` on the scene).
+  /// that shapes them changes; hover, focus and legend hover reuse it (reference `useMemo` on the scene).
   _Derived _derive(_SceneInputs inputs, List<_Series> series) {
     final cached = _derived;
     if (cached != null && cached.inputs == inputs) return cached;
@@ -402,9 +525,11 @@ class _IslandChartState extends State<IslandChart>
         showAxes: inputs.showAxes,
         showLabels: inputs.showLabels,
         strings: inputs.strings,
+        features: inputs.features,
       ),
     );
-    String describe(_Point p) => _describe(p, inputs.format, inputs.strings);
+    String describe(_Point p) =>
+        _describe(p, inputs.format, inputs.strings, inputs.features);
     return _derived = _Derived(
       inputs: inputs,
       all: all,
@@ -418,13 +543,29 @@ class _IslandChartState extends State<IslandChart>
             describe(m.point),
           ),
       ],
-      rows: [for (final p in all) (p.seriesName, p.name, describe(p))],
+      rows: [
+        for (final p in all)
+          [
+            p.seriesName,
+            p.name,
+            _describeValue(p, inputs.format, inputs.strings),
+            if (inputs.features.contains(IslandChartCandleFeature.volume))
+              // The whole number, without a decimal point on the Dart VM.
+              '${p.volume ?? '—'}'.replaceFirst(RegExp(r'\.0$'), ''),
+            if (inputs.features.contains(
+              IslandChartCandleFeature.movingAverage,
+            ))
+              _average(p, inputs.format),
+          ],
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    assert(_durationsValid());
     final colors = ChartColors.of(Theme.of(context).brightness);
+
     final reduced = MediaQuery.disableAnimationsOf(context);
     final narrow = (MediaQuery.maybeSizeOf(context)?.width ?? 1000) <= 480;
     final padding = narrow ? 12.0 : 20.0;
@@ -447,11 +588,17 @@ class _IslandChartState extends State<IslandChart>
               event.logicalKey == LogicalKeyboardKey.escape) {
             // Reference: the tooltip closes, the mark keeps focus and its
             // `:focus-visible` ring.
-            setState(() {
-              _activeKey = null;
-              _selectedKey = null;
-              _dismissed = true;
-            });
+            // Reference `Chart.tsx`: Escape while a line is being drawn
+            // only ends the drawing; a locked reading comes back after it.
+            if (_drawing) {
+              _finishDrawing();
+            } else {
+              setState(() {
+                _activeKey = null;
+                _selectedKey = null;
+                _dismissed = true;
+              });
+            }
           }
           return KeyEventResult.ignored;
         },
@@ -488,16 +635,18 @@ class _IslandChartState extends State<IslandChart>
     TextStyle base,
     String label,
     bool reduced,
-    double viewportWidth,
+    double width,
   ) {
     final data = widget.data;
     final type = data.type;
     final strings = IslandLocalizations.of(context);
     final zh = strings.locale.languageCode == 'zh';
     final format =
-        widget.valueFormatter ??
-        (double value) => _defaultFormat(value, zh: zh);
-    final palette = widget.colors?.isNotEmpty == true
+        widget.valueFormatter ?? (zh ? _defaultFormatZh : _defaultFormatEn);
+    final candles = type == IslandChartType.candle;
+    final palette = candles
+        ? [colors.candleRise]
+        : widget.colors?.isNotEmpty == true
         ? widget.colors!
         : colors.series;
     final series = _seriesOf(data);
@@ -505,8 +654,11 @@ class _IslandChartState extends State<IslandChart>
     final chartHeight = widget.height.isFinite
         ? math.max(180.0, widget.height)
         : 300.0;
-    final width = math.max(280.0, viewportWidth);
     final options = widget.tooltip;
+    final features = candles
+        ? widget.candleFeatures ?? _features
+        : const <IslandChartCandleFeature>{};
+    final studies = features.difference({IslandChartCandleFeature.drawing});
     final shared =
         options?.trigger != IslandChartTooltipTrigger.item &&
         _sharedTypes.contains(type);
@@ -523,6 +675,7 @@ class _IslandChartState extends State<IslandChart>
         showAxes: widget.showAxes,
         showLabels: widget.showLabels,
         strings: strings,
+        features: studies,
       ),
       series,
     );
@@ -555,18 +708,39 @@ class _IslandChartState extends State<IslandChart>
       _selectedKey = null;
     }
     _releaseStaleNodes({for (final m in marks) m.identity});
-    final selected = widget.selectable
+    final candlePlot = widget.loading || marks.isEmpty
+        ? null
+        : scene.candlePlot;
+    final drawable = features.contains(IslandChartCandleFeature.drawing);
+    if (drawable) {
+      final names = [for (final s in series) s.name];
+      if (_linesOf != null && !listEquals(names, _linesOf)) {
+        _drawing = false;
+        _lines = const [];
+      }
+      _linesOf = names;
+    }
+    if (!drawable || candlePlot == null) _drawing = false;
+    final drawing = _drawing;
+    final priceScale = drawable && candlePlot != null
+        ? _PriceScale(
+            candlePlot,
+            _candleNames(candlePlot.count, data._categories, series),
+          )
+        : null;
+    final selected = widget.selectable && !drawing
         ? marks.where((m) => m.identity == _selectedKey).firstOrNull
         : null;
-    final active =
-        selected ??
-        marks
-            .where(
-              (m) =>
-                  m.identity ==
-                  (_activeKey ?? (_dismissed ? null : _focusedKey)),
-            )
-            .firstOrNull;
+    final active = drawing
+        ? null
+        : selected ??
+              marks
+                  .where(
+                    (m) =>
+                        m.identity ==
+                        (_activeKey ?? (_dismissed ? null : _focusedKey)),
+                  )
+                  .firstOrNull;
     final related = active == null
         ? const <_Mark>[]
         : _relatedMarks(marks, active, shared);
@@ -639,7 +813,12 @@ class _IslandChartState extends State<IslandChart>
                     value: mark.point.value,
                     datum: mark.point.datum,
                     color: mark.point.color,
-                    formattedValue: _describe(mark.point, format, strings),
+                    formattedValue: _describe(
+                      mark.point,
+                      format,
+                      strings,
+                      studies,
+                    ),
                     percentage:
                         const {
                               IslandChartType.pie,
@@ -708,21 +887,10 @@ class _IslandChartState extends State<IslandChart>
         : null;
 
     void restoreAll() {
-      // The restore control goes away with the last hidden entry. After a
-      // pointer press focus is dropped with it, as the reference leaves it on
-      // the document: handing it back to the last legend entry would leave
-      // that series highlighted with no visible focus. Keyboard focus keeps
-      // its place in the legend.
-      final focus = FocusManager.instance.primaryFocus;
-      if (FocusManager.instance.highlightMode == FocusHighlightMode.touch &&
-          focus?.context != null) {
-        var inside = false;
-        focus!.context!.visitAncestorElements((element) {
-          inside = element == context;
-          return !inside;
-        });
-        if (inside) focus.unfocus(disposition: UnfocusDisposition.scope);
-      }
+      // The restore control goes away with the last hidden entry; handing
+      // focus back to the last legend entry would leave that series
+      // highlighted with no visible focus.
+      _dropPointerFocus();
       setState(() {
         _hidden.clear();
         _clearActive();
@@ -730,7 +898,7 @@ class _IslandChartState extends State<IslandChart>
       });
     }
 
-    final canvas = MouseRegion(
+    Widget canvas(_Motion motion, Listenable clock) => MouseRegion(
       cursor: _overMark ? SystemMouseCursors.click : MouseCursor.defer,
       onHover: (event) {
         final hit = _markAt(event.localPosition);
@@ -763,6 +931,7 @@ class _IslandChartState extends State<IslandChart>
         onTapUp: (details) {
           final hit = _markAt(details.localPosition);
           if (hit == null) {
+            _dropPointerFocus();
             setState(_clearActive);
             return;
           }
@@ -784,6 +953,7 @@ class _IslandChartState extends State<IslandChart>
               textStyle: base,
               showBackground: !empty,
               emphasis: this,
+              motion: motion,
               crosshair: crosshair,
               indicators:
                   widget.highlight &&
@@ -792,20 +962,20 @@ class _IslandChartState extends State<IslandChart>
                   ? related
                   : const [],
               focused: focusedMark,
-              repaint: _emphasis,
+              repaint: Listenable.merge([_emphasis, clock]),
             ),
           ),
         ),
       ),
     );
 
-    final plotGroup = Semantics(
+    Widget plotGroup(_Motion motion, Listenable clock) => Semantics(
       container: true,
       explicitChildNodes: true,
       label: label,
       child: Stack(
         children: [
-          canvas,
+          IgnorePointer(ignoring: drawing, child: canvas(motion, clock)),
           for (final (path, name) in scene.emptyRegions)
             if (path.getBounds() case final bounds)
               Positioned.fromRect(
@@ -817,7 +987,7 @@ class _IslandChartState extends State<IslandChart>
                   onTap: () => setState(_clearActive),
                 ),
               ),
-          for (var i = 0; i < marks.length; i++)
+          for (var i = 0; !drawing && i < marks.length; i++)
             Positioned.fromRect(
               rect: marks[i].bounds,
               child: _markNode(
@@ -828,10 +998,29 @@ class _IslandChartState extends State<IslandChart>
                 label: derived.labels[i],
               ),
             ),
+          if (priceScale != null)
+            Positioned.fill(
+              child: _TrendLines(
+                lines: _lines,
+                scale: priceScale,
+                format: format,
+                colors: colors,
+              ),
+            ),
+          if (priceScale != null && drawing)
+            Positioned.fill(
+              child: _DrawingEditor(
+                scale: priceScale,
+                format: format,
+                colors: colors,
+                onFinish: _finishDrawing,
+              ),
+            ),
         ],
       ),
     );
 
+    final (entryDuration, updateDuration) = _durations(type, reduced);
     final tooltipVisible = tooltipContent != null && active != null;
     final viewport = SizedBox(
       height: chartHeight,
@@ -855,58 +1044,35 @@ class _IslandChartState extends State<IslandChart>
           : Stack(
               children: [
                 Positioned.fill(
-                  // Reference `.viewport`: `overflow: auto` with a thin
-                  // scrollbar over a transparent track, shown only while
-                  // the 280px minimum plot overflows a narrower parent.
-                  child: RawScrollbar(
-                    controller: _scroll,
-                    thumbVisibility: true,
-                    thickness: 4,
-                    radius: Radius.zero,
-                    crossAxisMargin: 0,
-                    mainAxisMargin: 0,
-                    thumbColor: colors.scrollbar,
-                    // Shown at full colour at once, as the reference.
-                    fadeDuration: Duration.zero,
-                    child: ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(context)
-                          .copyWith(scrollbars: false),
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        scrollDirection: Axis.horizontal,
-                        child: SizedBox(
-                          width: width,
-                          height: chartHeight,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              FadeTransition(
-                                opacity: _fadeCurve,
-                                child: plotGroup,
-                              ),
-                              if (tooltipVisible)
-                                Positioned.fill(
-                                  child: CustomSingleChildLayout(
-                                    delegate: _TooltipLayout(
-                                      anchor: Offset(active.x, active.y),
-                                      height: chartHeight,
-                                      viewportWidth: viewportWidth,
-                                      scrollLeft: _scroll.hasClients
-                                          ? _scroll.offset
-                                          : 0,
-                                      grows: options?.builder != null,
-                                    ),
-                                    child: _TooltipPanel(
-                                      colors: colors,
-                                      locked: selected != null,
-                                      child: tooltipContent,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+                  // Reference `.viewport` `overflow: clip`.
+                  child: ClipRect(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        _PlotMotion(
+                          key: ValueKey(type),
+                          ready: !empty,
+                          entryDuration: entryDuration,
+                          updateDuration: updateDuration,
+                          marks: marks,
+                          builder: plotGroup,
                         ),
-                      ),
+                        if (tooltipVisible)
+                          Positioned.fill(
+                            child: CustomSingleChildLayout(
+                              delegate: _TooltipLayout(
+                                anchor: Offset(active.x, active.y),
+                                height: chartHeight,
+                                grows: options?.builder != null,
+                              ),
+                              child: _TooltipPanel(
+                                colors: colors,
+                                locked: selected != null,
+                                child: tooltipContent,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -1006,6 +1172,39 @@ class _IslandChartState extends State<IslandChart>
                 ],
               ),
             ),
+          if (candles)
+            _CandleToolbar(
+              features: features,
+              colors: colors,
+              onChanged: (next) {
+                if (widget.candleFeatures == null) {
+                  setState(() => _features = {...next});
+                }
+                widget.onCandleFeaturesChanged?.call(next);
+              },
+              drawing: drawable
+                  ? _DrawingControls(
+                      editing: drawing,
+                      focusNode: _drawFocus,
+                      onToggle: candlePlot == null
+                          ? null
+                          : () => setState(() => _drawing = !_drawing),
+                      onUndo: drawing || _lines.isEmpty
+                          ? null
+                          : () {
+                              // The action turns off with the last line;
+                              // focus would fall back to the start action.
+                              if (_lines.length == 1) _dropPointerFocus();
+                              setState(
+                                () => _lines = _lines.sublist(
+                                  0,
+                                  _lines.length - 1,
+                                ),
+                              );
+                            },
+                    )
+                  : null,
+            ),
           viewport,
           if (widget.legend && entries.isNotEmpty)
             Padding(
@@ -1099,6 +1298,13 @@ class _IslandChartState extends State<IslandChart>
                 caption: strings.chartDataCaption(label),
                 colors: colors,
                 style: base,
+                headers: [
+                  ...strings.chartTableHeaders,
+                  if (features.contains(IslandChartCandleFeature.volume))
+                    strings.chartVolume,
+                  if (features.contains(IslandChartCandleFeature.movingAverage))
+                    strings.chartMovingAverageShort,
+                ],
                 rows: derived.rows,
               ),
             ),
@@ -1194,42 +1400,36 @@ class _OutlineClipper extends CustomClipper<Path> {
   bool shouldReclip(_OutlineClipper old) => old.outline != outline;
 }
 
-/// Places the tooltip beside its reading, inside the visible plot.
+/// Places the tooltip beside its reading, inside the plot.
 class _TooltipLayout extends SingleChildLayoutDelegate {
   const _TooltipLayout({
     required this.anchor,
     required this.height,
-    required this.viewportWidth,
-    required this.scrollLeft,
     required this.grows,
   });
   final Offset anchor;
-  final double height, viewportWidth, scrollLeft;
+  final double height;
 
   /// Builder content may widen the panel from 260 up to 400.
   final bool grows;
 
-  double _fit(double width) => math.min(width, math.max(1, viewportWidth - 16));
-
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints(
-        minWidth: _fit(260),
-        maxWidth: _fit(grows ? 400 : 260),
-        maxHeight: math.max(0, height - 16),
-      );
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final room = math.max(1.0, constraints.maxWidth - 16);
+    return BoxConstraints(
+      minWidth: math.min(260, room),
+      maxWidth: math.min(grows ? 400 : 260, room),
+      maxHeight: math.max(0, height - 16),
+    );
+  }
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final w = childSize.width, h = childSize.height;
     final x = anchor.dx, y = anchor.dy;
-    final preferred = x + 16 + w <= scrollLeft + viewportWidth - 8
+    final left = x + 16 + w <= size.width - 8
         ? x + 16
-        : x - w - 16;
-    final left = math.max(
-      scrollLeft + 8,
-      math.min(preferred, scrollLeft + viewportWidth - w - 8),
-    );
+        : math.max(8.0, x - w - 16);
     final top = math.max(
       8.0,
       math.min(height - h - 8, y - h - 14 >= 8 ? y - h - 14 : y + 16),
@@ -1239,11 +1439,7 @@ class _TooltipLayout extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_TooltipLayout old) =>
-      anchor != old.anchor ||
-      height != old.height ||
-      viewportWidth != old.viewportWidth ||
-      scrollLeft != old.scrollLeft ||
-      grows != old.grows;
+      anchor != old.anchor || height != old.height || grows != old.grows;
 }
 
 /// The tooltip surface; hover panels let clicks through, locked panels
@@ -1295,6 +1491,31 @@ class _TooltipPanel extends StatelessWidget {
   );
 }
 
+/// Default tooltip text in CSS line boxes (reference `.tooltip`
+/// `line-height: 1.6`): a line keeps that height and the baseline of the
+/// primary font whatever fallback font a run uses.
+class _TooltipText extends StatelessWidget {
+  const _TooltipText(this.text, {this.style, this.textAlign});
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style.merge(this.style);
+    return CssLineHeightText(
+      line: cssLineHeight(context, style),
+      baseline: cssFirstBaseline(context, style),
+      pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      child: Text(
+        text,
+        textAlign: textAlign,
+        style: style,
+        strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+      ),
+    );
+  }
+}
+
 /// The reference default tooltip content.
 class _TooltipContent extends StatelessWidget {
   const _TooltipContent({
@@ -1312,6 +1533,15 @@ class _TooltipContent extends StatelessWidget {
     final tip = context;
     final strings = IslandLocalizations.of(buildContext);
     final rule = BorderSide(color: colors.border);
+    const name = TextStyle(fontSize: 13, fontWeight: FontWeight.w700);
+    const small = TextStyle(fontSize: 11);
+    // Line box below the baseline.
+    double below(TextStyle style) {
+      final full = DefaultTextStyle.of(buildContext).style.merge(style);
+      return cssLineHeight(buildContext, full) -
+          cssFirstBaseline(buildContext, full);
+    }
+
     final funnel = tip.type == IslandChartType.funnel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1326,15 +1556,16 @@ class _TooltipContent extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Text(
-                tip.name,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              _TooltipText(tip.name, style: name),
+              // Reference `align-items: baseline`: both lines end the row, so
+              // the shorter one is raised to the baseline of the name.
               if (tip.locked)
-                Text(strings.chartLocked, style: const TextStyle(fontSize: 11)),
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: math.max(0, below(name) - below(small)),
+                  ),
+                  child: _TooltipText(strings.chartLocked, style: small),
+                ),
             ],
           ),
         ),
@@ -1355,11 +1586,11 @@ class _TooltipContent extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: Text(item.seriesName)),
+                          Expanded(child: _TooltipText(item.seriesName)),
                           const SizedBox(width: 12),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 16 * 7),
-                            child: Text(
+                            child: _TooltipText(
                               item.formattedValue,
                               textAlign: TextAlign.right,
                               style: const TextStyle(
@@ -1372,7 +1603,7 @@ class _TooltipContent extends StatelessWidget {
                       if (showPercentage && item.percentage != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
-                          child: Text(
+                          child: _TooltipText(
                             (funnel
                                 ? strings.chartOfFirstStage
                                 : strings.chartShare)(
@@ -1381,20 +1612,20 @@ class _TooltipContent extends StatelessWidget {
                                 zh: strings.locale.languageCode == 'zh',
                               ),
                             ),
-                            style: const TextStyle(fontSize: 11),
+                            style: small,
                           ),
                         ),
                       if (showPercentage && item.conversion != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
-                          child: Text(
+                          child: _TooltipText(
                             strings.chartOfPreviousStage(
                               _defaultFormat(
                                 item.conversion!,
                                 zh: strings.locale.languageCode == 'zh',
                               ),
                             ),
-                            style: const TextStyle(fontSize: 11),
+                            style: small,
                           ),
                         ),
                     ],
@@ -1408,9 +1639,9 @@ class _TooltipContent extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             padding: const EdgeInsets.only(top: 8),
             decoration: BoxDecoration(border: Border(top: rule)),
-            child: Text(
+            child: _TooltipText(
               tip.locked ? strings.chartUnlockHint : strings.chartLockHint,
-              style: const TextStyle(fontSize: 11),
+              style: small,
             ),
           ),
       ],
@@ -1520,6 +1751,7 @@ class _DataDetails extends StatelessWidget {
     required this.caption,
     required this.colors,
     required this.style,
+    required this.headers,
     required this.rows,
   });
   final bool open;
@@ -1527,7 +1759,8 @@ class _DataDetails extends StatelessWidget {
   final String caption;
   final ChartColors colors;
   final TextStyle style;
-  final List<(String, String, String)> rows;
+  final List<String> headers;
+  final List<List<String>> rows;
 
   /// Reference `.data table { width: 100% }` under automatic table layout:
   /// every column is at least as wide as its widest cell, and a table
@@ -1539,7 +1772,6 @@ class _DataDetails extends StatelessWidget {
     double available,
     TextStyle cell,
   ) {
-    final headers = IslandLocalizations.of(context).chartTableHeaders;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final base = DefaultTextStyle.of(context).style.merge(cell);
@@ -1557,22 +1789,20 @@ class _DataDetails extends StatelessWidget {
     }
 
     final widths = [
-      for (var i = 0; i < 3; i++)
+      for (var i = 0; i < headers.length; i++)
         [
-          if (i < headers.length) measure(headers[i], bold),
-          for (final row in rows)
-            measure(switch (i) {
-              0 => row.$1,
-              1 => row.$2,
-              _ => row.$3,
-            }, base),
+          measure(headers[i], bold),
+          for (final row in rows) measure(row[i], base),
         ].fold<double>(24, math.max),
     ];
     final total = widths.fold<double>(0, (sum, width) => sum + width);
     final scale = available.isFinite && available > total
         ? available / total
         : 1.0;
-    return {for (var i = 0; i < 3; i++) i: FixedColumnWidth(widths[i] * scale)};
+    return {
+      for (final (i, width) in widths.indexed)
+        i: FixedColumnWidth(width * scale),
+    };
   }
 
   @override
@@ -1591,6 +1821,8 @@ class _DataDetails extends StatelessWidget {
       height: kTextHeightNone,
       color: colors.secondaryInk,
     );
+    final em = MediaQuery.textScalerOf(context).scale(12);
+    final line = cssNormalLineHeight(context, summary, summaryStyle);
     Widget pad(String text, {bool header = false}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Text(
@@ -1618,26 +1850,40 @@ class _DataDetails extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomPaint(
-                  size: const Size(10, 10),
-                  painter: _DisclosurePainter(colors.secondaryInk, open),
+                // Chrome's `disclosure-closed` marker: a .66em box .4em
+                // before the label, starting .975em above the end of the
+                // line (measured: 6.3px down the 18px line at 12px).
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: math.max(0, line - em * .975),
+                    right: em * .4,
+                  ),
+                  child: CustomPaint(
+                    size: Size.square(em * .66),
+                    painter: _DisclosurePainter(colors.secondaryInk, open),
+                  ),
                 ),
-                const SizedBox(width: 4),
                 // Reference `.data summary` is 12px and, like `.title`,
                 // inherits `line-height: normal`: the label mixing digits and
                 // CJK is an 18px line (Nunito 12/4, Noto Sans SC 14/3
                 // rounded), where Flutter's own line is 19.
-                CssLineBox(
-                  height: cssNormalLineHeight(context, summary, summaryStyle),
-                  child: Text(summary, style: summaryStyle),
+                // One reference line where the label fits; in a chart
+                // narrower than the label it wraps instead of overflowing.
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: line),
+                    child: Text(summary, style: summaryStyle),
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        if (open)
-          LayoutBuilder(
+        _DataReveal(
+          open: open,
+          builder: (context) => LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: ConstrainedBox(
@@ -1658,16 +1904,14 @@ class _DataDetails extends StatelessWidget {
                           TableRow(
                             decoration: rule,
                             children: [
-                              for (final header in IslandLocalizations.of(
-                                context,
-                              ).chartTableHeaders)
+                              for (final header in headers)
                                 pad(header, header: true),
                             ],
                           ),
-                          for (final (series, name, value) in rows)
+                          for (final row in rows)
                             TableRow(
                               decoration: rule,
-                              children: [pad(series), pad(name), pad(value)],
+                              children: [for (final text in row) pad(text)],
                             ),
                         ],
                       ),
@@ -1677,12 +1921,13 @@ class _DataDetails extends StatelessWidget {
               ),
             ),
           ),
+        ),
       ],
     );
   }
 }
 
-/// The `<details>` disclosure triangle.
+/// The `<details>` disclosure triangle, with the corners Chrome gives it.
 class _DisclosurePainter extends CustomPainter {
   const _DisclosurePainter(this.color, this.open);
   final Color color;
@@ -1692,17 +1937,71 @@ class _DisclosurePainter extends CustomPainter {
     final w = size.width, h = size.height;
     final path = open
         ? (Path()
-            ..moveTo(w * 0.1, h * 0.25)
-            ..lineTo(w * 0.9, h * 0.25)
-            ..lineTo(w * 0.5, h * 0.85))
+            ..moveTo(0, h * 0.07)
+            ..lineTo(w, h * 0.07)
+            ..lineTo(w * 0.5, h * 0.93))
         : (Path()
-            ..moveTo(w * 0.25, h * 0.1)
-            ..lineTo(w * 0.85, h * 0.5)
-            ..lineTo(w * 0.25, h * 0.9));
+            ..moveTo(0, 0)
+            ..lineTo(w * 0.86, h * 0.5)
+            ..lineTo(0, h));
     canvas.drawPath(path..close(), Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_DisclosurePainter old) =>
       old.color != color || old.open != open;
+}
+
+/// Opens and closes the data table the way the reference
+/// `.data::details-content` does: its height runs between nothing and its own
+/// over 0.3s on cubic-bezier(0.4, 0, 0.2, 1), and the table stays in place
+/// until it has closed. With reduced motion it opens and closes at once.
+class _DataReveal extends StatefulWidget {
+  const _DataReveal({required this.open, required this.builder});
+  final bool open;
+  final WidgetBuilder builder;
+  @override
+  State<_DataReveal> createState() => _DataRevealState();
+}
+
+class _DataRevealState extends State<_DataReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _height = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    value: widget.open ? 1 : 0,
+  )..addStatusListener((_) => setState(() {}));
+  late final Animation<double> _eased = CurvedAnimation(
+    parent: _height,
+    curve: const Cubic(0.4, 0, 0.2, 1),
+    reverseCurve: const Cubic(0.4, 0, 0.2, 1).flipped,
+  );
+
+  @override
+  void didUpdateWidget(_DataReveal old) {
+    super.didUpdateWidget(old);
+    if (widget.open == old.open) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _height.value = widget.open ? 1 : 0;
+    } else if (widget.open) {
+      _height.forward();
+    } else {
+      _height.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _height.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _height.isDismissed
+      ? const SizedBox.shrink()
+      : SizeTransition(
+          sizeFactor: _eased,
+          alignment: Alignment.topCenter,
+          child: widget.builder(context),
+        );
 }

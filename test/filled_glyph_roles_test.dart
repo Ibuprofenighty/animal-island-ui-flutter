@@ -23,7 +23,7 @@ const hostContourHeld = <String, String>{
   'sparkles': 'coloured fill silhouette; upstream paint kept by owner rule O7',
   'generate': 'coloured fill silhouette; upstream paint kept by owner rule O7',
 };
-const filledGlyphCount = 875;
+const filledGlyphCount = 885;
 
 // Glyphs per rendered page: below flutter_svg's 100-picture cache, so one
 // frame never evicts pictures it is still drawing.

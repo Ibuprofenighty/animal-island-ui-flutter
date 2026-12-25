@@ -26,7 +26,7 @@
       "id": "scrollbar.reference",
       "given": "The upstream Scrollbar demo source and its styles (not yet on the live site)",
       "when": "The same sections are rendered",
-      "then": "The thumb is an 8px pill, always shown while the content overflows, darkening under the pointer over 200ms; the track is transparent unless shown; necessary accessibility color differences are registered under docs/DESIGN.md. No side-by-side capture exists until the reference page is published."
+      "then": "The thumb is an 8px pill (thumbSize; 0 hides the thumb, track and gutter while the content still scrolls), always shown while the content overflows, darkening under the pointer over 200ms; the track is transparent unless shown; necessary accessibility color differences are registered under docs/DESIGN.md. No side-by-side capture exists until the reference page is published."
     },
     {
       "id": "scrollbar.composition",

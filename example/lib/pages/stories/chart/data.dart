@@ -5,18 +5,23 @@ import '../../../shared/catalog.dart';
 import '../../../shared/palette.dart';
 import 'spec.dart';
 
-/// Reference chartPages.ts: label and purpose per type, in sidebar order.
-/// The Gallery catalog already holds both (title and description).
-typedef ChartPage = ({IslandChartType type, String label, String desc});
+/// Reference chartPages.ts: label, `englishLabel label` and purpose per type,
+/// in the order of the type switcher. The Gallery catalog already holds them.
+typedef ChartPage = ({
+  IslandChartType type,
+  String label,
+  String fullLabel,
+  String desc,
+});
 
 final List<ChartPage> chartPages = [
-  for (final entry in galleryGroups['图表统计']!)
-    if (entry.id.startsWith('chart-'))
-      (
-        type: IslandChartType.values.byName(entry.id.substring(6)),
-        label: entry.title,
-        desc: entry.description,
-      ),
+  for (final entry in galleryLinkedPages)
+    (
+      type: IslandChartType.values.byName(entry.id.substring(6)),
+      label: entry.title,
+      fullLabel: entry.label,
+      desc: entry.description,
+    ),
 ];
 
 ChartPage chartPage(IslandChartType type) =>
@@ -265,17 +270,48 @@ ChartSpec exampleSpec(IslandChartType type, {bool alternate = false}) {
           IslandChartCandleSeries(
             name: '集市价格（示例）',
             data: [
-              const IslandChartCandle(open: 40, close: 55, low: 32, high: 62),
-              const IslandChartCandle(open: 55, close: 48, low: 44, high: 66),
+              const IslandChartCandle(
+                open: 40,
+                close: 55,
+                low: 32,
+                high: 62,
+                volume: 1400,
+              ),
+              const IslandChartCandle(
+                open: 55,
+                close: 48,
+                low: 44,
+                high: 66,
+                volume: 980,
+              ),
               IslandChartCandle(
                 open: 48,
                 close: alternate ? 70 : 62,
                 low: 42,
                 high: 74,
+                volume: alternate ? 2100 : 1650,
               ),
-              const IslandChartCandle(open: 62, close: 68, low: 54, high: 78),
-              const IslandChartCandle(open: 68, close: 51, low: 47, high: 72),
-              const IslandChartCandle(open: 51, close: 64, low: 45, high: 70),
+              const IslandChartCandle(
+                open: 62,
+                close: 68,
+                low: 54,
+                high: 78,
+                volume: 1870,
+              ),
+              const IslandChartCandle(
+                open: 68,
+                close: 51,
+                low: 47,
+                high: 72,
+                volume: 2240,
+              ),
+              const IslandChartCandle(
+                open: 51,
+                close: 64,
+                low: 45,
+                high: 70,
+                volume: 1520,
+              ),
             ],
           ),
         ],

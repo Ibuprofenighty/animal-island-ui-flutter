@@ -262,8 +262,13 @@ class StoryText extends StatelessWidget {
     this.inlinePadding = 0,
     this.maxLines,
     this.textAlign,
+    this.underline,
   });
   final String text;
+
+  /// Colour of an underline with the reference `text-underline-offset: 4px`,
+  /// which a Flutter text decoration cannot place.
+  final Color? underline;
   final String? semanticLabel;
   final double inlinePadding;
   final int? maxLines;
@@ -287,6 +292,7 @@ class StoryText extends StatelessWidget {
     return _StoryLineBox(
       metrics: (
         span: span,
+        underline: underline,
         maxLines: maxLines,
         style: style,
         strut: strut,
@@ -318,6 +324,7 @@ class StoryText extends StatelessWidget {
 
 typedef _StoryMetrics = ({
   InlineSpan span,
+  Color? underline,
   int? maxLines,
   List<PlaceholderDimensions> placeholders,
   TextStyle style,
@@ -364,6 +371,7 @@ class _RenderStoryLineBox extends RenderShiftedBox {
   }
 
   int _lines = 1;
+  List<(double, double)> _spans = const [];
   final _clips = <LayerHandle<ClipRectLayer>>[];
 
   double get line {
@@ -372,7 +380,10 @@ class _RenderStoryLineBox extends RenderShiftedBox {
         64;
   }
 
-  int lineCount(double width) {
+  int lineCount(double width) => lineSpans(width).length;
+
+  /// Left edge and width of every line.
+  List<(double, double)> lineSpans(double width) {
     final m = _metrics;
     final painter =
         TextPainter(
@@ -386,9 +397,11 @@ class _RenderStoryLineBox extends RenderShiftedBox {
           )
           ..setPlaceholderDimensions(m.placeholders)
           ..layout(maxWidth: width);
-    final count = painter.computeLineMetrics().length;
+    final spans = [
+      for (final line in painter.computeLineMetrics()) (line.left, line.width),
+    ];
     painter.dispose();
-    return count;
+    return spans;
   }
 
   double lineHeight(double width) => line * lineCount(width);
@@ -442,7 +455,8 @@ class _RenderStoryLineBox extends RenderShiftedBox {
   void performLayout() {
     final child = this.child!;
     child.layout(textConstraints(constraints), parentUsesSize: true);
-    _lines = lineCount(child.size.width);
+    _spans = lineSpans(child.size.width);
+    _lines = _spans.length;
     size = constraints.constrain(Size(child.size.width, line * _lines));
     final first = child.getDistanceToBaseline(
       TextBaseline.alphabetic,
@@ -472,6 +486,21 @@ class _RenderStoryLineBox extends RenderShiftedBox {
     Offset exact(Offset value) =>
         Offset(value.dx, (value.dy * 1024).roundToDouble() / 1024);
 
+    // Reference `text-underline-offset: 4px`: the line starts 4px under the
+    // baseline and is a tenth of the font size thick, in whole pixels.
+    if (_metrics.underline case final color?) {
+      final thickness = math.max(
+        1.0,
+        (_metrics.scaler.scale(_metrics.style.fontSize!) / 10).roundToDouble(),
+      );
+      for (final (i, (left, width)) in _spans.indexed) {
+        context.canvas.drawRect(
+          exact(offset + Offset(left, baseline + i * line + snap(i) + 4)) &
+              Size(width, thickness),
+          Paint()..color = color,
+        );
+      }
+    }
     if (_lines < 2) {
       _disposeClips(0);
       context.paintChild(child, exact(offset + origin + Offset(0, snap(0))));

@@ -34,6 +34,36 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+  testWidgets('A hint after a prefix starts where the reference puts it', (
+    t,
+  ) async {
+    // Reference: 18px wrapper padding, a 20px icon, its 6px margin and the
+    // input's 2px UA padding: 46px, measured 336 + 28 in a wrapper at 318.
+    for (final m3 in [true, false]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: m3),
+          home: const Scaffold(
+            body: SizedBox(
+              width: 360,
+              child: IslandTextField(
+                label: 'Phone',
+                showLabel: false,
+                hint: 'Please enter your phone number',
+                prefix: SizedBox.square(dimension: 20),
+              ),
+            ),
+          ),
+        ),
+      );
+      final field = t.getTopLeft(find.byType(TextField)).dx;
+      expect(
+        t.getTopLeft(find.text('Please enter your phone number')).dx - field,
+        46,
+        reason: 'Material 3: $m3',
+      );
+    }
+  });
   testWidgets('Multiline hint retains explicitly requested lines', (t) async {
     await t.pumpWidget(
       const MaterialApp(

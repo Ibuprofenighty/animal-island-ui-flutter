@@ -559,11 +559,9 @@ void main() {
         tester.getTopLeft(heading).dy,
         greaterThan(tester.getTopLeft(find.text('── 数据展示 ──')).dy),
       );
-      expect(badge(tester, 'Chart 图表总览').color, Colors.white);
-      expect(
-        find.descendant(of: item('Column 柱状图'), matching: find.text('NEW')),
-        findsNothing,
-      );
+      expect(badge(tester, 'Chart 图表').color, Colors.white);
+      // The chart types are switched inside the page, not listed.
+      expect(find.text('Column 柱状图'), findsNothing);
       final menu = find
           .descendant(
             of: find.byWidgetPredicate(
@@ -574,11 +572,11 @@ void main() {
             matching: find.byType(Scrollable),
           )
           .first;
-      await tester.scrollUntilVisible(item('Map 地图统计'), 100, scrollable: menu);
+      await tester.scrollUntilVisible(item('Chart 图表'), 100, scrollable: menu);
       await tester.pumpAndSettle();
-      expect(item('Map 地图统计').hitTestable(), findsOneWidget);
+      expect(item('Chart 图表').hitTestable(), findsOneWidget);
       expect(
-        aside(tester).contains(tester.getBottomLeft(item('Map 地图统计'))),
+        aside(tester).contains(tester.getBottomLeft(item('Chart 图表'))),
         isTrue,
       );
       // Reference v4.0.0 logo `transform: translateY(-2px)`.

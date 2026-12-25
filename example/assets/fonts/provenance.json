@@ -35,27 +35,27 @@
       "weight": 400,
       "outline_weight": 400,
       "derived_from": "IslandGallerySansFull-400.ttf",
-      "codepoints": 1820,
-      "sha256": "033afd05e7f2a3ce063c92c899b138154e3724815859b6ffa3dca46ed9e32545",
-      "bytes": 497000
+      "codepoints": 1829,
+      "sha256": "91d9f81686fa5d39ebe163b76ecdfe9958e3a09a99cfb80c8cd1e0a1f31200c4",
+      "bytes": 500000
     },
     {
       "path": "IslandGallerySans-500.ttf",
       "weight": 500,
       "outline_weight": 500,
       "derived_from": "IslandGallerySansFull-500.ttf",
-      "codepoints": 1820,
-      "sha256": "05d5b10b4c5690380d37636f7ab34df772d6694c4a41b9dc0cc0b212f1cf5eb0",
-      "bytes": 496800
+      "codepoints": 1829,
+      "sha256": "f00177adf80e205b455b614eb137c5f3d52fdfa0ccdbcf89ba140f22d41d7b3e",
+      "bytes": 499788
     },
     {
       "path": "IslandGallerySans-900.ttf",
       "weight": 900,
       "outline_weight": 700,
       "derived_from": "IslandGallerySansFull-900.ttf",
-      "codepoints": 1820,
-      "sha256": "32cb1cd86a8c912834ecf536b4716b16eafd4723f73f8a509c1e0d2e002c96f9",
-      "bytes": 496488
+      "codepoints": 1829,
+      "sha256": "8d845a4c584d3dea2219f75cc5a806a28f4f1edfe138bdf62a8089b61a5056eb",
+      "bytes": 499468
     }
   ],
   "first_paint_coverage": "Characters in lib and example/lib Dart sources and the pinned reference sources, ASCII, general and CJK punctuation, full-width forms"

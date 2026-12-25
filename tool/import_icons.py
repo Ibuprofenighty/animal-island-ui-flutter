@@ -38,12 +38,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "scratch/naive-icons"
-OLD_PIN = "13103049a6ceee09797bb41d535bc84bb927158a"
-PIN = "55978e414455e69c1997a5c424554699aca7ab34"
-PIN_TAG = "v1.17.0"
-BASELINE = "5357509ad3e5f36e109deb223222007ac67bfc03"
-SECTION = "import_v1_17"
-PREVIOUS_SECTION = "import_v1_14"
+OLD_PIN = "55978e414455e69c1997a5c424554699aca7ab34"
+PIN = "3ca714e0f947edfa82db4c2398e4e84743d89ff5"
+PIN_TAG = "v1.18.0"
+BASELINE = "ee560a6ddb5c0ce863473b96f375f2d88b7920fb"
+SECTION = "import_v1_18"
+PREVIOUS_SECTION = "import_v1_17"
 SOURCE_URL = "https://github.com/guokaigdg/naive-icons/blob/{commit}/svg/{name}.svg"
 ASSETS = ROOT / "assets/icons"
 NAMES_DART = ROOT / "lib/src/foundation/icon_names.dart"
@@ -172,31 +172,46 @@ def path_subpaths(d: str):
         i += 1
         return v
 
+    def flag():
+        # Arc flags are single digits and may be written without a separator.
+        nonlocal i
+        token = tokens[i]
+        if token[0] not in "01":
+            raise SystemExit(f"Bad arc flag {token}")
+        if len(token) > 1:
+            tokens[i] = token[1:]
+        else:
+            i += 1
+        return int(token[0])
+
     while i < len(tokens):
         if re.fullmatch(r"[A-Za-z]", tokens[i]):
             cmd = tokens[i]
             i += 1
-        if cmd not in "MLHVCSQTAZ":
+        if cmd is None or cmd.upper() not in "MLHVCSQTAZ":
             raise SystemExit(f"Unsupported path command {cmd}")
+        # A lower-case command takes coordinates relative to the current point.
+        relative, op = cmd.islower(), cmd.upper()
+        ox, oy = pos if relative else (0.0, 0.0)
         previous, smooth = smooth, None
-        if cmd == "M":
-            pos = start = (num(), num())
+        if op == "M":
+            pos = start = (ox + num(), oy + num())
             cur = [pos]
             subs.append([cur, False])
-            cmd = "L"
-        elif cmd == "L":
-            pos = (num(), num())
+            cmd = "l" if relative else "L"
+        elif op == "L":
+            pos = (ox + num(), oy + num())
             cur.append(pos)
-        elif cmd == "H":
-            pos = (num(), pos[1])
+        elif op == "H":
+            pos = (ox + num(), pos[1])
             cur.append(pos)
-        elif cmd == "V":
-            pos = (pos[0], num())
+        elif op == "V":
+            pos = (pos[0], oy + num())
             cur.append(pos)
-        elif cmd in "CSQT":
-            family = "C" if cmd in "CS" else "Q"
-            pts = [(num(), num()) for _ in range({"C": 3, "S": 2, "Q": 2, "T": 1}[cmd])]
-            if cmd in "ST":
+        elif op in "CSQT":
+            family = "C" if op in "CS" else "Q"
+            pts = [(ox + num(), oy + num()) for _ in range({"C": 3, "S": 2, "Q": 2, "T": 1}[op])]
+            if op in "ST":
                 # The first control point mirrors the previous curve's last one, or is the
                 # current point when the previous command was not a curve of this family.
                 last = previous[1] if previous and previous[0] == family else pos
@@ -211,11 +226,13 @@ def path_subpaths(d: str):
                          for a, b in zip(q, q[1:])]
                 cur.append(q[0])
             pos = pts[-1]
-        elif cmd == "A":
-            rx, ry, phi, large, sweep, x, y = (num() for _ in range(7))
-            cur.extend(arc_points(pos, rx, ry, phi, int(large), int(sweep), (x, y)))
+        elif op == "A":
+            rx, ry, phi = num(), num(), num()
+            large, sweep = flag(), flag()
+            x, y = ox + num(), oy + num()
+            cur.extend(arc_points(pos, rx, ry, phi, large, sweep, (x, y)))
             pos = (x, y)
-        elif cmd == "Z":
+        elif op == "Z":
             subs[-1][1] = True
             pos = start
             cur = [pos]
@@ -489,11 +506,12 @@ OWNER_RULES = {
           "light canvas #88C9A1 and dark paper #243C33, so the light canvas stays under 3:1 (recorded per "
           "element with the ratios on the stroke's own backing, which O6 does not change).",
     "O7": "owner-kept: the roles listed in OWNER_KEPT keep the upstream paint by owner decision (2026-11-18 "
-          "for the 1.14.0 step, 2026-11-25 for the roles the 1.17.0 step held); each keeps the measurement "
+          "for the 1.14.0 step, 2026-11-25 for the roles the 1.17.0 step held, 2026-12-24 for the roles the "
+          "1.18.0 step held); each keeps the measurement "
           "that stopped O1-O5, and no contrast matrix certifies it.",
 }
 RULE_DATES = {"O1": "2026-11-17", "O2": "2026-11-17", "O3": "2026-11-17", "O4": "2026-11-17",
-              "O5": "2026-11-17", "O6": "2026-11-18", "O7": "2026-11-25"}  # O7 of this step; 2026-11-18 in the 1.14.0 step
+              "O5": "2026-11-17", "O6": "2026-11-18", "O7": "2026-12-24"}  # O7 of this step; 2026-11-18 and 2026-11-25 in the steps before
 # Coloured host-reaching strokes whose hue is the meaning (a red negation slash): O1 would
 # turn the slash into ordinary ink, so they keep their hue and are deepened by O6 instead.
 SEMANTIC_COLOUR = {
@@ -507,7 +525,7 @@ SEMANTIC_COLOUR = {
 HOSTS = {"light paper": "#F8F8F0", "light canvas": "#88C9A1", "dark paper": "#243C33", "dark canvas": "#172B26"}
 O6_TARGET = "light paper"
 O6_KEEP = ("dark paper", "dark canvas")
-# Roles O1-O5 hold that the owner kept with upstream paint (2026-11-18, 2026-11-25), with the category
+# Roles O1-O5 hold that the owner kept with upstream paint (2026-11-18, 2026-11-25, 2026-12-24), with the category
 # each must still have; a listed role that no longer arises, or arises differently, stops the import.
 OWNER_KEPT = {
     **{(n, e): "inherited-interior" for n, e in (
@@ -528,6 +546,9 @@ OWNER_KEPT = {
         ("snow-globe", "2"), ("university", "3"), ("university", "4"), ("university", "5"),
         ("university", "6"), ("vinyl", "2"))},
     ("generate", "*"): "fixed-silhouette",
+    # Owner decision 2026-12-24 on the roles the 1.18.0 step held: the same category, kept as before.
+    ("ai-chip", "1"): "inherited-interior",
+    ("airport", "1"): "inherited-interior",
 }
 
 

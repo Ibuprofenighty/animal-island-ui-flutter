@@ -73,6 +73,41 @@ class _ProgressStoryState extends State<ProgressStory> {
     title: 'Progress',
     tags: const ["进度条", "场景图"],
     children: [
+      const StoryLabel(
+        '所有配色 — mint / yellow / green / brown / pink（统一 70%）',
+        strutStyle: storyCaptionStrut,
+      ),
+      bars([
+        for (final tone in IslandProgressTone.values)
+          // Reference track row: label of at least 56px, 12px gap, and an
+          // 8px margin under each row inside the 14px column gap.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              spacing: 12,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 56),
+                  child: Text(
+                    tone.name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: GalleryPalette.storyInk,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: IslandProgress(
+                    percent: 70,
+                    label: '${tone.name} 配色',
+                    tone: tone,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ]),
       const StoryLabel('经典场景 — 上传 / 经验 / 任务', strutStyle: storyCaptionStrut),
       bars([
         Column(
@@ -222,7 +257,7 @@ class _ProgressStoryState extends State<ProgressStory> {
         const IslandProgress(percent: 66, label: '无可见文字的进度', showInfo: false),
       ]),
       const StoryCode(
-        "IslandProgress(\n  percent: percent,\n  label: '上传进度',\n  scene: IslandScene.forestGrove,\n)\nIslandProgress(\n  percent: 50,\n  label: '任务进度',\n  infoBuilder: (p) => Text('\${(p / 10).round()} / 10'),\n)",
+        "IslandProgress(\n  percent: percent,\n  label: '上传进度',\n  scene: IslandScene.forestGrove,\n)\nIslandProgress(\n  percent: 50,\n  label: '黄色进度',\n  tone: IslandProgressTone.yellow,\n)\nIslandProgress(\n  percent: 50,\n  label: '任务进度',\n  infoBuilder: (p) => Text('\${(p / 10).round()} / 10'),\n)",
       ),
       const _ProgressAppearanceDemo(),
       const StoryApi(
@@ -231,6 +266,12 @@ class _ProgressStoryState extends State<ProgressStory> {
           ('label', '辅助技术标签', 'String', 'required'),
           ('size', '尺寸', 'IslandSize', 'middle'),
           ('showInfo', '右侧显示进度文案', 'bool', 'true'),
+          (
+            'tone',
+            '预设配色：mint / yellow / green / brown / pink；color、scene 优先',
+            'IslandProgressTone',
+            'mint',
+          ),
           ('color', '填充颜色，保留高光；scene 优先', 'Color?', '薄荷渐变'),
           ('wave', '叠加双层海浪，可与颜色或场景图组合', 'bool', 'false'),
           ('animated', '海浪动画；0% / 100% 自动静止', 'bool', 'true'),

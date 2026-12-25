@@ -74,6 +74,20 @@ enum IslandChartSeriesMode {
   area,
 }
 
+/// One tool of a candle chart. `IslandChartCandleFeature.values.toSet()`
+/// turns all of them on.
+enum IslandChartCandleFeature {
+  /// The volume of each candle in a plot of its own under the prices.
+  volume,
+
+  /// The average of the last five closing values, per series. It starts again
+  /// after a missing candle.
+  movingAverage,
+
+  /// Trend lines drawn by hand over the prices.
+  drawing,
+}
+
 /// Which readings a tooltip gathers.
 enum IslandChartTooltipTrigger {
   /// Every visible series at the same category, timestamp or radar dimension;
@@ -146,6 +160,7 @@ class IslandChartCandle {
     required this.close,
     required this.low,
     required this.high,
+    this.volume,
     this.name,
   });
 
@@ -160,6 +175,11 @@ class IslandChartCandle {
 
   /// Highest value.
   final double high;
+
+  /// Traded volume; null when not supplied. A negative or non-finite volume
+  /// is treated as not supplied and the candle is still drawn. A caller's
+  /// value is never changed: [IslandChartDataEvent.datum] keeps it.
+  final double? volume;
 
   /// Name, usually a date; defaults to the category, then the index.
   final String? name;
@@ -231,8 +251,8 @@ class IslandChartCandleSeries {
   /// Candles; `null` marks a missing day.
   final List<IslandChartCandle?> data;
 
-  /// Legend swatch and focus indicator colour; candle bodies use the fixed
-  /// rising/falling colours.
+  /// Colour of the series' candles, volumes and legend entry; null draws
+  /// rising candles coral and falling candles mint, with a coral legend entry.
   final Color? color;
 }
 
@@ -414,7 +434,9 @@ final class IslandChartData {
          xFormatter: xFormatter,
        );
 
-  /// Candles per category; rising candles coral, falling candles mint.
+  /// Candles per category; rising candles coral, falling candles mint unless
+  /// the series has a colour. [IslandChart.candleFeatures] adds the volume,
+  /// the moving average and trend lines.
   const IslandChartData.candle({
     required List<IslandChartCandleSeries> series,
     List<String> categories = const [],
@@ -563,8 +585,8 @@ class IslandChartTooltipItem extends IslandChartDataEvent {
   /// Mark colour.
   final Color color;
 
-  /// Formatted reading, including coordinates, weight or all four candle
-  /// values.
+  /// Formatted reading, including coordinates, weight, or all four candle
+  /// values with the volume and moving average while those tools are on.
   final String formattedValue;
 
   /// Percent share of the drawn total (pie, ring, rose) or of the first

@@ -21,6 +21,37 @@ abstract final class ProgressColors {
   /// the same hue, OKLCH-deepened.
   static const fillEdge = Primitive.teal626;
 
+  /// Tone presets (reference 4.1.1 `tone`): a solid in-progress fill, the
+  /// brightened gradient at 100%, and the same 2px same-hue edge as the mint
+  /// fill, OKLCH-deepened to 3:1 on the track because the reference fills are
+  /// 1.4:1 (yellow), 2.1:1 (green) and 1.8:1 (pink) there. Brown is 3.4:1 in
+  /// progress, so its edge is the fill itself and shows only beside the
+  /// lighter 100% gradient (1.8–2.7:1).
+  static const yellowTone = (
+    fill: Primitive.yellow862,
+    completeTop: Primitive.yellow930,
+    completeBottom: Primitive.yellow879,
+    edge: Primitive.yellow654,
+  );
+  static const greenTone = (
+    fill: Primitive.green741,
+    completeTop: Primitive.green880,
+    completeBottom: Primitive.green788,
+    edge: Primitive.green638,
+  );
+  static const brownTone = (
+    fill: Primitive.brown621,
+    completeTop: Primitive.brown786,
+    completeBottom: Primitive.brown682,
+    edge: Primitive.brown621,
+  );
+  static const pinkTone = (
+    fill: Primitive.red808,
+    completeTop: Primitive.red900,
+    completeBottom: Primitive.red755,
+    edge: Primitive.red665,
+  );
+
   /// Sheen over a caller fill colour (reference stops 0, .6, .6, 1: white .24
   /// fading out, then warm shade .08 fading in).
   static const customSheen = [

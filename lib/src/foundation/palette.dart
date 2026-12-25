@@ -77,6 +77,7 @@ abstract final class Primitive {
   static const sand902 = Color(0xffe8dec7);
   static const sand913 = Color(0xffeae2ce);
   static const sand914 = Color(0xffe8e2d6);
+  static const sand919 = Color(0xffece4cc);
   static const sand923 = Color(0xffeae5db);
   static const sand931 = Color(0xffece8dc);
   static const sand933 = Color(0xfff0e8d8);
@@ -121,9 +122,11 @@ abstract final class Primitive {
   static const brown603 = Color(0xff937d61);
   static const brown621 = Color(0xff9a835a);
   static const brown658 = Color(0xff9d8f7e);
+  static const brown682 = Color(0xffab9671);
   static const brown707 = Color(0xffb59c7c);
   static const brown722 = Color(0xffb8a184);
   static const brown760 = Color(0xffbdaea0);
+  static const brown786 = Color(0xffc7b79d);
   static const brown798 = Color(0xffd4b896);
   static const brown839 = Color(0xffd5c8b8);
   static const brown882 = Color(0xffe8d5bc);
@@ -132,6 +135,8 @@ abstract final class Primitive {
 
   // orange
   static const orange550 = Color(0xffa55d05);
+  static const orange574 = Color(0xff97703e);
+  static const orange603 = Color(0xffa07946);
   static const orange661 = Color(0xffcc7b50);
   static const orange736 = Color(0xffe59266);
   static const orange754A50 = Color(0x80f49628);
@@ -154,14 +159,17 @@ abstract final class Primitive {
   static const yellow838 = Color(0xfff5c31c);
   static const yellow844 = Color(0xffffc107);
   static const yellow844A50 = Color(0x80ffc107);
+  static const yellow862 = Color(0xfffdca49);
   static const yellow865 = Color(0xfff7cd67);
   static const yellow865A85 = Color(0xd9f7cd67);
   static const yellow866A15 = Color(0x26ffcc00);
   static const yellow866A30 = Color(0x4dffcc00);
   static const yellow866A70 = Color(0xb3ffcc00);
   static const yellow867 = Color(0xfff5d04a);
+  static const yellow879 = Color(0xffffd158);
   static const yellow886 = Color(0xffffd54f);
   static const yellow914 = Color(0xffffe08a);
+  static const yellow930 = Color(0xffffe6a3);
   static const yellow934 = Color(0xfffbeaa1);
   static const yellow945 = Color(0xffffeea0);
 
@@ -170,19 +178,23 @@ abstract final class Primitive {
   static const green495 = Color(0xff3d7200);
   static const green526 = Color(0xff4a7a1d);
   static const green625 = Color(0xff579d00);
+  static const green638 = Color(0xff699e18);
   static const green641 = Color(0xff639d64);
   static const green713 = Color(0xff6fba2c);
   static const green713A50 = Color(0x806fba2c);
   static const green730 = Color(0xff9bae98);
   static const green730A35 = Color(0x599bae98);
+  static const green741 = Color(0xff87bf43);
   static const green768 = Color(0xff92c294);
   static const green770 = Color(0xff8ac68a);
   static const green772 = Color(0xff7ccc70);
   static const green781 = Color(0xff88c9a1);
+  static const green788 = Color(0xff7bd45c);
   static const green803 = Color(0xff86d67a);
   static const green810 = Color(0xffb7c6b5);
   static const green825 = Color(0xffa8d4a0);
   static const green826 = Color(0xffabd2ac);
+  static const green880 = Color(0xffb5e99f);
   static const green882 = Color(0xffc5e1c6);
   static const green923 = Color(0xffd8efc1);
   static const green957 = Color(0xffeaf6db);
@@ -212,7 +224,6 @@ abstract final class Primitive {
   static const teal790 = Color(0xff3dd4c6);
   static const teal844 = Color(0xff7fe0d5);
   static const teal912 = Color(0xffc2ece6);
-  static const teal935 = Color(0xffd6f0ea);
   static const teal967 = Color(0xffe6f9f6);
   static const teal967A0 = Color(0x00e6f9f6);
   static const teal972 = Color(0xffecf9f6);
@@ -249,16 +260,20 @@ abstract final class Primitive {
   static const red621 = Color(0xffd85555);
   static const red641 = Color(0xffe05a5a);
   static const red664 = Color(0xffc7798b);
+  static const red665 = Color(0xffc77a86);
   static const red667 = Color(0xffda7166);
   static const red668 = Color(0xffdd6e6f);
   static const red673 = Color(0xffdc7367);
   static const red700 = Color(0xffe87878);
   static const red727 = Color(0xffdc8c9e);
   static const red755A50 = Color(0x80ff8a65);
+  static const red755 = Color(0xfff58b9e);
   static const red778 = Color(0xfff29d91);
+  static const red808 = Color(0xfff8a6b2);
   static const red838 = Color(0xffffb4a9);
   static const red873 = Color(0xffffc5bc);
   static const red874 = Color(0xfff7c8c8);
+  static const red900 = Color(0xffffd0d8);
   static const red945 = Color(0xffffe7de);
   static const red948 = Color(0xfffde8e8);
   static const red961 = Color(0xfffdeeee);

@@ -3,16 +3,19 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/palette.dart';
 import '../../shared/story.dart';
+import 'chart/candle_market.dart';
 import 'chart/data.dart';
 import 'chart/example.dart';
+import 'chart/reading_animation.dart';
 import 'chart/spec.dart';
+import 'chart/type_switcher.dart';
 import 'chart/widgets.dart';
 
 /// Reference Chart `API`, adapted to the Flutter declarations; every type
 /// page shares it.
 const _api = [
-  ('data', '19 种类型，每种一个命名构造，见左侧图表统计分类', 'IslandChartData', '必填'),
-  ('series', '系列名称、data、颜色，mix 可配置系列 mode', 'List<IslandChartSeries>', '必填'),
+  ('data *', '19 种类型，每种一个命名构造，见左侧图表统计分类', 'IslandChartData', '-'),
+  ('series *', '系列名称、data、颜色，mix 可配置系列 mode', 'List<IslandChartSeries>', '-'),
   ('categories', '分类轴或雷达维度标签', 'List<String>', 'const []'),
   ('title / description', '图表标题与说明', 'String?', 'null'),
   ('height', '绘图区高度，最小 180', 'double', '300'),
@@ -50,7 +53,30 @@ const _api = [
   ),
   ('regions', 'map 的平面轮廓，按 name 与数据关联', 'List<IslandChartRegion>', '-'),
   ('loading / empty', '加载状态 / 空态内容', 'bool / Widget?', 'false / 暂无数据'),
-  ('animated', '入场淡入，遵循减少动态效果设置', 'bool', 'true'),
+  (
+    'animated',
+    '数据就绪且图表首次可见时播放入场动画，也控制仪表盘与圆弧进度的数值过渡。遵循系统减少动态效果设置',
+    'bool',
+    'true',
+  ),
+  (
+    'entryDuration',
+    '首次绘制的时长。Duration.zero 跳过入场，显式设置优先于指针或圆弧的时长',
+    'Duration?',
+    '800 ms',
+  ),
+  (
+    'gaugeNeedleDuration',
+    '仪表盘指针从零转至首个读数。设置读数更新时长，Duration.zero 关闭更新过渡，省略 entryDuration 时也用于入场',
+    'Duration?',
+    '350 ms',
+  ),
+  (
+    'arcProgressDuration',
+    '圆弧从空轨道增长到首个数值。设置进度更新时长，Duration.zero 关闭更新过渡，省略 entryDuration 时也用于入场',
+    'Duration?',
+    '350 ms',
+  ),
   ('backgroundColor / borderColor', '容器底色与边框，对应示例中的 style', 'Color?', 'null'),
   (
     'onDataActivate',
@@ -60,10 +86,57 @@ const _api = [
   ),
 ];
 
-/// Reference `ChartOverviewDemo` (route `charts`): showcase, basic overview
-/// and the catalog of type pages.
-class ChartOverviewStory extends StatelessWidget {
-  const ChartOverviewStory({super.key});
+/// Reference `CANDLE_API`, listed before [_api] on the candle type.
+const _candleApi = [
+  ('IslandChartCandle.volume', '单个交易时段的成交量，取非负有限数值，0 表示无成交', 'double?', 'null'),
+  (
+    'initialCandleFeatures',
+    '初始工具。IslandChartCandleFeature.values.toSet() 开启全部，可选 volume、movingAverage、drawing',
+    'Set<IslandChartCandleFeature>',
+    'const {}',
+  ),
+  (
+    'candleFeatures',
+    '受控工具集合，可配合 onCandleFeaturesChanged 保存使用偏好',
+    'Set<IslandChartCandleFeature>?',
+    'null',
+  ),
+  (
+    'onCandleFeaturesChanged',
+    '切换高级模式或单项工具时，返回当前选中的功能',
+    'ValueChanged<Set<IslandChartCandleFeature>>?',
+    'null',
+  ),
+];
+
+/// Reference `ChartAllDemo`: one page for the `charts` route and every
+/// `chart-<type>` link, with a type switcher above the overview or the
+/// selected type. The Gallery keeps this page mounted between those routes,
+/// so a state switched on one type (empty, stacked) stays on the next one,
+/// as in the reference.
+class ChartStory extends StatelessWidget {
+  const ChartStory({super.key, this.selected});
+
+  /// Null shows the overview (全部).
+  final IslandChartType? selected;
+  @override
+  Widget build(BuildContext context) => ChartStickyLayout(
+    header: ChartTypeSwitcher(
+      selected: selected,
+      onSelect: (type) => openGalleryRoute(
+        context,
+        type == null ? 'charts' : 'chart-${type.name}',
+      ),
+    ),
+    body: selected == null
+        ? const _ChartOverview()
+        : _ChartTypeDemo(type: selected!),
+  );
+}
+
+/// Reference `ChartOverviewDemo`: showcase and basic overview.
+class _ChartOverview extends StatelessWidget {
+  const _ChartOverview();
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width <= 900;
@@ -126,78 +199,22 @@ class ChartOverviewStory extends StatelessWidget {
         ),
         exampleSpec(IslandChartType.column)
             .chart(title: '每日活动参与', description: '点击图例可单独查看一组数据', height: 280),
-        Padding(
-          padding: const EdgeInsets.only(top: 36),
-          child: Semantics(
-            container: true,
-            label: '选择图表类型',
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                final columns = width >= 1200
-                    ? 4
-                    : width >= 840
-                    ? 3
-                    : width >= 560
-                    ? 2
-                    : 1;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: Semantics(
-                        header: true,
-                        child: const ChartLineText(
-                          '选择图表类型',
-                          style: TextStyle(
-                            fontSize: 18,
-                            height: 1.5,
-                            fontWeight: FontWeight.w700,
-                            color: GalleryPalette.demoStrongInk,
-                          ),
-                        ),
-                      ),
-                    ),
-                    ChartGrid(
-                      columns: columns,
-                      rowGap: 24,
-                      columnGap: 24,
-                      equalRows: true,
-                      children: [
-                        for (final page in chartPages)
-                          ChartCatalogCard(
-                            label: page.label,
-                            desc: page.desc,
-                            onPressed: () => openGalleryRoute(
-                              context,
-                              'chart-${page.type.name}',
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
       ],
     );
   }
 }
 
-/// Reference `ChartTypeDemo` (route `chart-<type>`): style gallery, state
+/// Reference `ChartTypeDemo`: animated examples, style gallery, state
 /// demo, boundary demo, configuration, interaction demo and API. One widget
 /// serves all 19 types from their data tables.
-class ChartTypeStory extends StatefulWidget {
-  const ChartTypeStory({super.key, required this.type});
+class _ChartTypeDemo extends StatefulWidget {
+  const _ChartTypeDemo({required this.type});
   final IslandChartType type;
   @override
-  State<ChartTypeStory> createState() => _ChartTypeStoryState();
+  State<_ChartTypeDemo> createState() => _ChartTypeDemoState();
 }
 
-class _ChartTypeStoryState extends State<ChartTypeStory> {
+class _ChartTypeDemoState extends State<_ChartTypeDemo> {
   bool alternate = false, empty = false, loading = false, enhanced = false;
   String message = '点击图形查看数据；点击图例隐藏或恢复系列。';
 
@@ -215,6 +232,8 @@ class _ChartTypeStoryState extends State<ChartTypeStory> {
       IslandChartType.time,
     }.contains(type);
     final examples = chartExamples[type]!;
+    final reading =
+        type == IslandChartType.gauge || type == IslandChartType.arcbar;
     final boundary = const {
       IslandChartType.column,
       IslandChartType.bar,
@@ -233,15 +252,31 @@ class _ChartTypeStoryState extends State<ChartTypeStory> {
           '${type == IslandChartType.map ? '地图为自绘岛屿分区，不代表真实行政区。' : page.desc}',
         ),
         if (type == IslandChartType.mount) const _MountCurveSection(),
+        if (type == IslandChartType.candle)
+          ChartGalleryItem(
+            key: const ValueKey('candle-market'),
+            example: candleMarketExample,
+            replayable: true,
+          ),
+        if (reading) ReadingAnimationDemo(key: ValueKey(type), type: type),
         ChartGallerySection(
+          key: const ValueKey('styles'),
           precedingMargin: type == IslandChartType.mount
               ? chartGallerySpaceAfter
+              : type == IslandChartType.candle || reading
+              ? 0
               : chartNoteSpaceAfter,
           semanticLabel: '图表样式与场景示例',
           title: '样式与场景',
           body: '${examples.length} 种独立示例，比较配色、布局和数据表达；悬浮读数，点击图例筛选，展开配置即可复用。',
           children: [
-            for (final item in examples) ChartGalleryItem(example: item),
+            for (final (index, item) in examples.indexed)
+              ChartGalleryItem(
+                key: ValueKey(item.id),
+                example: item,
+                replayable:
+                    index == 0 && type != IslandChartType.candle && !reading,
+              ),
           ],
         ),
         StoryLabel(
@@ -268,6 +303,7 @@ class _ChartTypeStoryState extends State<ChartTypeStory> {
           ),
         ),
         shown.chart(
+          key: const ValueKey('state'),
           title: '岛屿${page.label}',
           description: page.desc,
           loading: loading,
@@ -297,8 +333,12 @@ class _ChartTypeStoryState extends State<ChartTypeStory> {
           example.code(),
           spaceBefore: boundary ? 36 : collapseMargin(36, chartNoteSpaceAfter),
         ),
-        _InteractionSection(type: type),
-        const StoryApi(rows: _api),
+        _InteractionSection(key: const ValueKey('interaction'), type: type),
+        StoryApi(
+          rows: type == IslandChartType.candle
+              ? const [..._candleApi, ..._api]
+              : _api,
+        ),
       ],
     );
   }
@@ -366,7 +406,7 @@ const _details = {
 };
 
 class _InteractionSection extends StatefulWidget {
-  const _InteractionSection({required this.type});
+  const _InteractionSection({super.key, required this.type});
   final IslandChartType type;
   @override
   State<_InteractionSection> createState() => _InteractionSectionState();
