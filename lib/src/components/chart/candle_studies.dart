@@ -73,7 +73,8 @@ class _VolumePlot {
     }
   }
 
-  /// The bar of [volume] at [x]; none traded is a line on the baseline.
+  /// The bar of [volume] at [x]; none traded is a line on the baseline. The
+  /// bar is opaque: at the reference 0.7 the default colours fall under 3:1.
   _Shape bar(double volume, double x, double breadth, _Tone tone) {
     final left = x - breadth / 2;
     if (volume == 0) {
@@ -89,7 +90,6 @@ class _VolumePlot {
     return _PathShape(
       Path()..addRect(Rect.fromLTWH(left, bottom - height, breadth, height)),
       fill: tone,
-      fillOpacity: 0.7,
     );
   }
 }

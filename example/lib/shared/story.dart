@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import 'palette.dart';
+import 'theme.dart';
 import 'reference_source_link.dart';
 
 class StoryPanel extends StatelessWidget {
@@ -61,13 +62,13 @@ class StoryPanel extends StatelessWidget {
             final headingChildren = [
               Text(
                 title,
-                strutStyle: StrutStyle(
-                  fontSize: 18,
-                  height: RegExp(r'[\u3400-\u9fff]').hasMatch(title)
-                      ? 1.5
-                      : 4 / 3,
-                  forceStrutHeight: true,
-                ),
+                strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(title)
+                    ? galleryNormalLine(18)
+                    : const StrutStyle(
+                        fontSize: 18,
+                        height: 4 / 3,
+                        forceStrutHeight: true,
+                      ),
                 style: const TextStyle(
                   fontSize: 18,
                   height: 1.333333,
@@ -114,11 +115,17 @@ class StoryPanel extends StatelessWidget {
   ];
 }
 
+/// `galleryNormalLine(14)` as a constant: a 21px line with its baseline 16px
+/// below the top (Nunito 1.011 / .353, rounded CJK ascent 16 and Nunito
+/// descent 5).
 const storyCaptionStrut = StrutStyle(
-  fontSize: 14,
-  height: 1.5,
+  fontFamily: 'Nunito',
+  fontSize: _captionStrutSize,
+  height: 21 / _captionStrutSize,
+  leadingDistribution: TextLeadingDistribution.even,
   forceStrutHeight: true,
 );
+const _captionStrutSize = 2 * (16 - 21 / 2) / (1.011 - .353);
 
 class StoryLabel extends StatelessWidget {
   const StoryLabel(

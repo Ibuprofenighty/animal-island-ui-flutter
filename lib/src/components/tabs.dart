@@ -10,6 +10,7 @@ import '../foundation/recipes/tabs.dart';
 import '../foundation/theme.dart';
 import '../internal/action_surface.dart';
 import '../internal/content_scope.dart';
+import '../internal/css_line_box.dart';
 import '../internal/presentation_focus.dart';
 
 @immutable
@@ -301,18 +302,11 @@ class _IslandTabsState<T extends Object> extends State<IslandTabs<T>> {
                                                     .2,
                                                     1,
                                                   ),
-                                                  child: Text(
-                                                    selected ? '●' : '○',
-                                                    style: TextStyle(
-                                                      fontSize: 10,
-                                                      height: kTextHeightNone,
-                                                      color: selected
-                                                          ? tokens.onLeaf
-                                                          : tokens.ink,
-                                                      fontWeight: selected
-                                                          ? FontWeight.w600
-                                                          : FontWeight.w500,
-                                                    ),
+                                                  child: _TabDot(
+                                                    selected: selected,
+                                                    color: selected
+                                                        ? tokens.onLeaf
+                                                        : tokens.ink,
                                                   ),
                                                 ),
                                               ),
@@ -398,6 +392,34 @@ class _IslandTabsState<T extends Object> extends State<IslandTabs<T>> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The reference `.tabIcon`: a 10px state glyph in a CSS `line-height: normal`
+/// box, so its baseline does not follow the fractional metrics of the font
+/// that happens to draw it.
+class _TabDot extends StatelessWidget {
+  const _TabDot({required this.selected, required this.color});
+  final bool selected;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = selected ? '●' : '○';
+    final style = DefaultTextStyle.of(context).style.merge(
+      TextStyle(
+        fontSize: 10,
+        height: kTextHeightNone,
+        color: color,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      ),
+    );
+    final line = cssNormalLine(context, glyph, style);
+    return CssBaselineShift(
+      baseline: line.baseline,
+      height: line.height,
+      child: Text(glyph, style: style),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/palette.dart';
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 const _lines = '第一行：钓到石头了！\n第二行：竟然连这种都能钓起来...\n第三行：继续加油吧！';
 final _lineCount = _lines.split('\n').length;
@@ -32,11 +33,7 @@ class _TypewriterStoryState extends State<TypewriterStory> {
           '你好，欢迎来到动物岛！今天的天气真不错呢～',
           trigger: replay,
           style: const TextStyle(fontSize: 16),
-          strutStyle: const StrutStyle(
-            fontSize: 16,
-            height: 25 / 16,
-            forceStrutHeight: true,
-          ),
+          strutStyle: galleryNormalLine(16),
         ),
       ),
       const StoryLabel('保留多行与富内容 (速度 40ms)'),
@@ -70,11 +67,7 @@ class _TypewriterStoryState extends State<TypewriterStory> {
                           : null,
                       fontWeight: index == 2 ? FontWeight.w700 : null,
                     ),
-                    strutStyle: const StrutStyle(
-                      fontSize: 16,
-                      height: 25 / 16,
-                      forceStrutHeight: true,
-                    ),
+                    strutStyle: galleryNormalLine(16),
                   ),
             ],
           ),

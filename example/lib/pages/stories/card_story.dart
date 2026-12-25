@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 const _labels = [
   ('Default', '默认奶油色'),
@@ -26,11 +27,7 @@ class CardStory extends StatelessWidget {
     // Forced strut keeps fallback glyphs (e.g. "↑") from growing the line.
     child: Text(
       text,
-      strutStyle: const StrutStyle(
-        fontSize: 16,
-        height: 1.5625,
-        forceStrutHeight: true,
-      ),
+      strutStyle: galleryNormalLine(16),
       style: const TextStyle(fontSize: 16, height: 1.5625),
     ),
   );
@@ -57,11 +54,7 @@ class CardStory extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             labels.$2,
-            strutStyle: const StrutStyle(
-              fontSize: 12,
-              height: 1.5,
-              forceStrutHeight: true,
-            ),
+            strutStyle: galleryNormalLine(12),
             style: const TextStyle(fontSize: 12, height: 1.5),
           ),
         ],

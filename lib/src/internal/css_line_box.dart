@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
@@ -26,6 +27,35 @@ double cssNormalLineHeight(BuildContext context, String text, TextStyle style) {
             .toDouble();
   painter.dispose();
   return height;
+}
+
+/// The Blink `line-height: normal` box of one line of [text] in the fully
+/// resolved [style]: the largest ascent and descent, each rounded to whole
+/// pixels, of the fonts the line uses and of the primary font (the root
+/// inline box strut), so a 10px glyph from a Noto Sans SC fallback under
+/// Nunito has a 16px line (12 + 4) with its baseline 12px below the top.
+({double height, double baseline}) cssNormalLine(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  ui.LineMetrics measure(String value) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final metrics = painter.computeLineMetrics().first;
+    painter.dispose();
+    return metrics;
+  }
+
+  // A digit is set in the first family of the stack, as the strut is.
+  final strut = measure('0'), line = measure(text);
+  final ascent = math.max(strut.ascent.round(), line.ascent.round());
+  final descent = math.max(strut.descent.round(), line.descent.round());
+  return (height: (ascent + descent).toDouble(), baseline: ascent.toDouble());
 }
 
 /// Sizes [child] (one text line, natural height) to a CSS line box of
@@ -139,26 +169,49 @@ double cssFirstBaseline(BuildContext context, TextStyle style) {
 /// Places library-owned text so that its first baseline is [baseline] below
 /// the top of its own box, as [cssFirstBaseline] gives it. Flutter takes the
 /// baseline from the fonts of the line, so a line of fallback (CJK) glyphs
-/// sits up to 2px lower than in a CSS line box. The size stays the child's.
+/// sits up to 2px lower than in a CSS line box. The size stays the child's,
+/// except that a given [height] replaces its height.
 class CssBaselineShift extends SingleChildRenderObjectWidget {
   const CssBaselineShift({
     super.key,
     required this.baseline,
+    this.height,
     required Widget super.child,
   });
   final double baseline;
+  final double? height;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderCssBaselineShift(baseline);
+      _RenderCssBaselineShift(baseline, height);
   @override
   void updateRenderObject(
     BuildContext context,
     covariant RenderObject renderObject,
-  ) => (renderObject as _RenderCssBaselineShift).baseline = baseline;
+  ) => (renderObject as _RenderCssBaselineShift)
+    ..baseline = baseline
+    ..height = height;
 }
 
 class _RenderCssBaselineShift extends RenderShiftedBox {
-  _RenderCssBaselineShift(this._baseline) : super(null);
+  _RenderCssBaselineShift(this._baseline, this._height) : super(null);
+  double? _height;
+  set height(double? value) {
+    if (_height == value) return;
+    _height = value;
+    markNeedsLayout();
+  }
+
+  Size _sized(BoxConstraints constraints, Size child) => _height == null
+      ? child
+      : constraints.constrain(Size(child.width, _height!));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height ?? super.computeMinIntrinsicHeight(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height ?? super.computeMaxIntrinsicHeight(width);
+
   double _baseline;
   set baseline(double value) {
     if (_baseline == value) return;
@@ -168,7 +221,7 @@ class _RenderCssBaselineShift extends RenderShiftedBox {
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
-      child!.getDryLayout(constraints);
+      _sized(constraints, child!.getDryLayout(constraints));
 
   @override
   double? computeDryBaseline(
@@ -186,7 +239,7 @@ class _RenderCssBaselineShift extends RenderShiftedBox {
   void performLayout() {
     final child = this.child!;
     child.layout(constraints, parentUsesSize: true);
-    size = child.size;
+    size = _sized(constraints, child.size);
     final first = child.getDistanceToBaseline(
       TextBaseline.alphabetic,
       onlyReal: true,

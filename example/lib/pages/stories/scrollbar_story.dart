@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
 const _islandItems = [
@@ -21,11 +22,7 @@ const _islandItems = [
 
 /// Line box of the 16px demo rows, observed at 25px in the reference built
 /// from upstream main (a 44px row, a 67px horizontal area).
-const _rowStrut = StrutStyle(
-  fontSize: 16,
-  height: 25 / 16,
-  forceStrutHeight: true,
-);
+final _rowStrut = galleryNormalLine(16);
 
 /// Reference ScrollbarDemo (upstream main after 4.0.1, not yet on the live
 /// site): four sections, each followed by its code block, then the API table.
@@ -40,11 +37,7 @@ class ScrollbarStory extends StatelessWidget {
     child: Text.rich(
       TextSpan(children: spans),
       // Every reference line is 20px, with or without a code span.
-      strutStyle: const StrutStyle(
-        fontSize: 13,
-        height: 20 / 13,
-        forceStrutHeight: true,
-      ),
+      strutStyle: galleryNormalLine(13),
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w400,

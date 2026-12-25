@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/photos.dart';
 
 // Reference shuffles the public photo pool once per application load.
@@ -41,11 +42,7 @@ class ImageStory extends StatelessWidget {
         padding: const EdgeInsets.only(top: 6),
         child: Text(
           label,
-          strutStyle: const StrutStyle(
-            fontSize: 12,
-            height: 1.5,
-            forceStrutHeight: true,
-          ),
+          strutStyle: galleryNormalLine(12),
           style: TextStyle(
             fontSize: 12,
             color: IslandTokens.light.muted,

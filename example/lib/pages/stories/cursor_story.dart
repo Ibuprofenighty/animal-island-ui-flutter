@@ -146,17 +146,13 @@ class CursorStory extends StatelessWidget {
                         foregroundColor: GalleryPalette.nativeLink,
                       ),
                       onPressed: () {},
-                      child: const Text(
+                      child: Text(
                         '链接 (pointer)',
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.visible,
-                        strutStyle: StrutStyle(
-                          fontSize: 16,
-                          height: 25 / 16,
-                          forceStrutHeight: true,
-                        ),
-                        style: TextStyle(
+                        strutStyle: galleryNormalLine(16),
+                        style: const TextStyle(
                           fontFamily: 'Nunito',
                           fontWeight: FontWeight.w500,
                           letterSpacing: 0,
@@ -231,13 +227,9 @@ class CursorStory extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SelectableText(
+                  SelectableText(
                     '可选中文本 (默认)',
-                    strutStyle: StrutStyle(
-                      fontSize: 16,
-                      height: 25 / 16,
-                      forceStrutHeight: true,
-                    ),
+                    strutStyle: galleryNormalLine(16),
                   ),
                 ],
               ),

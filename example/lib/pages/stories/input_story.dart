@@ -6,11 +6,6 @@ import '../../shared/palette.dart';
 
 class InputStory extends StatelessWidget {
   const InputStory({super.key});
-  static const _labelStrut = StrutStyle(
-    fontSize: 14,
-    height: 1.5,
-    forceStrutHeight: true,
-  );
   Widget field(
     String hint, {
     IslandSize size = IslandSize.middle,
@@ -75,12 +70,15 @@ class InputStory extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const StoryLabel('shadow 阴影控制', strutStyle: _labelStrut),
+                  const StoryLabel(
+                    'shadow 阴影控制',
+                    strutStyle: storyCaptionStrut,
+                  ),
                   column([
                     field('No shadow (default)'),
                     field('With shadow', shadow: true),
                   ]),
-                  const StoryLabel('基础用法', strutStyle: _labelStrut),
+                  const StoryLabel('基础用法', strutStyle: storyCaptionStrut),
                   column([
                     field('Basic input'),
                     field('With clear', clear: true),
@@ -90,18 +88,24 @@ class InputStory extends StatelessWidget {
                       suffix: const Text('⏎'),
                     ),
                   ]),
-                  const StoryLabel('size 尺寸', strutStyle: _labelStrut),
+                  const StoryLabel('size 尺寸', strutStyle: storyCaptionStrut),
                   column([
                     field('Small', size: IslandSize.small),
                     field('Middle (default)'),
                     field('Large', size: IslandSize.large),
                   ]),
-                  const StoryLabel('status 校验状态', strutStyle: _labelStrut),
+                  const StoryLabel(
+                    'status 校验状态',
+                    strutStyle: storyCaptionStrut,
+                  ),
                   column([
                     field('Error status', status: IslandFieldStatus.error),
                     field('Warning status', status: IslandFieldStatus.warning),
                   ]),
-                  const StoryLabel('disabled 禁用', strutStyle: _labelStrut),
+                  const StoryLabel(
+                    'disabled 禁用',
+                    strutStyle: storyCaptionStrut,
+                  ),
                   field('Disabled', enabled: false),
                 ],
               ),

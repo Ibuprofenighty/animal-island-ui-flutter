@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 class RateStory extends StatefulWidget {
   const RateStory({super.key});
@@ -16,11 +17,7 @@ class _RateStoryState extends State<RateStory> {
   Widget caption(String value) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Text.rich(
-      strutStyle: const StrutStyle(
-        fontSize: 13,
-        height: 20 / 13,
-        forceStrutHeight: true,
-      ),
+      strutStyle: galleryNormalLine(13),
       TextSpan(
         text: '当前评分：',
         children: [

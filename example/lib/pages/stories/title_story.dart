@@ -36,15 +36,8 @@ class _TitleStoryState extends State<TitleStory> {
     3,
     (_) => _palettes[math.Random().nextInt(_palettes.length)].$1,
   );
-  Widget label(String text) => StoryLabel(
-    text,
-    lineHeight: 1.5,
-    strutStyle: const StrutStyle(
-      fontSize: 14,
-      height: 1.5,
-      forceStrutHeight: true,
-    ),
-  );
+  Widget label(String text) =>
+      StoryLabel(text, lineHeight: 1.5, strutStyle: storyCaptionStrut);
   Widget caption(Widget title, String text, {Color? color}) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [

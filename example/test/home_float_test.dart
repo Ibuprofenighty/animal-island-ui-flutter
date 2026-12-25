@@ -1,5 +1,6 @@
 import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:island_gallery/pages/home.dart';
 import 'package:island_gallery/shared/theme.dart';
@@ -10,10 +11,10 @@ import 'support/gallery_fonts.dart';
 // Reference `iconFloat ${5.5 + i % 3}s ease-in-out ${-i * 1.2}s infinite`:
 // translateY 0 -> -8px -> 0.
 void main() {
+  setUpAll(loadGalleryFonts);
   testWidgets('the version badge is 21.2px tall', (t) async {
     // Reference `heroVersion`: 12px text at the h1 `line-height: 1.1` with
     // `padding: 4px 10px`, measured 21.19px.
-    await loadGalleryFonts();
     t.view.physicalSize = const Size(1440, 1000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -32,6 +33,57 @@ void main() {
         )
         .first;
     expect(t.getSize(badge).height, closeTo(21.2, .05));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the hero block sits on the reference lines', (t) async {
+    // Reference at 1440x1000 (getBoundingClientRect, 4.1.1): h1 371.11 to
+    // 503.11 with baselines at 427.11 and 493.11, the badge centred at
+    // 474.91, p 515.11 to 572.89 (two 28.89px lines), button at 600.89.
+    t.view.physicalSize = const Size(1440, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: galleryTheme(),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(1440, 1000),
+            disableAnimations: true,
+          ),
+          child: Scaffold(
+            body: GalleryHome(onNavigate: (_) {}, wallpaperSeed: 42),
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    final title = t.renderObject<RenderParagraph>(
+      find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText().startsWith('Animal\n'),
+      ),
+    );
+    final top = title.localToGlobal(Offset.zero).dy;
+    expect(top, closeTo(371.11, .01));
+    expect(title.size.height, 132);
+    expect(
+      top + title.getDryBaseline(title.constraints, TextBaseline.alphabetic)!,
+      closeTo(427.11, .05),
+    );
+    final badge = find
+        .ancestor(
+          of: find.text('v$galleryVersion'),
+          matching: find.byType(DecoratedBox),
+        )
+        .first;
+    expect(t.getCenter(badge).dy, closeTo(474.91, .1));
+    final subtitle = t.getRect(find.byType(IslandTypewriter));
+    expect(subtitle.top, closeTo(515.11, .01));
+    expect(subtitle.height, closeTo(57.78, .01));
+    expect(
+      t.getTopLeft(find.byType(IslandButton).first).dy,
+      closeTo(600.89, .01),
+    );
     await t.pumpWidget(const SizedBox());
   });
 

@@ -492,7 +492,13 @@ void main() {
     await t.pumpAndSettle();
     expect(
       t
-          .widget<IslandTypewriter>(find.byType(IslandTypewriter))
+          .widget<RichText>(
+            find.descendant(
+              of: find.byType(IslandTypewriter),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
           .style!
           .fontWeight,
       FontWeight.w500,

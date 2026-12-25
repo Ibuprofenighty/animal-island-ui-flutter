@@ -83,15 +83,37 @@ Compared a local build of the 4.1.1 demo with a local release web build of this 
 
 - Closed: the Icon row pitch (138px), the word cloud and ring centre baselines, the Home version badge height, the Table hobby pills, the fill of an active candle tool, the underline offset of the chart links, the required mark in the Chart and Scrollbar API tables, the Scrollbar thumb at rounded corners, the lines of the default Chart tooltip, the 查看数据 marker, the focus left behind after the last undo by pointer, and the gap between an Input prefix and its text. After the changes, the word cloud, the ring, a locked column tooltip, the toolbar, the links, the pills and the scrollbar were looked at again in a new local web build at 1440x1000; the others are held by tests only.
 - Not a difference: the Select option pitch is 41px in both.
-- Open, read from screenshots: the Tabs state dot sits about 1px lower (the reference takes `●` and `○` from a system font, the Gallery from its bundled font); the Home title block sits about 7px higher and its subtitle lines are about 2px further apart; text on several pages is up to 1px off vertically, Select options among them.
+- Open at the time, read from screenshots: the Tabs state dot about 1px lower, the Home title block about 7px higher with its subtitle lines about 2px further apart, and text up to 1px off vertically on several pages. Measured and followed up in 0.5.1, below; the cause first written here for the dot (a system font) was wrong.
 - Not covered: the dark theme, the Windows build, touch input, motion, and on the 39 lower-priority routes their popups, code blocks and API tables.
 
 以 4.1.1 示例的本地构建对照本 Gallery 的本地 Web release 构建，在无头 Chrome 中并排比较静止状态，视口 1440x1000，部分为 375x812；发现的差异再以参考源码与计算样式核对，不只凭截图。以下仅列出看过的范围，不声明与参考一致。
 
 - 已关闭：图标行距（138px）、词云与环形图中心文字基线、首页版本徽标高度、表格爱好标签、已启用 K 线工具的填色、图表链接下划线偏移、Chart 与 Scrollbar API 表必填标记、滚动条滑块在圆角处的端头、图表默认提示框的行高、“查看数据”三角标记、用指针撤销最后一条趋势线后残留的焦点、输入框前缀与文字的间距。修改后在新的本地 Web 构建中以 1440x1000 复看了词云、环形图、锁定的柱状图提示框、工具栏、链接、爱好标签和滚动条；其余仅由测试保证。
 - 并非差异：两边 Select 选项间距均为 41px。
-- 未关闭（读自截图）：Tabs 状态圆点约低 1px（参考的 `●`、`○` 取自系统字体，Gallery 取自内置字体）；首页标题整体约高 7px，副标题行距约大 2px；多个页面的文字有不超过 1px 的纵向偏差，Select 选项也在其中。
+- 当时未关闭（读自截图）：Tabs 状态圆点约低 1px；首页标题整体约高 7px，副标题行距约大 2px；多个页面的文字有不超过 1px 的纵向偏差。0.5.1 已测量并跟进，见下节；此处原先写的圆点原因（系统字体）有误。
 - 未覆盖：深色主题、Windows 构建、触摸输入、动效，以及 39 个低优先级路由的弹层、代码块与 API 表。
+
+## Offsets follow-up at 0.5.1 / 偏差跟进（0.5.1，2026-12-25）
+
+Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the reference from its DOM boxes and computed styles, this Gallery from pixel rows of screenshots of a local release web build and from widget tests. "Shift" is this Gallery minus the reference in whole pixels.
+
+- Home, closed at 1440: the title top went from 369.0 to the reference 371.11, the subtitle from a 31px line pitch to the reference 28.89px (17px at line-height 1.7), the button top from 603.0 to 600.89, the version badge text from -5 to 0. The subtitle lines were plain paragraphs, which size a mixed Latin and CJK line at 31px; the title baseline followed the font's hhea metrics where Chrome on Windows uses 59/12 at 60px. That baseline is what Chrome on Windows gives and may differ on another system. Left: at 375 wide the first title line is still 1 to 2px high (was 7), the second title line reads between -1 and 0 at 1440, and the button label is 1px low.
+- Tabs state dot, closed: 0 on every dot in view, selected or not (was +1). With network access the reference draws `●` and `○` from the Noto Sans SC web font in a 16px line with the baseline 4px under the row centre; this library had a 14px box with the baseline 4.6px under it.
+- Gallery captions, closed: about 190 texts on 38 routes other than the charts went from -1 to 0. Their forced struts split the leading in proportion, where Chrome uses whole-pixel ascents and a floored half-leading. One text went from 0 to +1 and stays (Skill 快速开始).
+- Open, component text low against the reference: +1 Select values and placeholders, 14px Radio labels, the 28px page title and small tags; +1 to +2 Button labels and Avatar text; +2 Tabs panel text; +3 the 20px `IslandTitle` text in its three variants. Each component sets its own text, so there is no single place to change; this is scheduled with the verification round. Also open, high against the reference: the sidebar title (-2), the Cursor page box text (-2), the Pagination total (-1) and a few Upload and CountUp captions at fractional positions.
+- Seen in the browser for the first time, matching the reference: the Input prefix gap (icon at x 337, text at 365 on both), the Icon row pitch (138px, three rows at 0 shift), and no focus outline on the next key after the last trend line is undone by pointer.
+- Volume bars are opaque ([DESIGN](DESIGN.md#measured-color-differences)); checked by a test in both themes, not looked at in the browser.
+- Not covered: the dark theme, the Windows build, other browsers and pixel ratios, the 19 chart routes and the date-picker, time-picker, calendar, loading, tooltip and time pages in the text sweep, and the BackTop panel text.
+
+在无头 Chrome 中测量，视口 1440x1000，设备像素比 1，浅色主题：参考取自 DOM 盒与计算样式，本 Gallery 取自本地 Web release 构建截图的像素行与组件测试。“偏移”为本 Gallery 减参考的整像素差。
+
+- 首页（1440 下已关闭）：标题顶部由 369.0 改为参考的 371.11，副标题行距由 31px 改为参考的 28.89px，按钮顶部由 603.0 改为 600.89，版本徽标文字由 -5 改为 0。该标题基线是 Windows 上 Chrome 的结果，其他系统可能不同。仍有：375 宽时标题首行仍高 1 至 2px（原为 7），1440 下标题第二行介于 -1 与 0，按钮文字低 1px。
+- Tabs 状态圆点（已关闭）：可见圆点偏移均为 0（原为 +1）。联网时参考以 Noto Sans SC 网络字体绘制 `●`、`○`，行高 16px，基线在行中心下 4px。
+- Gallery 说明文字（已关闭）：图表以外 38 个路由约 190 处文字由 -1 改为 0；一处由 0 变为 +1 并保留（Skill“快速开始”）。
+- 未关闭，组件文字偏低：Select 值与占位、14px Radio 文字、28px 页标题、小标签 +1；Button 文字、Avatar 文字 +1 至 +2；Tabs 面板文字 +2；20px `IslandTitle` 三种样式 +3。各组件各自排版文字，没有单一修改点，安排在补验证一轮处理。另有偏高：侧栏标题（-2）、Cursor 页框内文字（-2）、Pagination 总数（-1）及少数 Upload、CountUp 说明。
+- 首次在浏览器中查看且与参考相符：输入框前缀间距、图标行距、用指针撤销最后一条趋势线后下一次按键不出现焦点轮廓。
+- 成交量柱改为不透明，仅由两种主题下的测试检查，未在浏览器中查看。
+- 未覆盖：深色主题、Windows 构建、其他浏览器与像素比、文字比对中的 19 个图表路由与 date-picker、time-picker、calendar、loading、tooltip、time 页面，以及 BackTop 面板文字。
 
 ## Not yet verified / 尚未验证
 
