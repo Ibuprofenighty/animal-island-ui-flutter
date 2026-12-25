@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.2 — still pages draw fewer frames (2026-12-25)
+
+- **Gallery, behaviour change:** the pulse of the sidebar NEW badges advances in 50 ms steps instead of every display frame; its period, scale and curve are unchanged. A still component page now draws 20 frames a second instead of one per display frame. Registered in `docs/DESIGN.md`.
+- **Measured, not changed:** the blur strip above the chart type switcher costs about 0.09 ms of raster time per frame and is visible at rest over the page pattern, so it stays. The library is unchanged in this version.
+
 ## 0.5.1 — small offsets (2026-12-25)
 
 - **Appearance change, Chart volume bars:** the bars of the candle volume plot are opaque instead of the reference 0.7 opacity, at which the default colours measured 2.1:1 on the light surface and 2.5:1 on the dark one; they now measure at least 3.0:1 and 3.6:1. Their colour is still that of their candle.

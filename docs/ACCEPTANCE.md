@@ -115,6 +115,24 @@ Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the
 - 成交量柱改为不透明，仅由两种主题下的测试检查，未在浏览器中查看。
 - 未覆盖：深色主题、Windows 构建、其他浏览器与像素比、文字比对中的 19 个图表路由与 date-picker、time-picker、calendar、loading、tooltip、time 页面，以及 BackTop 面板文字。
 
+## Idle frames at 0.5.2 / 静止时的帧数（0.5.2，2026-12-25）
+
+Measured with `tool/measure_frame_cost.mjs` on two local release builds (0.5.1 and this version) in headless Chrome with GPU on one Windows desktop at 1440x1000, sampled in alternating batches of eight pages, one run. The headless browser presents about 144 frames a second, so the frame counts are not those of a 60 Hz display. Engine build and raster time, not frame delivery on a display, not another browser and not a phone.
+
+- Before, every component page drew a frame for every display frame while nothing on it moved: the pulse of the sidebar NEW badges asked for one. With the pulse advancing in 50 ms steps ([DESIGN](DESIGN.md#behaviour-differences-400)), 55 of the 65 routes draw 20 frames a second while still (median 143 before). Home, Button, Switch and Skeleton still draw every display frame and Carousel, Countdown and CountUp more than 20: they show a looping or counting demo of their own.
+- Median engine time over the 65 routes went from 359 ms to 48 ms for each second of a still page. The cost of one frame did not change: where the per-frame mean rose (Skill, Countdown), the cheap frames that only moved the badge are gone and the page's own frames remain.
+- The blur strip above the chart type switcher: a build without it was 0.04 to 0.15 ms lower in raster time per frame on 12 chart routes (median 0.09 ms). At rest it changes 1,682 pixels by up to 9 of 255 over the page pattern, as the reference's strip does, so it stays.
+- The chart routes are not dearer than other pages: in the same run a column chart page took 0.85 ms of raster time per frame, the Button page 0.97 ms and the Table page 1.23 ms. The rise from about 1.0 to 1.3 ms recorded at 0.5.0 was not seen again.
+- Not done: the stepped pulse was not compared with the reference frame by frame, and was not looked at on a display; the step is pinned by a test only.
+
+以 `tool/measure_frame_cost.mjs` 测量两个本地 release 构建（0.5.1 与本版本），无头 Chrome（启用 GPU）、一台 Windows 桌面机、1440x1000，每 8 页交替采样，仅一轮。无头浏览器每秒约呈现 144 帧，帧数不等同于 60 Hz 显示器。数值为引擎的构建与栅格时间，不代表显示器上的实际出帧，也不代表其他浏览器或手机。
+
+- 此前每个组件页在静止时仍按显示器刷新率逐帧绘制，原因是侧栏 NEW 徽标的呼吸动画。改为每 50 毫秒一步后，65 个路由中 55 个在静止时每秒绘制 20 帧（此前中位数 143）。Home、Button、Switch、Skeleton 仍逐帧绘制，Carousel、Countdown、CountUp 高于 20 帧：它们自身带有循环或计数示例。
+- 65 个路由静止一秒的引擎耗时中位数由 359 毫秒降至 48 毫秒。单帧开销未变：个别页面（Skill、Countdown）单帧均值上升，是因为只移动徽标的廉价帧消失，剩下的是页面自身的帧。
+- 图表类型切换条上方的模糊条：去掉后 12 个图表路由每帧栅格时间低 0.04 至 0.15 毫秒（中位数 0.09）。静止时它在页面花纹上改变 1682 个像素（最多 9/255），与参考一致，故保留。
+- 图表页并不比其他页面更贵：同一轮中柱状图页每帧栅格 0.85 毫秒，Button 页 0.97，Table 页 1.23。0.5.0 记录的约 1.0 升至 1.3 毫秒未再出现。
+- 未做：分步呼吸未与参考逐帧比较，也未在显示器上查看；步进仅由测试保证。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' show ImageFilter, PointMode;
 
@@ -27,13 +28,22 @@ class GalleryPage extends StatefulWidget {
   State<GalleryPage> createState() => _GalleryPageState();
 }
 
-class _GalleryPageState extends State<GalleryPage>
-    with SingleTickerProviderStateMixin {
-  /// Shared pulse clock for every sidebar NEW badge (1 ticker instead of 10).
-  late final _badgePulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
+class _GalleryPageState extends State<GalleryPage> {
+  /// Reference `menuBadgePulse` period.
+  static const _pulsePeriod = Duration(milliseconds: 1800);
+
+  /// The pulse moves a badge edge by at most about 0.14px in 50 ms. It
+  /// advances in steps of that length: on the web every frame rasterizes the
+  /// whole page again, so a step per display frame would make a still page
+  /// cost at least three times as many frames.
+  static const _pulseStep = Duration(milliseconds: 50);
+  static final _pulseSteps =
+      _pulsePeriod.inMilliseconds ~/ _pulseStep.inMilliseconds;
+
+  /// Shared pulse phase, 0 to 1, of every sidebar NEW badge.
+  final _badgePulse = ValueNotifier<double>(0);
+  Timer? _pulseTimer;
+  var _pulseIndex = 0;
 
   void _syncBadgePulse() {
     if (!mounted) return;
@@ -41,11 +51,15 @@ class _GalleryPageState extends State<GalleryPage>
         !MediaQuery.disableAnimationsOf(context) &&
         (widget.path != '/' || _drawerOpen);
     if (active) {
-      if (!_badgePulse.isAnimating) _badgePulse.repeat();
+      _pulseTimer ??= Timer.periodic(_pulseStep, (_) {
+        _pulseIndex = (_pulseIndex + 1) % _pulseSteps;
+        _badgePulse.value = _pulseIndex / _pulseSteps;
+      });
     } else {
-      _badgePulse
-        ..stop()
-        ..value = 0;
+      _pulseTimer?.cancel();
+      _pulseTimer = null;
+      _pulseIndex = 0;
+      _badgePulse.value = 0;
     }
   }
 
@@ -146,6 +160,7 @@ class _GalleryPageState extends State<GalleryPage>
     _drawerHistory = null;
     entry?.remove();
     _drawerScope.dispose();
+    _pulseTimer?.cancel();
     _badgePulse.dispose();
     _content.dispose();
     _menu.dispose();
@@ -757,7 +772,7 @@ class _MenuItem extends StatefulWidget {
   });
   final GalleryEntry item;
   final bool active;
-  final Animation<double> badgePulse;
+  final ValueNotifier<double> badgePulse;
   final VoidCallback onPressed;
   @override
   State<_MenuItem> createState() => _MenuItemState();
@@ -871,13 +886,13 @@ class _MenuItemState extends State<_MenuItem> {
 class _NewBadge extends StatelessWidget {
   const _NewBadge({required this.active, required this.pulse});
   final bool active;
-  final Animation<double> pulse;
+  final ValueNotifier<double> pulse;
 
   @override
   Widget build(BuildContext context) {
-    // The pulse repeats indefinitely. The outer boundary keeps a tick from
+    // The pulse repeats indefinitely. The outer boundary keeps a step from
     // repainting the sidebar; the inner one keeps the badge's own picture, so
-    // a tick only moves a layer.
+    // a step only moves a layer.
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: pulse,
