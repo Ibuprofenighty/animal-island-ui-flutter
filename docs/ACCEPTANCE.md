@@ -289,12 +289,33 @@ Scope: the Gallery in a phone browser, not a native app. Everything here is desk
 - 开销，WebAssembly 构建、手机视口、主线程降速四倍、一轮：10 Mbit/s 下首次访问首帧 5.2 秒、再次访问 1.7 秒（不降速为 4.1 秒与 0.35 秒）；1.6 Mbit/s、150 毫秒下首次访问 23.5 秒，几乎全部花在首帧前的 4.2 MB 上。静止时 65 个路由中只有 21 个会出帧（侧栏及其脉动徽标不在屏幕上）；它们的帧中位数为 11.3 毫秒，Skill 与 Progress 超过 16.7 毫秒。滚动时各路由中位数为 8.5 毫秒（构建 2.6、栅格 5.5），34 个路由超过 8 毫秒，Progress 超过 16.7 毫秒。不降速时静止没有路由超过 16.7 毫秒。`tool/measure_frame_cost.mjs` 与 `tool/measure_first_paint.mjs` 用 `CPU` 与 `PHONE` 做这项测量。
 - 需要在真机上看的（线上 Gallery）：首页（滑动惯性）、Tooltip（点一个悬停示例，再点别处）、Input 与 Form（键盘是否挡住输入框）、Select 与 DatePicker（打开后滑动页面）、Progress 与 Skill（滚动是否卡顿）、K 线图（两次点按画线，滑动滚动页面）、小号 Switch 与 Radio（是否容易点中）。
 
+## Close-out of 0.5.1 to 0.5.6, at 0.5.7 / 0.5.1–0.5.6 收尾（0.5.7，2026-12-27）
+
+A summary; the sections above hold the numbers and conditions. Nothing here is a claim of visual parity or of readiness for commercial use.
+
+| Release | What changed | Evidence | Limit |
+|---|---|---|---|
+| 0.5.1 | Measured offsets against the reference followed up; chart volume bars at 3:1 | Geometry and contrast tests | Component text 1–3 px offsets on several pages remain, listed in that section |
+| 0.5.2 | Idle frames: the sidebar badge pulse steps instead of animating every frame | Alternating frame sampling of two builds | Pages with their own running demos still tick |
+| 0.5.3 | Frame cost while opening, scrolling, hovering and drawing | Scenario sampling on 65 routes | One desktop machine, headless Chrome |
+| 0.5.4 | WebAssembly build measured, not adopted | First paint and frame cost of both builds | — |
+| 0.5.5 | Renderer differences fixed, WebAssembly build adopted; Edge, motion frames and a dark-theme self-check | Pixel comparison of both renderers from one build; stepped-clock frame capture; all routes in Edge 159 | The frame-cost comparison is one run on a busy machine; idle raster is dearer on about thirty pages; the dark theme has no reference to compare with |
+| 0.5.6 | Phone browser in emulation; touch tooltip, narrow range field, scene clip | Emulated captures and touch sessions on both sides; tests | No device was used |
+
+An independent read-only review of the whole range (one reviewer, by reading, nothing run) reported thirteen findings. Fixed in 0.5.6: a tooltip opening on a touch that scrolls; an enlarged scene drawn outside its box until it was still; the track dots kept twice; unreachable branches in the web preparation tool; three statements in this file that contradicted the code or each other; a missing caveat on the 0.5.5 frame-cost run; an overstated test claim in `docs/MAINTENANCE.md`; two unregistered behaviour differences. Recorded, not changed: kept images are enlarged bitmaps under an ancestor that magnifies them; a range date shrinks without a lower limit (awaits a decision, `docs/DESIGN.md`); the Gallery's dashed panel images have no size cap; a browser without WebGL downloads the unused module before running the script build; the Gallery's inline code spans name their weight by hand, without a test. The reviewer did not check runtime behaviour, the measurements, most chart code outside the changes, or the agreement of the Chinese and English text.
+
+Awaiting the owner: the range date in a narrow field; the dark-theme items listed in the 0.5.5 section; the Rate splash ring (hollow in the reference, filled here); the phone differences listed in the 0.5.6 section; a look at the listed pages on a real phone.
+
+中文摘要：上表按版本列出改了什么、证据是什么、边界在哪里；数字与条件见各节。一次独立只读审查（一位审查者，只读代码，未运行）报告十三条发现：已在 0.5.6 修正的有触摸滑动误开提示、放大的场景在静止前画出盒外、轨道圆点被缓存两次、网页准备工具中走不到的分支、本文件中三处与代码或彼此矛盾的说法、0.5.5 帧开销那一轮缺少的限定说明、维护文档中夸大的测试说法、两处未登记的行为差异。已记录未改的有：缓存成图的内容被祖先放大时是放大的位图；范围日期缩小没有下限（待决定，见 `docs/DESIGN.md`）；Gallery 虚线面板的图没有尺寸上限；没有 WebGL 的浏览器会先下载用不到的模块；Gallery 行内代码的字重靠手写保持，没有测试。审查者没有检查运行时行为、测量数字、改动之外的大部分图表代码以及中英文是否逐句一致。待所有者决定：窄输入框中的范围日期、0.5.5 一节列出的深色主题事项、Rate 的水花圆环（参考是空心，这里是实心）、0.5.6 一节列出的手机差异，以及在真机上看一遍列出的页面。这里的任何内容都不是视觉一致或可商用的声明。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |
 |---|---|
 | Browser hover | Qualified intermediate raw frames in Chrome and Edge are incomplete. / Chrome、Edge 悬停中间原始帧证据不完整。 |
 | Firefox, Safari | Not installed on the test machine; the script build with CanvasKit that they would run was exercised only in Chrome reporting another engine (0.5.5). / 测试机未安装；它们会运行的脚本构建与 CanvasKit 只在让 Chrome 报告为其他内核时走过。 |
+| Phone | No device was used; a phone browser was checked only in desktop Chrome emulation (0.5.6). Native Android and iOS builds were not run. / 没有用真机；手机浏览器只在桌面 Chrome 模拟中检查过。原生 Android、iOS 构建未运行。 |
+| Dark theme | The reference has none, so it was a self-check of each component, not a comparison; the items awaiting a decision are in the 0.5.5 section. / 参考没有深色主题，所以是逐组件自查而不是对照；待决定事项见 0.5.5 一节。 |
 | Edge narrow viewport | The required actual 375px after-state capture remains outstanding. / 仍缺实际 375px 的修复后画面。 |
 | Native presentation | Rendered application pixels do not establish OS outer-window or physical-panel presentation. / 应用像素不证明系统外窗或物理屏幕呈现。 |
 | Packaged onsite use | Fresh package hashes and builds do not replace a new mouse/keyboard/hover/performance run of those binaries. / 新包校验与构建不能替代对应二进制现场复测。 |
