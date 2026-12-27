@@ -1,27 +1,50 @@
-"""Give the generated Gallery entry scripts content identities for static hosting.
+"""Give the generated Gallery entry files content identities for static hosting.
 
-GitHub Pages can retain a prior Flutter service worker and unversioned scripts.
-Publish one content-named bootstrap and app script, with no duplicate runtime.
+GitHub Pages can retain a prior Flutter service worker and unversioned files.
+Publish one content-named bootstrap and one content-named copy of each
+application file, with no duplicate runtime. The application script is always
+there; a `flutter build web --wasm` output also has the WebAssembly module and
+its support script, and they are named in the same way.
 Run after `flutter build web`, before uploading the generated directory.
 """
 from pathlib import Path
 import hashlib
 import json
 
+# Bootstrap key and file of the application script, then of the two files
+# only a WebAssembly build has.
+SCRIPT = ("mainJsPath", "main.dart.js")
+WASM = (("mainWasmPath", "main.dart.wasm"), ("jsSupportRuntimePath", "main.dart.mjs"))
+
+
+def _content_name(name, data):
+    stem, extension = name.split(".", 1)
+    return stem + "." + hashlib.sha256(data).hexdigest()[:16] + "." + extension
+
 
 def prepare(directory):
     root = Path(directory)
-    app = root / "main.dart.js"
     bootstrap = root / "flutter_bootstrap.js"
     index = root / "index.html"
-    app_name = "main." + hashlib.sha256(app.read_bytes()).hexdigest()[:16] + ".dart.js"
     loader = bootstrap.read_text(encoding="utf-8")
-    old_path = '"mainJsPath":"main.dart.js"'
-    if loader.count(old_path) != 1:
-        raise ValueError("Expected one generated dart2js entrypoint")
-    loader = loader.replace(old_path, '"mainJsPath":' + json.dumps(app_name))
+    entries = [SCRIPT]
+    present = [(root / name).is_file() for _, name in WASM]
+    if any(present):
+        if not all(present):
+            raise FileNotFoundError("Expected both files of the WebAssembly build")
+        entries += WASM
+    names = {}
+    for key, name in entries:
+        renamed = _content_name(name, (root / name).read_bytes())
+        old_path = json.dumps(key) + ":" + json.dumps(name)
+        if loader.count(old_path) != 1:
+            raise ValueError("Expected one generated " + key + " entry")
+        loader = loader.replace(old_path, json.dumps(key) + ":" + json.dumps(renamed))
+        names[name] = renamed
+    if 'Path":"main.dart.' in loader:
+        raise ValueError("The bootstrap names an application file that was not renamed")
     loader_bytes = loader.encode("utf-8")
-    bootstrap_name = "flutter_bootstrap." + hashlib.sha256(loader_bytes).hexdigest()[:16] + ".js"
+    bootstrap_name = _content_name("flutter_bootstrap.js", loader_bytes)
     html = index.read_text(encoding="utf-8")
     if html.count('src="flutter_bootstrap.js"') != 1:
         raise ValueError("Expected one bootstrap script in Gallery index")
@@ -30,14 +53,18 @@ def prepare(directory):
     # the renamed file, or the browser downloads a script nothing runs.
     if html.count('href="main.dart.js"') != 1:
         raise ValueError("Expected one application script preload in Gallery index")
-    html = html.replace('href="main.dart.js"', 'href="' + app_name + '"')
-    if (root / app_name).exists() or (root / bootstrap_name).exists():
+    html = html.replace('href="main.dart.js"', 'href="' + names["main.dart.js"] + '"')
+    if any((root / renamed).exists() for renamed in [*names.values(), bootstrap_name]):
         raise FileExistsError("Use a fresh Flutter build output")
-    app.rename(root / app_name)
+    for name, renamed in names.items():
+        (root / name).rename(root / renamed)
     bootstrap.write_bytes(loader_bytes)
     bootstrap.rename(root / bootstrap_name)
     index.write_text(html, encoding="utf-8", newline="\n")
-    return {"app": app_name, "bootstrap": bootstrap_name}
+    result = {"app": names["main.dart.js"], "bootstrap": bootstrap_name}
+    if len(names) > 1:
+        result.update(wasm=names["main.dart.wasm"], support=names["main.dart.mjs"])
+    return result
 
 
 if __name__ == "__main__":

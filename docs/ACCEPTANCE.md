@@ -169,6 +169,56 @@ Measured with the scenarios of `tool/measure_frame_cost.mjs` on two local releas
 - 仍然较贵、未改动：带坐标轴的图表在一次读数的 200 毫秒强调动画中，每帧重画整个绘图区（网格、坐标轴文字、图形），每帧约 4 至 6 毫秒，K 线页仍最贵（悬停中位数 6.1 毫秒，95 分位 18.1 毫秒）；组件页是一个绘制层，页内任何变化或滚动都会重新绘制整页；在 Background 页悬停壁纸色块会重新生成快照（95 分位 22 毫秒）。
 - 未做：未在显示器、其他浏览器或手机上测量，每个场景仅一轮；场景不包含打开弹层（Select、DatePicker、Modal、Drawer）、输入文字，或除趋势线外的拖动，也没有步进仪表盘与环形进度的读数。
 
+## WebAssembly build measured, not adopted at 0.5.4 / 测量 WebAssembly 构建，未采用（0.5.4，2026-12-27）
+
+The Gallery was built twice from the 0.5.3 sources, `flutter build web --release` (dart2js, CanvasKit) and the same with `--wasm` (dart2wasm, skwasm; single-threaded, because GitHub Pages cannot send the headers threads need), and the two were compared with the scripts of the sections above: headless Chrome with GPU on one Windows desktop at 1440x1000, local static server with gzip. Flutter's loader runs the WebAssembly build only where the engine is Chromium and has WasmGC; Firefox and Safari would get the script build from the same directory. The condition for switching was set beforehand: first paint faster and frame cost not worse. It was not met, so the deployed Gallery still builds dart2js.
+
+| First load, 10 Mbit/s and 40 ms, median of 3 | First frame, new profile | Bytes before it | First frame, reload in the same profile |
+|---|---|---|---|
+| dart2js | 4.41 s | 4.6 MB | 0.57 s |
+| `--wasm`, index unchanged (the script build is preloaded and never run) | 5.13 s | 5.5 MB | 0.26 s |
+| `--wasm`, index preloading the module instead of the script | 4.03 s | 4.2 MB | 0.27 s |
+
+| Frames, dart2js → `--wasm`, one run | Routes | Build, median of the routes' medians | Raster, the same | Frames over 8 ms, all routes |
+|---|---|---|---|---|
+| Still | 65 | 1.2 → 0.4 ms | 1.4 → 1.4 ms | 67 → 37 |
+| Scroll | 65 | 1.7 → 0.6 ms | 2.0 → 2.0 ms | 1521 → 199 |
+| Hover | 65 | 1.3 → 0.4 ms | 1.6 → 1.7 ms | 1309 → 257 |
+| Entry | 64 | 2.5 → 1.2 ms | 1.6 → 1.6 ms | 888 → 199 |
+| Drawing a trend line | 1 | 5.1 → 1.5 ms | 2.3 → 2.5 ms | 81 → 3 |
+
+- Faster: the first frame by 0.4 s with the preload corrected, a reload by 0.3 s, and build time on every route.
+- Worse, frame cost: raster time rose on the pages that draw the most shapes. Median raster per frame: Background 2.0 → 5.5 ms scrolling, 3.0 → 6.4 hovering, 3.0 → 7.2 opening; Progress 1.6 → 3.7 scrolling with the 95th percentile 2.9 → 19.9 ms, 93 → 69 frames a second and 8 → 88 frames over 8 ms (two repeats: 95th percentile 6.2 → 20.4 and 6.3 → 19.3 ms, 62 → 55 and 61 → 49 frames a second); Cursor 2.6 → 5.5, Table 2.2 → 3.8 and Typewriter 2.5 → 4.1 hovering; NoData about 0.9 more in every scenario. Build and raster together rose by more than 0.3 ms at the median on 7 routes still, 5 scrolling, 5 hovering and 3 opening, and fell on 47 to 57. A profile of Progress scrolling shows skwasm spending 1.67 s of a 3 s sample replaying and flushing the page's drawing where CanvasKit spends 0.75 s; this is the renderer, not the page's own code.
+- Worse, appearance: on the Button page the card heading sits one pixel lower under skwasm (rows 209 to 221) than under CanvasKit and in the reference capture (rows 208 to 220), and the code sample text differs as well. All 65 routes were captured with both builds under reduced motion and none is identical; 40 differ from that heading row on, 19 differ by at most 2 of 255 in a channel. Only the Button page was read row by row; Home, Image and Skill differ over large areas that were not analysed (they animate or load images).
+- Loading: a directory prepared by `tool/prepare_gallery_web.py` from a `--wasm` build loaded the module, its support script and skwasm in Chrome, and the script build with CanvasKit when the browser was made to report another engine; the only failed requests were the two deliberately missing images.
+- Kept from this round: `tool/prepare_gallery_web.py` names the files of either build by content. Not kept: `--wasm` in the workflow and the preload of the module in `example/web/index.html`; with the index as it is, a `--wasm` build downloads the script build without running it.
+- To adopt it later: the dear pages need their still drawing kept as images (as the wallpaper patterns are), text positions have to be compared with the reference again on skwasm, and from then on two renderers have to agree with the reference instead of one.
+- Not done: no display, no Edge, Firefox, Safari or phone, one run per scenario, the deployed site was not measured, overlays and typing were not exercised, and nothing was measured with threads.
+
+用 0.5.3 的源码把 Gallery 构建两次：`flutter build web --release`（dart2js、CanvasKit）与加 `--wasm` 的同一命令（dart2wasm、skwasm；GitHub Pages 无法发送多线程所需的响应头，因此是单线程），并用上文各节的脚本对比：无头 Chrome（启用 GPU）、一台 Windows 桌面机、1440x1000、本地静态服务器（gzip）。Flutter 的加载器只在 Chromium 内核且支持 WasmGC 的浏览器上运行 WebAssembly 构建；Firefox 与 Safari 会从同一目录取脚本构建。切换条件事先定好：首屏更快且帧开销不变差。条件未满足，线上 Gallery 仍构建 dart2js。
+
+| 首次加载，10 Mbit/s、40 毫秒，3 次取中位数 | 首帧（全新配置） | 首帧前字节 | 首帧（同一配置重新加载） |
+|---|---|---|---|
+| dart2js | 4.41 秒 | 4.6 MB | 0.57 秒 |
+| `--wasm`，index 不变（脚本构建被预加载但不运行） | 5.13 秒 | 5.5 MB | 0.26 秒 |
+| `--wasm`，index 改为预加载模块 | 4.03 秒 | 4.2 MB | 0.27 秒 |
+
+| 帧开销，dart2js → `--wasm`，一轮 | 路由数 | 构建：各路由中位数的中位数 | 栅格：同上 | 超过 8 毫秒的帧（全部路由） |
+|---|---|---|---|---|
+| 静止 | 65 | 1.2 → 0.4 毫秒 | 1.4 → 1.4 毫秒 | 67 → 37 |
+| 滚动 | 65 | 1.7 → 0.6 毫秒 | 2.0 → 2.0 毫秒 | 1521 → 199 |
+| 悬停 | 65 | 1.3 → 0.4 毫秒 | 1.6 → 1.7 毫秒 | 1309 → 257 |
+| 入场 | 64 | 2.5 → 1.2 毫秒 | 1.6 → 1.6 毫秒 | 888 → 199 |
+| 画趋势线 | 1 | 5.1 → 1.5 毫秒 | 2.3 → 2.5 毫秒 | 81 → 3 |
+
+- 更快：修正预加载后首帧快 0.4 秒，重新加载快 0.3 秒，所有路由的构建时间都下降。
+- 变差（帧开销）：图形最多的页面栅格时间上升。每帧栅格中位数：Background 滚动 2.0 → 5.5 毫秒、悬停 3.0 → 6.4、入场 3.0 → 7.2；Progress 滚动 1.6 → 3.7，95 分位 2.9 → 19.9 毫秒，每秒 93 → 69 帧，超过 8 毫秒的帧 8 → 88（重复两次：95 分位 6.2 → 20.4 与 6.3 → 19.3 毫秒，每秒 62 → 55 与 61 → 49 帧）；悬停时 Cursor 2.6 → 5.5、Table 2.2 → 3.8、Typewriter 2.5 → 4.1；NoData 各场景约多 0.9。构建加栅格的中位数上升超过 0.3 毫秒的路由：静止 7 个、滚动 5 个、悬停 5 个、入场 3 个；下降的有 47 至 57 个。对 Progress 滚动的剖析显示，3 秒采样中 skwasm 用 1.67 秒重放并提交页面的绘制，CanvasKit 用 0.75 秒；这是渲染器的差别，不是页面自身的代码。
+- 变差（外观）：Button 页的卡片标题在 skwasm 下低一个像素（第 209 至 221 行），CanvasKit 与参考截图在第 208 至 220 行；代码示例文字也有差异。两个构建在减少动效下各截取全部 65 个路由，没有一张完全相同；40 张从该标题行起有差异，19 张每通道最多相差 2（满值 255）。只有 Button 页逐行读过；Home、Image、Skill 有大面积差异（有动画或加载图片），未分析。
+- 加载：`tool/prepare_gallery_web.py` 处理过的 `--wasm` 构建目录在 Chrome 中加载了模块、其支持脚本与 skwasm；让浏览器报告为其他内核时加载脚本构建与 CanvasKit；失败的请求只有两张故意缺失的图片。
+- 本轮保留：`tool/prepare_gallery_web.py` 能按内容命名两种构建的文件。未保留：工作流中的 `--wasm` 与 `example/web/index.html` 对模块的预加载；按现在的 index，`--wasm` 构建会下载脚本构建而不运行它。
+- 以后要采用：较贵页面的静止绘制需要像壁纸图案那样保存为图片，文字位置要在 skwasm 上重新与参考对照，此后需要两个渲染器都与参考一致，而不是一个。
+- 未做：未在显示器、Edge、Firefox、Safari 或手机上测量，每个场景仅一轮，未测线上站点，未操作弹层与输入，未测多线程。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |
@@ -215,7 +265,7 @@ Deployed site after the change (GitHub Pages, same script and desktop, median of
 | unlimited | 0.8 s | 1.8 s | 4.6 MB | 1.0 s |
 
 - The network limit also delays requests answered from the cache; the warm figure under the limit is not a cache measurement.
-- `--wasm` is an experiment only. The deployed Gallery still builds dart2js: `tool/prepare_gallery_web.py` handles that entry point alone, and the frame-cost sampling and the page comparison were done on CanvasKit, not on skwasm.
+- `--wasm` was an experiment here. It was measured in full at 0.5.4 (section above) and not adopted; the deployed Gallery still builds dart2js.
 - Deferred story parts were not built: the Gallery's own code is 0.24 MB and the library 0.41 MB of the 4.3 MB script (`--dump-info`); the rest is the framework and the Dart runtime.
 
 ## Web frame cost at 0.5.0 (2026-12-24)
