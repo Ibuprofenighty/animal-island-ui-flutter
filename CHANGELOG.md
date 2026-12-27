@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.4 — WebAssembly build measured, not adopted (2026-12-27)
+
+- **No change to the library or to how the Gallery looks or loads.** The Gallery was built with `--wasm` and compared with the current build. It reaches its first frame 0.4 s sooner and spends less time building every page, but the pages that draw the most shapes (Background, Progress, Cursor, Table, Typewriter, NoData) raster dearer, Progress scrolls at fewer frames a second, and card headings sit one pixel lower than in the current build and the reference. The condition set beforehand was "first paint faster and frame cost not worse", so the deployed Gallery stays on dart2js. Numbers and what adopting it would take are in `docs/ACCEPTANCE.md`.
+- **Tooling:** `tool/prepare_gallery_web.py` names the files of a `--wasm` build by content as well (the module and its support script), and refuses a build with only one of the two.
+
 ## 0.5.3 — cheaper frames while a page is used (2026-12-26)
 
 - **Faster, no change in appearance:** a dashed outline (`IslandDashedBorderPainter`, and with it the dashed Button, Tag, Card, NoData, Upload, Calendar and number surfaces) is cut into dashes once for its shape, colour and size and replayed on later paints; before, every repaint of the page around it cut and drew each dash again. The dotted track of Progress is kept in the same way. A focus outline that is transparent draws nothing. `IslandChart` paints into a layer of its own, so a page that scrolls or changes beside a chart no longer paints the chart again.
