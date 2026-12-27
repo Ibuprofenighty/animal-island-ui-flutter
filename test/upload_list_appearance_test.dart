@@ -129,7 +129,11 @@ void main() {
           )
           .color;
       expect(disc('预览 a.png'), isNull, reason: 'transparent at rest');
-      expect(glyph(IslandGlyph.eye), isNull, reason: 'inherits at rest');
+      expect(
+        glyph(IslandGlyph.eye),
+        IslandTokens.light.ink,
+        reason: 'light-surface ink at rest',
+      );
       final m = await mouse(t);
       await m.moveTo(eye.center);
       await t.pumpAndSettle();
@@ -301,6 +305,36 @@ void main() {
       expect(border(), const Color(0xffc4b89e));
     } finally {
       h.dispose();
+    }
+  });
+
+  testWidgets('icons on the light upload surfaces keep light ink in a dark '
+      'theme', (t) async {
+    for (final listType in IslandUploadListType.values) {
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: IslandLocalizations.delegates,
+          supportedLocales: IslandLocalizations.supportedLocales,
+          theme: IslandTheme.create(brightness: Brightness.dark),
+          home: Scaffold(
+            body: IslandThemeHost(
+              data: IslandTheme.create(brightness: Brightness.dark),
+              child: upload(
+                const IslandUploadFile(id: 'a', name: 'a.txt', size: 1),
+                listType: listType,
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      final icons = t.widgetList<IslandIcon>(inUpload(find.byType(IslandIcon)));
+      expect(icons, isNotEmpty, reason: '$listType');
+      for (final i in icons) {
+        expect(i.color, isNot(IslandTokens.dark.ink), reason: '$listType');
+        expect(i.color, isNotNull, reason: '$listType ${i.glyph}');
+      }
     }
   });
 }

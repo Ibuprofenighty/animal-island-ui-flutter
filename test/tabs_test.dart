@@ -450,6 +450,44 @@ void main() {
       expect(holdsPanel, isTrue);
     },
   );
+
+  testWidgets('a tab that loses selection drops its shadow at once', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: IslandTheme.create(),
+        home: Scaffold(
+          body: IslandTabs.uncontrolled(
+            items: const [
+              IslandTab(value: 'a', label: Text('Alpha'), child: Text('A')),
+              IslandTab(value: 'b', label: Text('Beta'), child: Text('B')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    // Whether any box around the label paints a shadow now, mid-animation
+    // included.
+    bool shadow(String label) => t
+        .renderObjectList<RenderDecoratedBox>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .any((box) {
+          final decoration = box.decoration;
+          return decoration is BoxDecoration &&
+              (decoration.boxShadow ?? const []).isNotEmpty;
+        });
+    expect(shadow('Alpha'), isTrue);
+    await t.tap(find.text('Beta'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 16));
+    expect(shadow('Alpha'), isFalse);
+    expect(shadow('Beta'), isTrue);
+    await t.pumpAndSettle();
+  });
 }
 
 class _MountProbe extends StatefulWidget {

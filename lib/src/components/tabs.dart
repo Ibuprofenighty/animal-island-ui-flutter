@@ -224,8 +224,14 @@ class _IslandTabsState<T extends Object> extends State<IslandTabs<T>> {
                                     // Theme-owned selected fill (light default:
                                     // reference `.tabItem.active` #0cc0b5).
                                     final activeFill = tokens.leafSelected;
+                                    // The shadow rises with selection and
+                                    // leaves at once with the fill: fading
+                                    // out, it would show as a grey pill
+                                    // behind the tab that lost its fill.
                                     return AnimatedContainer(
-                                      duration: duration,
+                                      duration: selected
+                                          ? duration
+                                          : Duration.zero,
                                       curve: const Cubic(.4, 0, .2, 1),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(24),
