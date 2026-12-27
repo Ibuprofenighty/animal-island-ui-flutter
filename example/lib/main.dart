@@ -1,3 +1,5 @@
+import 'dart:ui' show FramePhase;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -10,18 +12,15 @@ import 'shared/theme.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // `--dart-define=ISLAND_GALLERY_FRAME_TIMINGS=true` prints the engine's
-  // build and raster time of each batch of frames for
+  // start, build and raster time of each frame for
   // tool/measure_frame_cost.mjs; off, the callback is not compiled in.
   if (const bool.fromEnvironment('ISLAND_GALLERY_FRAME_TIMINGS')) {
     WidgetsBinding.instance.addTimingsCallback((timings) {
-      var build = 0, raster = 0;
-      for (final timing in timings) {
-        build += timing.buildDuration.inMicroseconds;
-        raster += timing.rasterDuration.inMicroseconds;
-      }
       // The measuring script reads this line from the console.
       // ignore: avoid_print
-      print('FT ${timings.length} $build $raster');
+      print(
+        'FT ${[for (final timing in timings) '${timing.timestampInMicroseconds(FramePhase.buildStart)}:${timing.buildDuration.inMicroseconds}:${timing.rasterDuration.inMicroseconds}'].join(' ')}',
+      );
     });
   }
   LicenseRegistry.addLicense(() async* {

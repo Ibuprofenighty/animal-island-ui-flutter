@@ -1,5 +1,7 @@
 import 'package:flutter/rendering.dart';
 
+import '../internal/picture_cache.dart';
+
 /// Paints one explicit shape with a recipe-owned dashed stroke.
 ///
 /// Each contour starts at phase zero; a trailing dash stops at its end. Open
@@ -24,30 +26,39 @@ class IslandDashedBorderPainter extends CustomPainter {
   final Color color;
   final double strokeWidth, dash, gap;
 
+  // A page of dashed cards holds a few dozen outlines.
+  static final _outlines =
+      PictureCache<(OutlinedBorder, Color, double, double, double, Size)>(96);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final path = shape.getOuterPath(
-      (Offset.zero & size).deflate(strokeWidth / 2),
-    );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-    for (final metric in path.computeMetrics()) {
-      for (
-        double distance = 0;
-        distance < metric.length;
-        distance += dash + gap
-      ) {
-        canvas.drawPath(
-          metric.extractPath(
-            distance,
-            (distance + dash).clamp(0, metric.length),
-          ),
-          paint,
-        );
+    // Cut and drawn once for these inputs; a repaint replays the dashes.
+    _outlines.paint(canvas, (shape, color, strokeWidth, dash, gap, size), (
+      canvas,
+    ) {
+      final path = shape.getOuterPath(
+        (Offset.zero & size).deflate(strokeWidth / 2),
+      );
+      final paint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth;
+      for (final metric in path.computeMetrics()) {
+        for (
+          double distance = 0;
+          distance < metric.length;
+          distance += dash + gap
+        ) {
+          canvas.drawPath(
+            metric.extractPath(
+              distance,
+              (distance + dash).clamp(0, metric.length),
+            ),
+            paint,
+          );
+        }
       }
-    }
+    });
   }
 
   @override
