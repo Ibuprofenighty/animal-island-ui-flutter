@@ -289,11 +289,7 @@ class _GalleryHomeState extends State<GalleryHome>
                   header: true,
                   child: Text(
                     title,
-                    strutStyle: const StrutStyle(
-                      fontSize: 24,
-                      height: 33 / 24,
-                      forceStrutHeight: true,
-                    ),
+                    strutStyle: galleryLine(33, 25),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -660,11 +656,7 @@ class _GalleryHomeState extends State<GalleryHome>
                           children: [
                             Text(
                               entries[id]!.label.split(' ').first,
-                              strutStyle: const StrutStyle(
-                                fontSize: 15,
-                                height: 20 / 15,
-                                forceStrutHeight: true,
-                              ),
+                              strutStyle: galleryLine(20, 15),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -676,11 +668,7 @@ class _GalleryHomeState extends State<GalleryHome>
                             // fixed 18px line box for mixed Latin/CJK runs.
                             Text(
                               summary,
-                              strutStyle: const StrutStyle(
-                                fontSize: 12,
-                                height: 1.5,
-                                forceStrutHeight: true,
-                              ),
+                              strutStyle: galleryLine(18, 13),
                               style: const TextStyle(
                                 fontSize: 12,
                                 height: 1.5,
@@ -775,15 +763,11 @@ class _GalleryHomeState extends State<GalleryHome>
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'MIT License · Reference Gallery',
                           textAlign: TextAlign.center,
-                          strutStyle: StrutStyle(
-                            fontSize: 12,
-                            height: 16 / 12,
-                            forceStrutHeight: true,
-                          ),
-                          style: TextStyle(
+                          strutStyle: galleryLine(16, 12),
+                          style: const TextStyle(
                             fontSize: 12,
                             color: HomeWallpaperInk.body,
                           ),

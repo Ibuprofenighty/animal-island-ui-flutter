@@ -171,11 +171,7 @@ class _TabsStoryState extends State<TabsStory> {
                       caption,
                       strutStyle: caption.contains('默认')
                           ? galleryNormalLine(12)
-                          : const StrutStyle(
-                              fontSize: 12,
-                              height: 16 / 12,
-                              forceStrutHeight: true,
-                            ),
+                          : galleryLine(16, 12),
                       style: TextStyle(
                         fontSize: 12,
                         color: IslandTokens.light.muted,

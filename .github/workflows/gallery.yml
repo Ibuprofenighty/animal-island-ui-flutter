@@ -60,7 +60,7 @@ jobs:
         working-directory: example
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: flutter build web --release --no-pub --no-web-resources-cdn --base-href "${BASE_PATH}/"
+        run: flutter build web --wasm --release --no-pub --no-web-resources-cdn --base-href "${BASE_PATH}/"
       - name: Name entry scripts by content
         run: python tool/prepare_gallery_web.py
       - name: Upload Gallery

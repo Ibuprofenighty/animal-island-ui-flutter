@@ -2,10 +2,10 @@
 
 GitHub Pages can retain a prior Flutter service worker and unversioned files.
 Publish one content-named bootstrap and one content-named copy of each
-application file, with no duplicate runtime. The application script is always
-there; a `flutter build web --wasm` output also has the WebAssembly module and
-its support script, and they are named in the same way.
-Run after `flutter build web`, before uploading the generated directory.
+application file, with no duplicate runtime: the script, and the WebAssembly
+module and support script of a `flutter build web --wasm` output. The Gallery
+index preloads all three by name, so that is the build to run this on.
+Run after `flutter build web --wasm`, before uploading the generated directory.
 """
 from pathlib import Path
 import hashlib
@@ -49,11 +49,15 @@ def prepare(directory):
     if html.count('src="flutter_bootstrap.js"') != 1:
         raise ValueError("Expected one bootstrap script in Gallery index")
     html = html.replace('src="flutter_bootstrap.js"', 'src="' + bootstrap_name + '"')
-    # The application script is preloaded by name; keep that link pointing at
-    # the renamed file, or the browser downloads a script nothing runs.
-    if html.count('href="main.dart.js"') != 1:
-        raise ValueError("Expected one application script preload in Gallery index")
-    html = html.replace('href="main.dart.js"', 'href="' + names["main.dart.js"] + '"')
+    # The index preloads the application files by name; keep those names
+    # pointing at the renamed files, or the browser downloads files nothing
+    # runs. It names all three, so the build must be a WebAssembly build.
+    for _, name in (SCRIPT, *WASM):
+        if html.count("'" + name + "'") != 1:
+            raise ValueError("Expected one preload of " + name + " in Gallery index")
+        if name not in names:
+            raise FileNotFoundError("The Gallery index preloads " + name + "; build with --wasm")
+        html = html.replace("'" + name + "'", "'" + names[name] + "'")
     if any((root / renamed).exists() for renamed in [*names.values(), bootstrap_name]):
         raise FileExistsError("Use a fresh Flutter build output")
     for name, renamed in names.items():

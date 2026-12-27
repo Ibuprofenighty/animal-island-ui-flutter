@@ -3,6 +3,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/palette.dart';
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 class DividerStory extends StatelessWidget {
   const DividerStory({super.key});
@@ -74,14 +75,10 @@ class _OceanWaveDemoState extends State<_OceanWaveDemo> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           '新增示例：海浪分割线',
-          strutStyle: StrutStyle(
-            fontSize: 18,
-            height: 1.5,
-            forceStrutHeight: true,
-          ),
-          style: TextStyle(
+          strutStyle: galleryLine(27, 20),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: GalleryPalette.storyInk,

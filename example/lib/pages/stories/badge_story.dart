@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
 class BadgeStory extends StatelessWidget {
@@ -123,11 +124,7 @@ class BadgeStory extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 color.referenceName,
-                strutStyle: const StrutStyle(
-                  fontSize: 11,
-                  height: 15 / 11,
-                  forceStrutHeight: true,
-                ),
+                strutStyle: galleryLine(15, 11),
                 style: TextStyle(
                   fontSize: 11,
                   color: IslandTokens.light.muted,

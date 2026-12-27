@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 import '../../shared/static_paint.dart';
 
@@ -45,11 +46,7 @@ class _TitleStoryState extends State<TitleStory> {
       const SizedBox(height: 16),
       Text(
         text,
-        strutStyle: const StrutStyle(
-          fontSize: 12,
-          height: 4 / 3,
-          forceStrutHeight: true,
-        ),
+        strutStyle: galleryLine(16, 12),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,

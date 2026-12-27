@@ -105,6 +105,9 @@ class _NotificationStoryState extends State<NotificationStory> {
                   style: TextStyle(
                     fontSize: 14 * 13 / 16,
                     fontFamily: IslandTheme.codeFontFamily,
+                    // The paragraph's weight, named: see StoryLabel's code
+                    // spans.
+                    fontWeight: FontWeight.w500,
                     fontFamilyFallback: DefaultTextStyle.of(context)
                         .style
                         .fontFamilyFallback,

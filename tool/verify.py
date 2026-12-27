@@ -284,7 +284,7 @@ def main():
         if actual.resolve()!=extracted.resolve():raise RuntimeError("Consumer resolved the wrong package.")
         run("consumer-test",[flutter,"test","--reporter","json"],consumer)
         if args.builds:
-            run("web-build",[flutter,"build","web","--release","--no-web-resources-cdn"],ROOT/"example")
+            run("web-build",[flutter,"build","web","--wasm","--release","--no-web-resources-cdn"],ROOT/"example")
             run("windows-build",[flutter,"build","windows","--release"],ROOT/"example")
             run("windows-flow",[flutter,"test","integration_test/gallery_test.dart","-d","windows","--reporter","expanded"],ROOT/"example")
         sizes={}

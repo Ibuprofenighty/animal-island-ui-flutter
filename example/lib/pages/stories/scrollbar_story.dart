@@ -51,6 +51,8 @@ class ScrollbarStory extends StatelessWidget {
     text: value,
     style: TextStyle(
       fontFamily: IslandTheme.codeFontFamily,
+      // The paragraph's weight, named: see StoryLabel's code spans.
+      fontWeight: FontWeight.w400,
       fontFamilyFallback: DefaultTextStyle.of(context).style.fontFamilyFallback,
     ),
   );

@@ -1169,26 +1169,27 @@ void main() {
         find.descendant(
           of: find.byType(StoryPanel),
           matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.foregroundPainter != null,
+            (w) => w is CustomPaint && w.painter is IslandDashedBorderPainter,
           ),
         ),
         findsNothing,
       );
       final dashed = await heading(true);
       expect(dashed, solid);
+      // The outline is drawn over the panel and kept as an image.
       final painter =
           t
                   .widget<CustomPaint>(
-                    find.ancestor(
-                      of: find.text('许可证'),
+                    find.descendant(
+                      of: find.byType(StoryPanel),
                       matching: find.byWidgetPredicate(
                         (w) =>
                             w is CustomPaint &&
-                            w.foregroundPainter is IslandDashedBorderPainter,
+                            w.painter is IslandDashedBorderPainter,
                       ),
                     ),
                   )
-                  .foregroundPainter!
+                  .painter!
               as IslandDashedBorderPainter;
       expect(painter.color, const Color(0xffe8e2d6));
     });

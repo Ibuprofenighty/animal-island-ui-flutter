@@ -534,7 +534,9 @@ void main() {
         expect(span('// abcdefg').style!.color, const Color(0xff9d8f7e));
         // `#` comments keep the comment colour and stay upright.
         expect(span('# abcdefgh').style!.fontStyle, isNull);
-        expect(span('# abcdefgh').style!.fontWeight, isNull);
+        // Coloured tokens name the block's own weight: one that only
+        // inherited it is drawn with synthetic bold by the skwasm renderer.
+        expect(span('# abcdefgh').style!.fontWeight, FontWeight.w600);
         expect(span('# abcdefgh').style!.color, const Color(0xff9d8f7e));
         expect(span('abcdefghij').style?.fontStyle, isNull);
         List<TextBox> rows() {
@@ -578,7 +580,7 @@ void main() {
           host(const IslandCodeBlock(code: '// note\nfinal a = 1;')),
         );
         expect(span('// note').style!.fontStyle, isNull);
-        expect(span('// note').style!.fontWeight, isNull);
+        expect(span('// note').style!.fontWeight, FontWeight.w600);
       },
     );
 

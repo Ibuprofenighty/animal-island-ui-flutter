@@ -300,11 +300,7 @@ class _IconTileState extends State<_IconTile> {
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.visible,
-          strutStyle: const StrutStyle(
-            fontSize: 11,
-            height: 13 / 11,
-            forceStrutHeight: true,
-          ),
+          strutStyle: galleryLine(13, 10),
           style: const TextStyle(
             fontSize: 11,
             fontFamily: IslandTheme.codeFontFamily,
@@ -317,11 +313,7 @@ class _IconTileState extends State<_IconTile> {
           iconLabels[name] ?? title,
           strutStyle: _cjkPattern.hasMatch(iconLabels[name] ?? title)
               ? galleryNormalLine(13)
-              : const StrutStyle(
-                  fontSize: 13,
-                  height: 18 / 13,
-                  forceStrutHeight: true,
-                ),
+              : galleryLine(18, 13),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,

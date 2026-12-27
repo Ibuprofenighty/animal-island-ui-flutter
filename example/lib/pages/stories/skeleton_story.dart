@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
 class SkeletonStory extends StatefulWidget {
@@ -28,11 +29,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
       children: [
         Text(
           label,
-          strutStyle: const StrutStyle(
-            fontSize: 13,
-            height: 18 / 13,
-            forceStrutHeight: true,
-          ),
+          strutStyle: galleryLine(18, 13),
           style: TextStyle(
             fontSize: 13,
             height: 18 / 13,
@@ -188,11 +185,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
           ),
           child: Text(
             '内容已加载，骨架屏自动隐藏',
-            strutStyle: const StrutStyle(
-              fontSize: 16,
-              height: 25 / 16,
-              forceStrutHeight: true,
-            ),
+            strutStyle: galleryLine(25, 18),
             style: TextStyle(
               fontSize: 16,
               height: 25 / 16,
