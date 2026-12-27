@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.5.8 — owner decisions of 2026-12-27 applied
+
+- **Rate:** the splash starts as a ring around the star, as in the reference (its dots are box shadows, which are not drawn under their own element); it was a filled disc.
+- **Touch, anchored panels (Select, pickers, click Tooltip, Pagination size list):** the page under an open panel scrolls as in the reference. A finger that moves outside the panel scrolls the page and no longer closes the panel; a tap outside still closes it. A finger that moves on the panel scrolls the page the anchor is in, unless something inside the panel scrolls. Mouse behaviour is unchanged.
+- **Dark theme (the reference has none):** a disabled `IslandTextField` is dimmer than an enabled one instead of a pale grey block; the `IslandDrawerHost` backplane is a tone below the dark canvas instead of white.
+- **Gallery, sidebar NEW badge:** the text is white (and #fc736d on the active white badge) as in the reference, at about 2.9:1 by owner decision; it was the dark readable role. The pulse advances every frame again: the 50 ms steps of 0.5.2 made the text jump in size. The frames 0.5.2 saved on a still page are spent again; this was not re-measured.
+- **Changed API:** `IslandDrawerHost.backgroundColor` is nullable; null (the default) follows the theme. A colour passed explicitly behaves as before.
+- **Decided, unchanged:** range dates keep shrinking to fit a narrow field; Select, picker and Pagination fields stay light in a dark theme; chart map labels stay white as in the reference. Extra touch slop on small controls waits for a look on a real phone.
+
 ## 0.5.7 — close-out of 0.5.1 to 0.5.6 (2026-12-27)
 
 - **Records only; no library code changed.** `docs/ACCEPTANCE.md` summarises what 0.5.1 to 0.5.6 changed, the evidence for each, the outcome of an independent read-only review of the whole range, what awaits a decision, and what is still not verified (no real phone, no Firefox or Safari, a dark theme with no reference to compare with).

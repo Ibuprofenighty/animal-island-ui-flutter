@@ -131,7 +131,8 @@ class _IslandTextFieldState extends State<IslandTextField> {
       IslandSize.large => 48.0,
     };
     const lineHeight = 1.5715;
-    const disabledText = InputColors.disabledText;
+    final brightness = Theme.of(context).brightness;
+    final disabledText = InputColors.disabledText(brightness);
     final colors = InputColors.of(context, tokens);
     final errorColor = colors.error;
     final warningColor = colors.warning;
@@ -186,7 +187,9 @@ class _IslandTextFieldState extends State<IslandTextField> {
         ),
       ),
       decoration: BoxDecoration(
-        color: widget.enabled ? tokens.inputSurface : InputColors.disabledFill,
+        color: widget.enabled
+            ? tokens.inputSurface
+            : InputColors.disabledFill(brightness),
         borderRadius: BorderRadius.circular(50),
       ),
       child: TextField(

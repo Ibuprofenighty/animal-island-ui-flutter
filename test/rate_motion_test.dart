@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
@@ -30,6 +31,53 @@ Future<int> centerAlpha(WidgetTester t, int star) async {
 }
 
 void main() {
+  testWidgets('the splash starts as a ring around the star, not a disc', (
+    t,
+  ) async {
+    final shot = GlobalKey();
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: IslandLocalizations.delegates,
+        supportedLocales: IslandLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: RepaintBoundary(
+              key: shot,
+              child: const Padding(
+                padding: EdgeInsets.all(40),
+                child: IslandRate(count: 1),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.bySemanticsLabel('1 星'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 30));
+    final boundary =
+        shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final star =
+        t.getCenter(find.bySemanticsLabel('1 星')) -
+        t.getTopLeft(find.byKey(shot));
+    late ui.Image image;
+    late ByteData bytes;
+    await t.runAsync(() async {
+      image = await boundary.toImage();
+      bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    });
+    int alpha(Offset p) =>
+        bytes.getUint8((p.dy.round() * image.width + p.dx.round()) * 4 + 3);
+
+    // Below the star, inside the 22px element (scaled 1.18) the reference
+    // hangs its shadows on: nothing is drawn there.
+    expect(alpha(star + const Offset(0, 10)), 0);
+    // Just outside it the splash shows.
+    expect(alpha(star + const Offset(0, 13.5)), greaterThan(0));
+    image.dispose();
+  });
+
   testWidgets('Rate pops only new stars with350ms duration and60ms stagger', (
     t,
   ) async {

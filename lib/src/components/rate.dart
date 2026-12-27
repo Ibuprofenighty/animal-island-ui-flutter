@@ -290,6 +290,15 @@ class _RateSplash extends CustomPainter {
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(scale);
+    // The reference draws the dots as box shadows of a 22px round element,
+    // and a box shadow is never drawn under its own element: while the dots
+    // still overlap the middle they read as a ring, not a disc.
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(const Rect.fromLTRB(-200, -200, 200, 200))
+        ..addOval(Rect.fromCircle(center: Offset.zero, radius: 11)),
+    );
     paintSixDotSplash(canvas, Offset.zero, 22, RateColors.splash, progress);
     canvas.restore();
   }

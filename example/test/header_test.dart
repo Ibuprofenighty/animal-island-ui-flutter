@@ -362,6 +362,16 @@ void main() {
         tester.widget<TextButton>(item('Button 按钮')).style!.splashFactory,
         NoSplash.splashFactory,
       );
+      // Reference S.menuBadge text: white on the gradient, #fc736d on the
+      // active white pill.
+      Color? newText(String label) => tester
+          .widget<Text>(
+            find.descendant(of: item(label), matching: find.text('NEW')),
+          )
+          .style!
+          .color;
+      expect(newText('Icon 图标'), const Color(0xffffffff));
+      expect(newText('Skill 介绍'), const Color(0xfffc736d));
       final active = badge(tester, 'Skill 介绍');
       expect(active.color, Colors.white);
       expect(active.gradient, isNull);
@@ -502,19 +512,14 @@ void main() {
 
       await showPath(tester, '/title', reduced: false);
       expect(scale(), closeTo(1, 1e-6));
-      // The pulse advances every 50 ms and asks for no frame in between.
-      await tester.pump(const Duration(milliseconds: 49));
-      expect(scale(), closeTo(1, 1e-6));
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      await tester.pump(const Duration(milliseconds: 1));
-      expect(scale(), greaterThan(1));
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      // Still the first step 49 ms later.
+      // It moves in every frame, as the reference CSS animation does.
+      await tester.pump(const Duration(milliseconds: 16));
       final first = scale();
-      await tester.pump(const Duration(milliseconds: 49));
-      expect(scale(), first);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      await tester.pump(const Duration(milliseconds: 801));
+      expect(first, greaterThan(1));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(scale(), greaterThan(first));
+      await tester.pump(const Duration(milliseconds: 868));
       expect(scale(), closeTo(1.08, 1e-6));
       await tester.pump(const Duration(milliseconds: 900));
       expect(scale(), closeTo(1, 1e-6));

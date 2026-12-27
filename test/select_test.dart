@@ -18,6 +18,58 @@ const options = [
   IslandOption(value: 'c', label: 'Cherry', disabled: true),
 ];
 void main() {
+  testWidgets('on a touch screen the page under an open Select still scrolls: '
+      'a swipe outside keeps the panel, a swipe on it scrolls the page, a '
+      'tap outside closes it', (t) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: IslandLocalizations.delegates,
+        supportedLocales: IslandLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 60),
+                IslandSelect<String>(
+                  options: options,
+                  value: 'a',
+                  onChanged: (_) {},
+                  label: 'Fruit',
+                ),
+                const SizedBox(height: 300),
+                const Text('Elsewhere'),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('Apple'));
+    await t.pumpAndSettle();
+    expect(find.text('Berry'), findsOneWidget);
+
+    await t.drag(find.text('Elsewhere'), const Offset(0, -80));
+    await t.pumpAndSettle();
+    final afterOutside = scroll.offset;
+    expect(afterOutside, greaterThan(0));
+    expect(find.text('Berry'), findsOneWidget);
+
+    await t.drag(find.text('Berry'), const Offset(0, -30));
+    await t.pumpAndSettle();
+    expect(scroll.offset, greaterThan(afterOutside));
+    expect(find.text('Berry'), findsOneWidget);
+
+    await t.tap(find.text('Elsewhere'));
+    await t.pumpAndSettle();
+    expect(find.text('Berry'), findsNothing);
+  });
+
   testWidgets(
     'Select keyboard skips disabled and rejected proposals preserve parent value',
     (t) async {

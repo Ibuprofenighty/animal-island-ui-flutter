@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' show ImageFilter, PointMode;
 
@@ -28,22 +27,16 @@ class GalleryPage extends StatefulWidget {
   State<GalleryPage> createState() => _GalleryPageState();
 }
 
-class _GalleryPageState extends State<GalleryPage> {
-  /// Reference `menuBadgePulse` period.
-  static const _pulsePeriod = Duration(milliseconds: 1800);
-
-  /// The pulse moves a badge edge by at most about 0.14px in 50 ms. It
-  /// advances in steps of that length: on the web every frame rasterizes the
-  /// whole page again, so a step per display frame would make a still page
-  /// cost at least three times as many frames.
-  static const _pulseStep = Duration(milliseconds: 50);
-  static final _pulseSteps =
-      _pulsePeriod.inMilliseconds ~/ _pulseStep.inMilliseconds;
-
-  /// Shared pulse phase, 0 to 1, of every sidebar NEW badge.
-  final _badgePulse = ValueNotifier<double>(0);
-  Timer? _pulseTimer;
-  var _pulseIndex = 0;
+class _GalleryPageState extends State<GalleryPage>
+    with SingleTickerProviderStateMixin {
+  /// Shared pulse phase, 0 to 1, of every sidebar NEW badge: the reference
+  /// `menuBadgePulse` period, advanced every display frame as a CSS
+  /// animation is. Steps of 50 ms were tried to save frames on a still page;
+  /// the badge text visibly jumped in size between them.
+  late final _badgePulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
 
   void _syncBadgePulse() {
     if (!mounted) return;
@@ -51,15 +44,11 @@ class _GalleryPageState extends State<GalleryPage> {
         !MediaQuery.disableAnimationsOf(context) &&
         (widget.path != '/' || _drawerOpen);
     if (active) {
-      _pulseTimer ??= Timer.periodic(_pulseStep, (_) {
-        _pulseIndex = (_pulseIndex + 1) % _pulseSteps;
-        _badgePulse.value = _pulseIndex / _pulseSteps;
-      });
+      if (!_badgePulse.isAnimating) _badgePulse.repeat();
     } else {
-      _pulseTimer?.cancel();
-      _pulseTimer = null;
-      _pulseIndex = 0;
-      _badgePulse.value = 0;
+      _badgePulse
+        ..stop()
+        ..value = 0;
     }
   }
 
@@ -160,7 +149,6 @@ class _GalleryPageState extends State<GalleryPage> {
     _drawerHistory = null;
     entry?.remove();
     _drawerScope.dispose();
-    _pulseTimer?.cancel();
     _badgePulse.dispose();
     _content.dispose();
     _menu.dispose();
@@ -772,7 +760,7 @@ class _MenuItem extends StatefulWidget {
   });
   final GalleryEntry item;
   final bool active;
-  final ValueNotifier<double> badgePulse;
+  final Animation<double> badgePulse;
   final VoidCallback onPressed;
   @override
   State<_MenuItem> createState() => _MenuItemState();
@@ -880,19 +868,17 @@ class _MenuItemState extends State<_MenuItem> {
 /// Reference S.menuBadge. Inactive: `linear-gradient(135deg,#fc736d,#f7825a)`
 /// with a `0 1px 0 rgba(114,93,66,.25)` shadow; active: a white pill with a
 /// `.15` shadow. `menuBadgePulse` scales 1 -> 1.08 -> 1 over 1.8s
-/// ease-in-out. Text uses the readable danger roles (authorized colour
-/// difference from the reference white / #fc736d text); reduced motion holds
+/// ease-in-out. Text is the reference white / #fc736d; reduced motion holds
 /// the resting scale.
 class _NewBadge extends StatelessWidget {
   const _NewBadge({required this.active, required this.pulse});
   final bool active;
-  final ValueNotifier<double> pulse;
+  final Animation<double> pulse;
 
   @override
   Widget build(BuildContext context) {
-    // The pulse repeats indefinitely. The outer boundary keeps a step from
-    // repainting the sidebar; the inner one keeps the badge's own picture, so
-    // a step only moves a layer.
+    // The pulse repeats indefinitely. The outer boundary keeps a frame of
+    // it from repainting the sidebar.
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: pulse,
@@ -935,8 +921,8 @@ class _NewBadge extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 letterSpacing: .6,
                 color: active
-                    ? IslandTokens.light.dangerText
-                    : IslandTokens.light.onDanger,
+                    ? IslandColorway.red.accent
+                    : GalleryPalette.newBadgeText,
               ),
             ),
           ),

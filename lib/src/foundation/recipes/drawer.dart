@@ -1,9 +1,14 @@
+import 'package:flutter/widgets.dart';
+
 import '../palette.dart';
 
 /// Drawer colour recipe (fixed light panel).
 abstract final class DrawerColors {
-  /// IslandDrawerHost default backplane exposed when the page recedes.
-  static const hostBackplane = Primitive.neutral1000;
+  /// IslandDrawerHost default backplane exposed when the page recedes:
+  /// white as the reference, and below the dark canvas in a dark theme (the
+  /// reference has none).
+  static Color hostBackplane(Brightness brightness) =>
+      brightness == Brightness.dark ? Primitive.teal194 : Primitive.neutral1000;
   static const panel = Primitive.sand962;
   static const panelShadow = Primitive.brown331A18;
   static const title = Primitive.brown492;
