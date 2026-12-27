@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.5.3 — cheaper frames while a page is used (2026-12-26)
+
+- **Faster, no change in appearance:** a dashed outline (`IslandDashedBorderPainter`, and with it the dashed Button, Tag, Card, NoData, Upload, Calendar and number surfaces) is cut into dashes once for its shape, colour and size and replayed on later paints; before, every repaint of the page around it cut and drew each dash again. The dotted track of Progress is kept in the same way. A focus outline that is transparent draws nothing. `IslandChart` paints into a layer of its own, so a page that scrolls or changes beside a chart no longer paints the chart again.
+- **Gallery:** the caption text of the stories measured its baseline on every paint and every line; it now measures once for its style and the loaded fonts.
+- **Measured:** `tool/measure_frame_cost.mjs` takes `SCENARIO=entry`, `scroll`, `hover` or `draw` and reports the median, the 95th percentile and the frames over 8 ms while a page opens, scrolls, is crossed by the pointer or has a trend line drawn. The numbers before and after, and what stays dear, are in `docs/ACCEPTANCE.md`.
+
 ## 0.5.2 — still pages draw fewer frames (2026-12-25)
 
 - **Gallery, behaviour change:** the pulse of the sidebar NEW badges advances in 50 ms steps instead of every display frame; its period, scale and curve are unchanged. A still component page now draws 20 frames a second instead of one per display frame. Registered in `docs/DESIGN.md`.

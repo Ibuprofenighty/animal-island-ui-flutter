@@ -133,6 +133,42 @@ Measured with `tool/measure_frame_cost.mjs` on two local release builds (0.5.1 a
 - 图表页并不比其他页面更贵：同一轮中柱状图页每帧栅格 0.85 毫秒，Button 页 0.97，Table 页 1.23。0.5.0 记录的约 1.0 升至 1.3 毫秒未再出现。
 - 未做：分步呼吸未与参考逐帧比较，也未在显示器上查看；步进仅由测试保证。
 
+## Frames during interaction at 0.5.3 / 交互中的帧开销（0.5.3，2026-12-26）
+
+Measured with the scenarios of `tool/measure_frame_cost.mjs` on two local release builds (0.5.2 with the per-frame printout, and this version) in headless Chrome with GPU on one Windows desktop at 1440x1000, sampled in alternating batches of eight pages, one run per scenario. The pointer and the wheel are driven by the browser's debugging interface, not by a hand. "Build" is the engine's time for build, layout and paint of a frame, "raster" its time to draw it; both are engine timing, not frame delivery on a display, not another browser and not a phone. The headless browser presents about 144 frames a second, so "over 8 ms" counts frames that would miss a display of that rate.
+
+| Scenario | Routes | Build, median of the routes' medians | Build, median of the routes' 95th percentiles | Frames over 8 ms, all routes |
+|---|---|---|---|---|
+| Scroll (wheel down, then up, 2 s) | 65 | 2.3 → 1.9 ms | 5.9 → 3.7 ms | 1853 → 905 |
+| Hover (pointer crosses the content in rows, 2.4 s) | 65 | 1.2 → 1.3 ms | 3.2 → 2.8 ms | 1365 → 1134 |
+| Entry (page opened again after its code is loaded, 1.5 s) | 64 | 2.9 → 2.9 ms | 7.8 → 6.4 ms | 1077 → 758 |
+| Drawing a trend line on the candle chart (3 s) | 1 | 9.3 → 4.3 ms | 12.6 → 7.3 ms | 198 → 82 |
+| Still | 65 | 1.0 → 1.1 ms | 1.5 → 1.7 ms | 65 → 34; frame rates unchanged |
+
+- Pages that were dear: scrolling NoData took 11.9 ms of build time per frame at the median and now takes 1.9; Skill 17.9 → 7.0; Progress 13.6 → 7.1; Select 3.7 → 1.3. Opening them: NoData 12.0 → 2.6, Skill 18.1 → 6.5, Progress 14.0 → 5.0, Typewriter 6.8 → 2.1. On Skill and Progress more frames pass 8 ms than before although each is cheaper: the page now draws more frames in the same two seconds.
+- The 20 chart routes while scrolling: median 4.8 → 4.0 ms, 95th percentile 12.2 → 7.9 ms, frames over 8 ms 1333 → 631. While the pointer crosses them the 95th percentile fell from 14.2 to 10.2 ms; the median did not fall (2.3 → 2.4 ms).
+- Raster time did not change in any scenario (medians 1.4 to 1.9 ms).
+- Appearance: 12 screenshots of the two builds (Button, Calendar, Card, NoData, Progress at rest and scrolled, Skill at rest and scrolled, Tag, Upload, column and candle chart) are identical pixel for pixel.
+- Still dear, not changed: a chart with axes paints its whole plot (grid, axis text, marks) on every frame of a reading's 200 ms emphasis, about 4 to 6 ms each, and the candle page stays the dearest (hover 6.1 ms at the median, 18.1 ms at the 95th percentile); a component page is one layer, so a change anywhere in it, or a scroll, paints the whole page again; hovering the wallpaper swatches of the Background page takes a new snapshot (95th percentile 22 ms).
+- Not done: no display, no other browser, no phone, one run per scenario; the scenarios do not open overlays (Select, DatePicker, Modal, Drawer), type, or drag anything but the trend line, and the gauge and arc readings were not stepped.
+
+以 `tool/measure_frame_cost.mjs` 的场景模式测量两个本地 release 构建（带逐帧输出的 0.5.2 与本版本），无头 Chrome（启用 GPU）、一台 Windows 桌面机、1440x1000，每 8 页交替采样，每个场景一轮。指针与滚轮由浏览器调试接口驱动，不是人手操作。“构建”是引擎完成一帧的构建、布局与绘制记录的时间，“栅格”是把它画出来的时间；两者都是引擎计时，不代表显示器上的实际出帧，也不代表其他浏览器或手机。无头浏览器每秒约呈现 144 帧，“超过 8 毫秒”指在该刷新率下会掉的帧。
+
+| 场景 | 路由数 | 构建：各路由中位数的中位数 | 构建：各路由 95 分位的中位数 | 超过 8 毫秒的帧（全部路由） |
+|---|---|---|---|---|
+| 滚动（滚轮向下再向上，2 秒） | 65 | 2.3 → 1.9 毫秒 | 5.9 → 3.7 毫秒 | 1853 → 905 |
+| 悬停（指针逐行扫过内容，2.4 秒） | 65 | 1.2 → 1.3 毫秒 | 3.2 → 2.8 毫秒 | 1365 → 1134 |
+| 入场（代码已加载后再次打开页面，1.5 秒） | 64 | 2.9 → 2.9 毫秒 | 7.8 → 6.4 毫秒 | 1077 → 758 |
+| 在 K 线图上画趋势线（3 秒） | 1 | 9.3 → 4.3 毫秒 | 12.6 → 7.3 毫秒 | 198 → 82 |
+| 静止 | 65 | 1.0 → 1.1 毫秒 | 1.5 → 1.7 毫秒 | 65 → 34；帧率不变 |
+
+- 原先较贵的页面：滚动 NoData 页每帧构建中位数由 11.9 降至 1.9 毫秒；Skill 17.9 → 7.0；Progress 13.6 → 7.1；Select 3.7 → 1.3。打开页面：NoData 12.0 → 2.6，Skill 18.1 → 6.5，Progress 14.0 → 5.0，Typewriter 6.8 → 2.1。Skill 与 Progress 超过 8 毫秒的帧数反而增多，是因为每帧更便宜后，同样两秒内绘制的帧更多。
+- 20 个图表路由滚动时：中位数 4.8 → 4.0 毫秒，95 分位 12.2 → 7.9 毫秒，超过 8 毫秒的帧 1333 → 631。指针扫过图表时 95 分位由 14.2 降至 10.2 毫秒；中位数没有下降（2.3 → 2.4 毫秒）。
+- 各场景的栅格时间没有变化（中位数 1.4 至 1.9 毫秒）。
+- 外观：两个构建的 12 张截图（Button、Calendar、Card、NoData、Progress 静止与滚动后、Skill 静止与滚动后、Tag、Upload、柱状图、K 线图）逐像素一致。
+- 仍然较贵、未改动：带坐标轴的图表在一次读数的 200 毫秒强调动画中，每帧重画整个绘图区（网格、坐标轴文字、图形），每帧约 4 至 6 毫秒，K 线页仍最贵（悬停中位数 6.1 毫秒，95 分位 18.1 毫秒）；组件页是一个绘制层，页内任何变化或滚动都会重新绘制整页；在 Background 页悬停壁纸色块会重新生成快照（95 分位 22 毫秒）。
+- 未做：未在显示器、其他浏览器或手机上测量，每个场景仅一轮；场景不包含打开弹层（Select、DatePicker、Modal、Drawer）、输入文字，或除趋势线外的拖动，也没有步进仪表盘与环形进度的读数。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |

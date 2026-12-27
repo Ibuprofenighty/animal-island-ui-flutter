@@ -602,25 +602,29 @@ class _IslandChartState extends State<IslandChart>
           }
           return KeyEventResult.ignored;
         },
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: widget.backgroundColor ?? colors.surface,
-            border: Border.all(
-              color: widget.borderColor ?? colors.border,
-              width: border,
+        // The page around the chart is painted again whenever it scrolls or
+        // one of its own parts changes; the chart then keeps its picture.
+        child: RepaintBoundary(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: widget.backgroundColor ?? colors.surface,
+              border: Border.all(
+                color: widget.borderColor ?? colors.border,
+                width: border,
+              ),
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
             ),
-            borderRadius: const BorderRadius.all(Radius.circular(20)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(padding + border),
-            child: LayoutBuilder(
-              builder: (context, constraints) => _content(
-                context,
-                colors,
-                base,
-                label,
-                reduced,
-                constraints.maxWidth.isFinite ? constraints.maxWidth : 640,
+            child: Padding(
+              padding: EdgeInsets.all(padding + border),
+              child: LayoutBuilder(
+                builder: (context, constraints) => _content(
+                  context,
+                  colors,
+                  base,
+                  label,
+                  reduced,
+                  constraints.maxWidth.isFinite ? constraints.maxWidth : 640,
+                ),
               ),
             ),
           ),

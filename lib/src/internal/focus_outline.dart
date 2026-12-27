@@ -47,6 +47,10 @@ class _FocusOutlinePainter extends BoxPainter {
   final FocusOutline decoration;
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    // An outline at rest is transparent: nothing to cut a path for.
+    if (decoration.color.a == 0 && (decoration.backingColor?.a ?? 0) == 0) {
+      return;
+    }
     final path = decoration.shape.getOuterPath(
       (offset & configuration.size!).inflate(
         decoration.offset + decoration.width / 2,

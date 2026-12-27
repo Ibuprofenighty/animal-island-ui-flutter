@@ -374,7 +374,22 @@ class _RenderStoryLineBox extends RenderShiftedBox {
   set metrics(_StoryMetrics value) {
     if (_metrics == value) return;
     _metrics = value;
+    _baseline = null;
     markNeedsLayout();
+  }
+
+  void _fontsChanged() => _baseline = null;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void detach() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.detach();
   }
 
   int _lines = 1;
@@ -413,8 +428,12 @@ class _RenderStoryLineBox extends RenderShiftedBox {
 
   double lineHeight(double width) => line * lineCount(width);
 
-  /// Blink's first baseline below the top of the box.
-  double get baseline {
+  /// Blink's first baseline below the top of the box. Measured once for the
+  /// metrics and the loaded fonts: every paint and every line asks for it.
+  double get baseline => _baseline ??= _measureBaseline();
+  double? _baseline;
+
+  double _measureBaseline() {
     final m = _metrics;
     // A digit is set in the first family of the stack, the primary font.
     final painter = TextPainter(

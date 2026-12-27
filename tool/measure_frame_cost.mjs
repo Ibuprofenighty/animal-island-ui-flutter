@@ -4,19 +4,35 @@
 //
 // Each directory is a release web build made with
 // `--dart-define=ISLAND_GALLERY_FRAME_TIMINGS=true`, which prints the engine's
-// own build and raster time for every batch of frames. Every route of
-// docs/reference-page-inventory.json (and the home page) is opened, left to
-// settle for WARMUP ms (default 2500, so entry animations are over) and then
-// sampled idle for SAMPLE ms (default 3000). With several directories the
-// pages are sampled in alternating batches of BATCH pages (default 8), so
+// own start, build and raster time of every frame. With several directories
+// the pages are sampled in alternating batches of BATCH pages (default 8), so
 // that drift of the machine falls on all builds alike. ROUTES limits the run
-// to a comma-separated list of route ids. Do not run builds or tests on the
-// same machine while this runs.
+// to a comma-separated list of route ids; without it every route of
+// docs/reference-page-inventory.json and the home page is opened. Do not run
+// builds or tests on the same machine while this runs.
 //
-// Reported per page and build: frames per second, mean build and raster time
-// per frame in ms. A page that produces no frame while idle shows 0 frames.
-// This is engine timing in headless Chrome with GPU; it is not frame delivery
-// on a display. Requires Node 22+ and Chrome (CHROME for its path).
+// SCENARIO chooses what happens while a page is sampled:
+//
+//   idle    (default) the page is left to settle for WARMUP ms (default 2500,
+//           so entry animations are over) and sampled untouched for SAMPLE ms
+//           (default 3000).
+//   entry   the page is opened once to load its code, left for a still page,
+//           and sampled from the moment it is opened again.
+//   scroll  the wheel turns the page down for half of the sample and back up.
+//   hover   the pointer crosses the content in rows.
+//   draw    chart-candle only: a trend line is started and its free end is
+//           moved across the prices.
+//
+// The pointer positions belong to the 1440 x 1000 window this script opens.
+// Frames are counted by their own start time, so a frame of the page before
+// does not fall into a sample.
+//
+// Reported per page and build: frames per second, then for build and raster
+// time the median and the 95th percentile in ms, the number of frames whose
+// build and raster time together pass 8 ms, and the dearest frame. A page
+// that produces no frame shows 0 frames. This is engine timing in headless
+// Chrome with GPU; it is not frame delivery on a display. Requires Node 22+
+// and Chrome (CHROME for its path).
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -33,6 +49,9 @@ if (!targets.length) {
 const WARMUP = Number(process.env.WARMUP ?? 2500);
 const SAMPLE = Number(process.env.SAMPLE ?? 3000);
 const BATCH = Number(process.env.BATCH ?? 8);
+const SCENARIO = process.env.SCENARIO ?? 'idle';
+// A page without motion, shown before an entry is sampled.
+const STILL = 'divider-comp';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -41,6 +60,8 @@ const inventory = JSON.parse(readFileSync(join(root, 'docs/reference-page-invent
 let routes = ['', ...inventory.groups.flatMap((g) => g.items.map((i) => i.id)),
   ...(inventory.linked_routes ?? []).map((i) => i.id)];
 if (process.env.ROUTES) routes = process.env.ROUTES.split(',');
+else if (SCENARIO === 'draw') routes = ['chart-candle'];
+else if (SCENARIO === 'entry') routes = routes.filter((r) => r !== STILL);
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -108,6 +129,50 @@ async function session(port) {
 }
 
 
+// What is done to a page during its sample; each returns when SAMPLE ms are over.
+const scenarios = {
+  idle: () => sleep(SAMPLE),
+  entry: () => sleep(SAMPLE),
+  async scroll(mouse) {
+    await during((part) => mouse('mouseWheel', 820, 600, { deltaX: 0, deltaY: part < 0.5 ? 40 : -40 }));
+  },
+  async hover(mouse) {
+    // Eight rows over the content, alternating direction.
+    await during((part) => {
+      const row = Math.min(7, Math.floor(part * 8));
+      const along = part * 8 - row;
+      return mouse('mouseMoved', 300 + 1060 * (row % 2 ? 1 - along : along), 220 + row * 100);
+    });
+  },
+  async draw(mouse) {
+    const click = async (x, y) => {
+      await mouse('mouseMoved', x, y);
+      await mouse('mousePressed', x, y, { button: 'left', clickCount: 1 });
+      await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 });
+    };
+    await click(712, 521); // the draw button
+    await sleep(300);
+    await click(500, 650); // the first end
+    await during((part) => mouse('mouseMoved', 500 + 700 * Math.abs(1 - 2 * ((part * 3) % 1)), 620 + 120 * part));
+    await click(1200, 700);
+    await sleep(300);
+    await click(840, 521); // undo, so that the next sample starts alike
+  },
+};
+if (!scenarios[SCENARIO]) {
+  console.error(`unknown SCENARIO ${SCENARIO}; one of ${Object.keys(scenarios).join(', ')}`);
+  process.exit(2);
+}
+
+/// Calls [step] with the elapsed part of the sample, about once per frame.
+async function during(step) {
+  const start = performance.now();
+  for (let part = 0; part < 1; part = (performance.now() - start) / SAMPLE) {
+    await step(part);
+    await sleep(7);
+  }
+}
+
 async function open(index, base) {
   const port = 9500 + index;
   const chrome = spawn(CHROME, [
@@ -117,30 +182,52 @@ async function open(index, base) {
     '--no-first-run', '--no-default-browser-check', '--window-size=1440,1000', 'about:blank',
   ], { stdio: 'ignore' });
   const page = await session(port);
-  const total = [0, 0, 0];
+  // [start, build, raster] of every frame, in microseconds of the page clock.
+  let frames = [];
   page.listen((m) => {
     if (m.method !== 'Runtime.consoleAPICalled') return;
     const text = String(m.params.args[0]?.value ?? '');
     if (!text.startsWith('FT ')) return;
-    const [, frames, build, raster] = text.split(' ').map(Number);
-    total[0] += frames; total[1] += build; total[2] += raster;
+    for (const frame of text.split(' ').slice(1)) frames.push(frame.split(':').map(Number));
   });
   await page.send('Runtime.enable');
   await page.send('Page.enable');
   await page.send('Page.bringToFront');
   await page.send('Page.navigate', { url: base });
   await sleep(6000);
+  const go = (route) => page.send('Runtime.evaluate', { expression: `location.hash = '#/${route}'` });
+  const now = async () => (await page.send('Runtime.evaluate', { expression: 'performance.now()' })).result.value * 1000;
+  const mouse = (type, x, y, more = {}) => page.send('Input.dispatchMouseEvent', { type, x, y, ...more });
   return {
     chrome,
     async sample(route) {
-      await page.send('Runtime.evaluate', { expression: `location.hash = '#/${route}'` });
+      await go(route);
       await sleep(WARMUP);
-      total.fill(0);
-      await sleep(SAMPLE);
+      if (SCENARIO === 'entry') {
+        await go(STILL);
+        await sleep(1500);
+      }
+      frames = [];
+      const from = await now();
+      if (SCENARIO === 'entry') await go(route);
+      await scenarios[SCENARIO](mouse);
+      const to = await now();
       // Timings arrive in batches up to a second late.
       await sleep(1100);
-      const [frames, build, raster] = total;
-      return { frames, build: build / Math.max(1, frames) / 1000, raster: raster / Math.max(1, frames) / 1000 };
+      const mine = frames.filter(([start]) => start >= from && start < to);
+      const rank = (list, part) => (list.length ? list[Math.min(list.length - 1, Math.floor(list.length * part))] / 1000 : 0);
+      const build = mine.map((f) => f[1]).sort((a, b) => a - b);
+      const raster = mine.map((f) => f[2]).sort((a, b) => a - b);
+      const whole = mine.map((f) => f[1] + f[2]).sort((a, b) => a - b);
+      return {
+        rate: mine.length / ((to - from) / 1e6),
+        build: [rank(build, 0.5), rank(build, 0.95)],
+        raster: [rank(raster, 0.5), rank(raster, 0.95)],
+        over: whole.filter((v) => v > 8000).length,
+        median: rank(whole, 0.5),
+        worst: rank(whole, 1),
+        frames: mine.length,
+      };
     },
   };
 }
@@ -157,20 +244,21 @@ try {
 } finally {
   for (const build of builds) build.chrome.kill();
 }
-const fixed = (v) => v.toFixed(2).padStart(7);
-console.log(`builds ${targets.join(' | ')}  warm-up ${WARMUP} ms  sample ${SAMPLE} ms`);
-console.log(`${'route'.padEnd(22)}${targets.map(() => '  frames/s  build ms raster ms').join(' |')}`);
+const fixed = (v) => v.toFixed(2).padStart(6);
+console.log(`builds ${targets.join(' | ')}  scenario ${SCENARIO}  warm-up ${WARMUP} ms  sample ${SAMPLE} ms`);
+console.log(`${''.padEnd(16)}${targets.map(() => '       |  build ms    | raster ms    | over  dearest').join(' |')}`);
+console.log(`${'route'.padEnd(16)}${targets.map(() => ' fps   |  half   95% |  half   95% | 8 ms  ms     ').join(' |')}`);
 const costs = targets.map(() => []);
+const over = targets.map(() => 0);
 for (const [route, samples] of rows) {
-  console.log((route || '(home)').padEnd(22) + samples.map((s, i) => {
-    // The sample window plus the late batch is what the count covers.
-    const rate = s.frames / ((SAMPLE + 1100) / 1000);
-    if (s.frames) costs[i].push(s.build + s.raster);
-    return `  ${rate.toFixed(0).padStart(8)} ${fixed(s.build)} ${fixed(s.raster)}`;
+  console.log((route || '(home)').padEnd(16) + samples.map((s, i) => {
+    if (s.frames) costs[i].push(s.median);
+    over[i] += s.over;
+    return ` ${s.rate.toFixed(0).padStart(4)}  | ${fixed(s.build[0])}${fixed(s.build[1])} | ${fixed(s.raster[0])}${fixed(s.raster[1])} | ${String(s.over).padStart(4)}  ${fixed(s.worst)} `;
   }).join(' |'));
 }
 for (const [i, list] of costs.entries()) {
   list.sort((a, b) => a - b);
-  console.log(`${targets[i]}: median build + raster ${list.length ? list[Math.floor(list.length / 2)].toFixed(2) : 'n/a'} ms over ${list.length} pages with frames, worst ${list.length ? list[list.length - 1].toFixed(2) : 'n/a'} ms`);
+  console.log(`${targets[i]}: median frame (build + raster) ${list.length ? list[Math.floor(list.length / 2)].toFixed(2) : 'n/a'} ms over ${list.length} pages with frames, worst page ${list.length ? list[list.length - 1].toFixed(2) : 'n/a'} ms, ${over[i]} frames over 8 ms`);
 }
 process.exit(0);
