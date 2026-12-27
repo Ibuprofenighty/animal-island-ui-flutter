@@ -22,11 +22,12 @@ class IslandDrawerHost extends StatefulWidget {
   const IslandDrawerHost({
     super.key,
     required this.child,
-    this.backgroundColor = DrawerColors.hostBackplane,
+    this.backgroundColor,
   });
 
-  /// Backplane exposed when the page recedes.
-  final Color backgroundColor;
+  /// Backplane exposed when the page recedes. When null it is white in a
+  /// light theme and a tone below the canvas in a dark theme.
+  final Color? backgroundColor;
   final Widget child;
   @override
   State<IslandDrawerHost> createState() => _IslandDrawerHostState();
@@ -73,7 +74,9 @@ class _IslandDrawerHostState extends State<IslandDrawerHost> {
           child: ExcludeSemantics(
             excluding: active.isNotEmpty,
             child: ColoredBox(
-              color: widget.backgroundColor,
+              color:
+                  widget.backgroundColor ??
+                  DrawerColors.hostBackplane(Theme.of(context).brightness),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: depth ? 1 : 0),
                 duration: duration,

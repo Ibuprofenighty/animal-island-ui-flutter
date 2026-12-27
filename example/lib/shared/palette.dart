@@ -93,6 +93,11 @@ abstract final class GalleryPalette {
   static const headerGlass = Color.fromRGBO(255, 252, 244, .92);
   static const newBadgeActive = Color(0xffffffff);
 
+  /// Reference S.menuBadge text: white on the gradient (about 2.9:1, kept
+  /// by owner decision of 2026-12-27); the active badge reads the first
+  /// gradient stop on white.
+  static const newBadgeText = Color(0xffffffff);
+
   /// Second gradient stop; the first is IslandColorway.red.accent.
   static const newBadgeGradientEnd = Color(0xfff7825a);
   static const newBadgeShadowActive = Color(0x26725d42);

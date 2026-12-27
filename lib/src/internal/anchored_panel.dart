@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 enum PanelPlacement {
@@ -15,6 +16,12 @@ enum PanelPlacement {
 
 /// Owns only overlay placement and outside dismissal. The component owns selection,
 /// keyboard behavior and focus. Anchor and panel share one tap-region boundary.
+///
+/// On a touch screen the page under an open panel still scrolls, as it does
+/// in the reference, where the panel is part of the page: a finger that
+/// moves outside the panel scrolls and does not dismiss (a tap does), and a
+/// finger that moves on the panel scrolls the page the anchor is in, unless
+/// something in the panel scrolls itself.
 class AnchoredPanel extends StatefulWidget {
   const AnchoredPanel({
     super.key,
@@ -110,8 +117,62 @@ class _AnchoredPanelState extends State<AnchoredPanel>
 
   @override
   void dispose() {
+    pageDrag?.cancel();
     motion.dispose();
     super.dispose();
+  }
+
+  /// A pointer went down outside the anchor and the panel.
+  void outside(PointerDownEvent down) {
+    if (down.kind != PointerDeviceKind.touch) {
+      widget.onDismiss();
+      return;
+    }
+    // A finger dismisses when it lifts where it went down; one that moves
+    // is scrolling the page.
+    final router = GestureBinding.instance.pointerRouter;
+    late final PointerRoute route;
+    route = (event) {
+      if (event is PointerDownEvent) return;
+      if (event is PointerMoveEvent &&
+          (event.position - down.position).distance <= kTouchSlop) {
+        return;
+      }
+      router.removeRoute(down.pointer, route);
+      if (event is PointerUpEvent && mounted && widget.open) widget.onDismiss();
+    };
+    router.addRoute(down.pointer, route);
+  }
+
+  Drag? pageDrag;
+
+  /// Hands a vertical drag on the panel to the page the anchor scrolls in.
+  Widget overPage(Widget panel) {
+    final page = Scrollable.maybeOf(context, axis: Axis.vertical);
+    if (page == null) return panel;
+    final devices = ScrollConfiguration.of(context).dragDevices;
+    return RawGestureDetector(
+      gestures: {
+        VerticalDragGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
+              () => VerticalDragGestureRecognizer(supportedDevices: devices),
+              (drag) => drag
+                ..onStart = (details) {
+                  pageDrag = page.position.drag(details, () => pageDrag = null);
+                }
+                ..onUpdate = (details) {
+                  pageDrag?.update(details);
+                }
+                ..onEnd = (details) {
+                  pageDrag?.end(details);
+                }
+                ..onCancel = () {
+                  pageDrag?.cancel();
+                },
+            ),
+      },
+      child: panel,
+    );
   }
 
   Widget overlay(BuildContext context, OverlayChildLayoutInfo info) {
@@ -138,7 +199,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
                     excluding: !widget.open,
                     child: AnimatedBuilder(
                       animation: motion,
-                      child: widget.panel,
+                      child: overPage(widget.panel),
                       builder: (context, child) {
                         final t = widget.transitionCurve.transform(
                           motion.value,
@@ -169,7 +230,7 @@ class _AnchoredPanelState extends State<AnchoredPanel>
   @override
   Widget build(BuildContext context) => TapRegion(
     groupId: group,
-    onTapOutside: widget.open ? (_) => widget.onDismiss() : null,
+    onTapOutside: widget.open ? outside : null,
     child: OverlayPortal.overlayChildLayoutBuilder(
       controller: portal,
       overlayChildBuilder: overlay,

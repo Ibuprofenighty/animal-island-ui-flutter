@@ -36,9 +36,13 @@ final class InputColors {
   final Color bar, barHover;
 
   /// Reference `.wrapper-disabled .input` and placeholder; disabled controls
-  /// are exempt from the text contrast budget.
-  static const disabledText = Primitive.sand786;
-  static const disabledFill = Primitive.sand931;
+  /// are exempt from the text contrast budget. The reference has no dark
+  /// theme: there a disabled field is dimmer than an enabled one
+  /// (`inputSurface`) instead of the brightest thing on the page.
+  static Color disabledText(Brightness brightness) =>
+      brightness == Brightness.dark ? Primitive.green730 : Primitive.sand786;
+  static Color disabledFill(Brightness brightness) =>
+      brightness == Brightness.dark ? Primitive.teal303 : Primitive.sand931;
 }
 
 /// Switch colour recipe (fixed reference light control in every theme).

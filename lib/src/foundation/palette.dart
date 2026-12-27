@@ -201,7 +201,9 @@ abstract final class Primitive {
   static const green977 = Color(0xfff5fae9);
 
   // teal
+  static const teal194 = Color(0xff0d1714);
   static const teal270 = Color(0xff172b26);
+  static const teal303 = Color(0xff1d342d);
   static const teal333 = Color(0xff243c33);
   static const teal394 = Color(0xff005249);
   static const teal408 = Color(0xff00564f);
