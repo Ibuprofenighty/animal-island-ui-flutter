@@ -10,6 +10,75 @@ Widget host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 void main() {
+  testWidgets('a touch opens a hover tooltip, keeps the child action, and the '
+      'next touch elsewhere closes it', (t) async {
+    var taps = 0;
+    await t.pumpWidget(
+      host(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IslandTooltip(
+              message: 'Description',
+              child: IslandButton(
+                onPressed: () => taps++,
+                child: const Text('Action'),
+              ),
+            ),
+            const SizedBox(height: 200),
+            const Text('Elsewhere'),
+          ],
+        ),
+      ),
+    );
+    await t.tap(find.text('Action'));
+    await t.pumpAndSettle();
+    expect(taps, 1);
+    expect(find.text('Description'), findsOneWidget);
+    // A finger has no hover to leave: it stays.
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Description'), findsOneWidget);
+    await t.tap(find.text('Action'));
+    await t.pumpAndSettle();
+    expect(taps, 2);
+    expect(find.text('Description'), findsOneWidget);
+    await t.tap(find.text('Elsewhere'));
+    await t.pumpAndSettle();
+    expect(find.text('Description'), findsNothing);
+  });
+  testWidgets('a touch that scrolls from a hover trigger does not open it', (
+    t,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              children: [
+                const SizedBox(height: 300),
+                IslandTooltip(
+                  message: 'Description',
+                  child: IslandButton(
+                    onPressed: () {},
+                    child: const Text('Action'),
+                  ),
+                ),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.drag(find.text('Action'), const Offset(0, -120));
+    await t.pumpAndSettle();
+    expect(scroll.offset, greaterThan(0));
+    expect(find.text('Action'), findsOneWidget);
+    expect(find.text('Description'), findsNothing);
+  });
   testWidgets(
     'hover tooltip preserves child activation and allows travel into bubble',
     (t) async {

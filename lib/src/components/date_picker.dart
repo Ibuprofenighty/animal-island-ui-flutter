@@ -355,11 +355,18 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Reference `.value { flex: 1 }`: both endpoints share
-                    // the free width equally.
+                    // the free width equally. In a field too narrow for
+                    // them the reference overflows its parent; here a date
+                    // shrinks to fit, so that its day stays readable.
                     Expanded(
-                      child: Text(
-                        first == null ? placeholder : format(first),
-                        overflow: TextOverflow.ellipsis,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          first == null ? placeholder : format(first),
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
                       ),
                     ),
                     Container(
@@ -369,17 +376,22 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
                       color: PickerColors.rangeDivider,
                     ),
                     Expanded(
-                      child: Text(
-                        last == null ? placeholder : format(last),
-                        overflow: TextOverflow.ellipsis,
-                        style: last == null
-                            ? TextStyle(
-                                color: widget.disabled
-                                    ? PickerColors.disabledText
-                                    : IslandTokens.light.muted,
-                                fontWeight: FontWeight.w400,
-                              )
-                            : null,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          last == null ? placeholder : format(last),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: last == null
+                              ? TextStyle(
+                                  color: widget.disabled
+                                      ? PickerColors.disabledText
+                                      : IslandTokens.light.muted,
+                                  fontWeight: FontWeight.w400,
+                                )
+                              : null,
+                        ),
                       ),
                     ),
                   ],

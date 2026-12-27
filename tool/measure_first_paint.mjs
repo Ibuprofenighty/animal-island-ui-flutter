@@ -9,6 +9,8 @@
 // with LATENCY ms (default 40) so that payload size shows up in the numbers.
 // The limit also delays requests answered from the cache, so read warm loads
 // from a run with MBPS=0.
+// CPU=4 slows the main thread four times and PHONE=375x812 makes the page a
+// phone-sized touch viewport: emulation of a slower device, not a phone.
 //
 // Reported per load: time of the first contentful paint (the HTML
 // placeholder, when there is one), time of Flutter's first frame, and the
@@ -29,6 +31,10 @@ if (!target) {
 const RUNS = Number(runsArg ?? 3);
 const MBPS = Number(process.env.MBPS ?? 10);
 const LATENCY = Number(process.env.LATENCY ?? 40);
+// CPU slows the page's main thread by that factor; PHONE=375x812 makes the
+// page a touch viewport of that size at device pixel ratio 2.
+const CPU = Number(process.env.CPU ?? 1);
+const PHONE = process.env.PHONE ?? '';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -170,6 +176,12 @@ async function run(index) {
     await page.send('Page.enable');
     await page.send('Runtime.enable');
     await page.send('Network.enable');
+    if (CPU > 1) await page.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    if (PHONE) {
+      const [width, height] = PHONE.split('x').map(Number);
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    }
     if (MBPS > 0) {
       await page.send('Network.emulateNetworkConditions', {
         offline: false, latency: LATENCY,

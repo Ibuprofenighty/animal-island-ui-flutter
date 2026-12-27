@@ -23,6 +23,35 @@ Future<void> choose(WidgetTester t, String label) async {
 }
 
 void main() {
+  testWidgets('range dates stay whole in a field too narrow for them', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      host(
+        Center(
+          child: SizedBox(
+            width: 200,
+            child: IslandDatePicker.rangeUncontrolled(
+              initialValue: DateTimeRange(
+                start: DateTime(2026, 8, 1),
+                end: DateTime(2026, 8, 15),
+              ),
+              allowClear: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final date in ['2026-08-01', '2026-08-15']) {
+      final paragraph = t.renderObject<RenderParagraph>(find.text(date));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: date);
+      // The painted width, after any shrinking, fits the field.
+      final box = t.getRect(find.text(date));
+      expect(box.width, lessThan(100), reason: date);
+    }
+    expect(t.takeException(), isNull);
+  });
   testWidgets('popup uses overlay bounds rather than trigger MediaQuery size', (
     t,
   ) async {

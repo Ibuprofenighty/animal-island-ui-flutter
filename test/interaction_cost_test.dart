@@ -78,45 +78,6 @@ void main() {
     expect(first.debugDisposed, isFalse);
   });
 
-  testWidgets('a progress track keeps its dots between paints', (t) async {
-    await t.pumpWidget(
-      MaterialApp(
-        theme: IslandTheme.create(),
-        home: const Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 300,
-              child: IslandProgress(percent: 40, label: '进度', animated: false),
-            ),
-          ),
-        ),
-      ),
-    );
-    await t.pumpAndSettle();
-    final canvases = t
-        .widgetList<CustomPaint>(
-          find.descendant(
-            of: find.byType(IslandProgress),
-            matching: find.byType(CustomPaint),
-          ),
-        )
-        .where((w) => w.painter != null)
-        .toList();
-    expect(canvases, isNotEmpty);
-    var kept = 0;
-    for (final canvas in canvases) {
-      final size = t.getSize(find.byWidget(canvas));
-      final first = _picturesOf(canvas.painter!, size);
-      final again = _picturesOf(canvas.painter!, size);
-      expect(again, hasLength(first.length));
-      for (var i = 0; i < first.length; i++) {
-        if (identical(first[i], again[i])) kept++;
-      }
-    }
-    // The dotted track.
-    expect(kept, 1);
-  });
-
   testWidgets('an outline at rest paints nothing; a shown one paints', (
     t,
   ) async {

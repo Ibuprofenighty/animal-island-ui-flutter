@@ -7,7 +7,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../foundation/size.dart';
 import '../foundation/scene.dart';
-import '../internal/picture_cache.dart';
 import '../internal/static_raster.dart';
 import '../internal/wave.dart';
 
@@ -312,18 +311,15 @@ class _InsetTopHighlight extends CustomPainter {
 
 class _TrackDots extends CustomPainter {
   const _TrackDots();
-  static final _grids = PictureCache<Size>(64);
 
   @override
   void paint(Canvas canvas, Size size) {
-    _grids.paint(canvas, size, (canvas) {
-      final p = Paint()..color = ProgressColors.trackDot;
-      for (double x = 0; x < size.width; x += 14) {
-        for (double y = 0; y < size.height; y += 14) {
-          canvas.drawCircle(Offset(x, y), 1.5, p);
-        }
+    final p = Paint()..color = ProgressColors.trackDot;
+    for (double x = 0; x < size.width; x += 14) {
+      for (double y = 0; y < size.height; y += 14) {
+        canvas.drawCircle(Offset(x, y), 1.5, p);
       }
-    });
+    }
   }
 
   @override
