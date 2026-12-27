@@ -222,19 +222,44 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
   String? cachedCode;
   IslandCodeLanguage? cachedLanguage;
   Map<IslandCodeToken, Color>? cachedSyntax;
+  FontWeight? cachedWeight;
   TextSpan? cachedSpan;
 
-  TextSpan highlightedSpan(Map<IslandCodeToken, Color> syntax) {
+  /// The highlighted code; every coloured token names [weight], the weight
+  /// of the block's text. A token that only inherited it is drawn by the
+  /// skwasm web renderer from the variable face's default weight with
+  /// synthetic bold, not from the face at that weight as CanvasKit draws it.
+  TextSpan highlightedSpan(
+    Map<IslandCodeToken, Color> syntax,
+    FontWeight? weight,
+  ) {
     if (cachedSpan != null &&
         cachedCode == widget.code &&
         cachedLanguage == widget.language &&
+        cachedWeight == weight &&
         mapEquals(cachedSyntax, syntax)) {
       return cachedSpan!;
     }
     cachedCode = widget.code;
     cachedLanguage = widget.language;
+    cachedWeight = weight;
     cachedSyntax = Map<IslandCodeToken, Color>.unmodifiable(syntax);
-    return cachedSpan = _highlight(widget.code, widget.language, syntax);
+    final span = _highlight(widget.code, widget.language, syntax);
+    return cachedSpan = TextSpan(
+      text: span.text,
+      children: [
+        for (final token in span.children ?? const <InlineSpan>[])
+          if (token is TextSpan &&
+              token.style != null &&
+              token.style!.fontWeight == null)
+            TextSpan(
+              text: token.text,
+              style: token.style!.copyWith(fontWeight: weight),
+            )
+          else
+            token,
+      ],
+    );
   }
 
   @override
@@ -319,7 +344,7 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
                 highlight: CursorColors.selection(Brightness.light),
                 repaint: selectionChanged,
                 child: SelectableText.rich(
-                  highlightedSpan(roles.syntax),
+                  highlightedSpan(roles.syntax, textStyle.fontWeight),
                   focusNode: focus,
                   onSelectionChanged: (_, _) => selectionChanged.value++,
                   style: textStyle,

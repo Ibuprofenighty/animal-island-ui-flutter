@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
 /// Reference SkillDemo: entered from the home page's 开始使用 ([intro]), the
@@ -58,11 +59,9 @@ class _SkillPage extends StatelessWidget {
   /// line-height is a fixed line box, also for mixed Latin/CJK runs.
   Widget prose(String text, {double height = 1.8, Color? color}) => Text(
     text,
-    strutStyle: StrutStyle(
-      fontSize: 12,
-      height: height,
-      forceStrutHeight: true,
-    ),
+    // Half the line plus 4.1 below its top: where a 12px Roboto strut with
+    // even leading puts the baseline, which the page was aligned with.
+    strutStyle: galleryLine(12 * height, 6 * height + 4.1),
     style: TextStyle(
       fontSize: 12,
       height: height,
@@ -505,11 +504,7 @@ class _SkillPage extends StatelessWidget {
                         ),
                         child: Text(
                           row.$4,
-                          strutStyle: const StrutStyle(
-                            fontSize: 12,
-                            height: 16 / 12,
-                            forceStrutHeight: true,
-                          ),
+                          strutStyle: galleryLine(16, 12),
                           // Reference pathChipQuiet renders in the page sans.
                           style: TextStyle(
                             fontSize: 12,

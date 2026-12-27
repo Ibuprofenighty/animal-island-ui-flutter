@@ -4,6 +4,7 @@ import 'package:animal_island_ui/animal_island_upload_platform.dart';
 
 import '../../shared/palette.dart';
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 class UploadStory extends StatefulWidget {
   const UploadStory({super.key, this.pickFiles = islandPickFiles});
@@ -430,14 +431,10 @@ class _UploadProgressDemo extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           '新增示例：两种上传进度',
-          strutStyle: StrutStyle(
-            fontSize: 18,
-            height: 1.5,
-            forceStrutHeight: true,
-          ),
-          style: TextStyle(
+          strutStyle: galleryLine(27, 20),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: GalleryPalette.storyInk,

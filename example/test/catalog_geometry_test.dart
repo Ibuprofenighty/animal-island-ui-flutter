@@ -179,7 +179,7 @@ void main() {
             find
                 .descendant(
                   of: frames.at(i),
-                  matching: find.byType(CustomPaint),
+                  matching: find.byType(DecoratedBox),
                 )
                 .first,
           ),
@@ -187,8 +187,8 @@ void main() {
       final tops = [356.0, 544, 679, 814, 1049, 1176],
           heights = [74.0, 74, 74, 142, 66, 142];
       for (var i = 0; i < 6; i++) {
-        expect(actual[i].height, heights[i] - 2, reason: 'frame$i');
-        expect(actual[i].top, tops[i] + 1, reason: 'frame$i top');
+        expect(actual[i].height, heights[i], reason: 'frame$i');
+        expect(actual[i].top, tops[i], reason: 'frame$i top');
       }
     },
   );

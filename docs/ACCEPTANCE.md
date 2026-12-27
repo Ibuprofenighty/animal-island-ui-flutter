@@ -219,11 +219,64 @@ The Gallery was built twice from the 0.5.3 sources, `flutter build web --release
 - 以后要采用：较贵页面的静止绘制需要像壁纸图案那样保存为图片，文字位置要在 skwasm 上重新与参考对照，此后需要两个渲染器都与参考一致，而不是一个。
 - 未做：未在显示器、Edge、Firefox、Safari 或手机上测量，每个场景仅一轮，未测线上站点，未操作弹层与输入，未测多线程。
 
+## WebAssembly build adopted, and checks on it, at 0.5.5 / 采用 WebAssembly 构建及其上的检查（0.5.5，2026-12-27）
+
+The three things 0.5.4 listed as the price of adopting `--wasm` were done, and the comparison was repeated with the same scripts and conditions (headless Chrome with GPU, one Windows desktop, 1440 wide, local static server with gzip; 0.5.3 dart2js build against the new `--wasm` build, pages sampled in alternating batches). The deployed Gallery now builds `--wasm`.
+
+**Appearance.** Two causes made skwasm draw text differently from CanvasKit although layout reported the same positions. A `StrutStyle` without a font family is measured by each renderer's own default (CanvasKit: Roboto with even leading; skwasm: Roboto with proportional leading), which moved lines by a pixel; every strut now names its family, the Gallery's with the line box the reference shows, and `test/strut_family_policy_test.dart` keeps it so. A child `TextSpan` of a variable font that only inherits its weight is drawn by skwasm from the default weight with synthetic bold; inline code and code-sample tokens now name their weight. Full-page captures of all routes (100 images at 1440x4000, scrolled parts included): CanvasKit before and after is identical except the pages below and the pages that never repeat (Home wallpaper, Image loading, Time clock, Title animation, an Avatar photo); skwasm against CanvasKit on the same build differs by more than 2/255 only in anti-aliasing of curves, circle strokes and dash ends (Background, Badge, Card, Chart candle, Countdown, CountUp, NoData, Pagination, Progress, Skill, Table, Upload; Input by at most 3/255) and on the same never-repeating pages. No text position differs.
+
+**Frame cost.** A timing probe of single primitives showed skwasm raster about a fifth to a third dearer for most shapes and twice as dear for SVG scene drawings, against a build phase about half as long. Scene drawings (Background scenes, Progress scene fills), the Progress track dots and the Gallery's dashed panel outlines are now kept as images, drawn as before. This changed CanvasKit pixels on Background (204 pixels, at most 16/255, scene edges), Progress (156 pixels, at most 51/255, scene fills) and by at most 3/255 on Cursor, Select, Typewriter, Upload and Skill. Drawing all dashes of an outline as one path was faster still but changed curved dashes and the painter's analytic test, and was not kept.
+
+| Scenario, 65 routes, one run | Build + raster, median of the routes' medians, dart2js → `--wasm` | Raster alone | Frames over 8 ms, all routes |
+|---|---|---|---|
+| Idle | 4.0 → 4.3 ms | 2.2 → 3.4 | 626 → 418 |
+| Scrolling | 3.8 → 2.9 | 1.8 → 1.9 | 1540 → 711 |
+| Hovering | 2.6 → 1.9 | 1.3 → 1.4 | 1076 → 481 |
+| Opening a page | 4.2 → 2.7 | 1.4 → 1.4 | 1571 → 682 |
+| Drawing a trend line (Chart candle) | 4.5 → 3.1 | 1.6 → 1.9 | 39 → 6 |
+
+| First frame, 10 Mbit/s and 40 ms, median of 3 | dart2js | `--wasm` |
+|---|---|---|
+| New profile | 4.63 s | 4.09 s |
+| Reload in the same profile | 0.81 s | 0.33 s |
+
+- Not better: while a page is idle, raster is 1 to 3.7 ms dearer on about thirty pages (most on Icon, Card, Pagination, Scrollbar, NoData, Table), and the idle median over the routes is 0.3 ms higher; every route's median stays at or under 8 ms and fewer frames exceed 8 ms. The same page varied by up to 2 ms between runs (Card measured 4.5 → 1.8 ms in a shorter run), so single-page differences under that are not established.
+- Edge 159 (Chromium, runs the WebAssembly build): all routes loaded with no script error and no failed request except the two deliberately missing images; its 100 captures are identical to Chrome's except on the never-repeating pages.
+- Not run: Firefox and Safari are not installed on the test machine. Flutter's loader gives them the script build with CanvasKit, which was exercised only in Chrome made to report another engine.
+- Dark theme. The reference has none and the Gallery shows only light, so this was a self-check, not a comparison: one instance of every public component and its main states was rendered under `IslandTheme.create(brightness: Brightness.dark)` and looked at. Fixed: Upload icons took the dark page ink on the fixed light upload surfaces (1.1:1) and now use the light ink. Found and not changed, each a design decision: `IslandDrawerHost` with `pushBackground` shows its default white backplane around a dark page (the caller can pass `backgroundColor`); a disabled text field keeps the light disabled fill and is the brightest field on a dark page; the active Skeleton sweep covers the gaps between bars; Select, the pickers and Pagination fields stay light beside dark text fields; chart map labels measure 2.3–2.6:1 on two regions; the caret on light surfaces inside a dark theme is pale; plain text placed on `IslandBackground` inherits the dark ink over a light pattern (the component does not restyle its child). Not looked at in dark: pressed states, most hovers and focus rings, the Image preview overlay, left and top Drawers, most icon glyphs.
+- Motion. Frames of eight animations were captured on the reference and on the Gallery in headless Chrome with one clock stepped 5 ms a frame (differences over 5 ms, about 1 px or 2/255 are meaningful; one run a side). Duration and the values at 25/50/75% agree within that for Modal mask and panel scale (250 and 300 ms), Drawer panel and background sink in both directions (360 ms), Carousel slide offset (350 ms), Rate pop and splash timing, Switch thumb (250 ms), Collapse open and close (307 and 255 ms) and the Chart bar entrance (800 ms; the reference starts two frames later). Fixed: a Tab that lost selection kept a grey pill behind it for 250 ms (its shadow faded under a fill that had already gone); a Rate star waiting for its turn in a burst kept full size where the reference holds it at .55. Different by the readable-motion decision in `docs/DESIGN.md`: the Modal panel and Carousel slide do not fade, and Tabs and Rate colours change at once. Seen, not changed: early in the Rate splash the reference ring is hollow around the star where ours is filled. Not measured: other Drawer directions and chart types, Carousel dots, Collapse icon and text, reduced motion, latency and dropped frames on a display.
+
+0.5.4 列出的三项采用条件已完成，并按相同脚本与条件重新比较（带 GPU 的无头 Chrome，一台 Windows 桌面机，1440 宽，带 gzip 的本地静态服务器；0.5.3 的 dart2js 构建对比新的 `--wasm` 构建，页面交替分批采样）。线上 Gallery 现在使用 `--wasm` 构建。
+
+**外观。** 布局报告的位置相同，但两个原因使 skwasm 画出的文字与 CanvasKit 不同。未写字体族的 `StrutStyle` 由各渲染器自己的默认字体度量（CanvasKit：Roboto、行距上下平分；skwasm：Roboto、按比例分配），行会差一个像素；现在每个 strut 都写明字体族，Gallery 的 strut 直接给出参考中的行盒，并由 `test/strut_family_policy_test.dart` 保持。可变字体的子 `TextSpan` 若只继承字重，skwasm 会用默认字重加合成粗体来画；行内代码与代码示例的各段现在写明字重。全部路由的整页截图（100 张，1440x4000，含滚动后的部分）：CanvasKit 改动前后除下述页面与永不重复的页面（首页壁纸、Image 加载、Time 时钟、Title 动画、一张 Avatar 照片）外完全一致；同一构建下 skwasm 与 CanvasKit 超过 2/255 的差异只在曲线、圆形描边与虚线端点的抗锯齿（Background、Badge、Card、K 线图、Countdown、CountUp、NoData、Pagination、Progress、Skill、Table、Upload；Input 至多 3/255）以及同样的永不重复页面。没有文字位置差异。
+
+**帧开销。** 单一图形的计时探针显示：skwasm 对多数图形的栅格贵约两到三成，对 SVG 场景图贵一倍，而构建阶段约为一半。场景图（Background 场景、Progress 场景填充）、Progress 轨道圆点与 Gallery 的虚线面板轮廓现在保存为图片，画法不变。这使 CanvasKit 的像素在 Background（204 个像素，至多 16/255，场景边缘）、Progress（156 个像素，至多 51/255，场景填充）有变化，在 Cursor、Select、Typewriter、Upload、Skill 至多 3/255。把一个轮廓的全部虚线合成一条路径更快，但会改变弯曲处的虚线并使画笔的解析测试失败，未采用。
+
+| 场景，65 个路由，一轮 | 构建 + 栅格：各路由中位数的中位数，dart2js → `--wasm` | 仅栅格 | 超过 8 毫秒的帧（全部路由） |
+|---|---|---|---|
+| 静止 | 4.0 → 4.3 毫秒 | 2.2 → 3.4 | 626 → 418 |
+| 滚动 | 3.8 → 2.9 | 1.8 → 1.9 | 1540 → 711 |
+| 悬停 | 2.6 → 1.9 | 1.3 → 1.4 | 1076 → 481 |
+| 打开页面 | 4.2 → 2.7 | 1.4 → 1.4 | 1571 → 682 |
+| 画趋势线（K 线图） | 4.5 → 3.1 | 1.6 → 1.9 | 39 → 6 |
+
+| 首帧，10 Mbit/s、40 毫秒，3 次取中位数 | dart2js | `--wasm` |
+|---|---|---|
+| 新配置文件 | 4.63 秒 | 4.09 秒 |
+| 同一配置文件内重新加载 | 0.81 秒 | 0.33 秒 |
+
+- 没有变好：页面静止时约三十个页面的栅格贵 1 到 3.7 毫秒（Icon、Card、Pagination、Scrollbar、NoData、Table 最多），各路由静止中位数的中位数高 0.3 毫秒；每个路由的中位数仍不超过 8 毫秒，超过 8 毫秒的帧更少。同一页面在不同轮之间相差可达 2 毫秒（较短的一轮中 Card 为 4.5 → 1.8 毫秒），小于此的单页差异不成立。
+- Edge 159（Chromium，运行 WebAssembly 构建）：全部路由加载且无脚本错误，除两张故意缺失的图片外无失败请求；100 张截图除永不重复的页面外与 Chrome 完全一致。
+- 未运行：测试机没有安装 Firefox 与 Safari。Flutter 的加载器给它们脚本构建与 CanvasKit，这条路径只在让 Chrome 报告为其他内核时走过。
+- 深色主题。参考没有深色主题，Gallery 只展示浅色，所以这是自查而不是对照：在 `IslandTheme.create(brightness: Brightness.dark)` 下把每个公共组件及其主要状态各渲染一份并查看。已修：Upload 图标在固定浅色的上传表面上取了深色页面的墨色（1.1:1），现改用浅色墨色。发现但未改（均属设计决定）：带 `pushBackground` 的 `IslandDrawerHost` 在深色页面四周露出默认的白色底板（调用方可传 `backgroundColor`）；禁用的输入框保留浅色禁用底色，在深色页面上最亮；激活的 Skeleton 扫光覆盖条块之间的空隙；Select、选择器与 Pagination 的输入框在深色输入框旁保持浅色；图表地图标签在两个区域上为 2.3–2.6:1；深色主题中浅色表面上的光标偏淡；放在 `IslandBackground` 上的纯文字在浅色图案上继承深色墨色（组件不改写子组件样式）。深色下未查看：按下状态、多数悬停与焦点环、Image 预览遮罩、左侧与顶部 Drawer、多数图标。
+- 动效。在无头 Chrome 中以统一时钟每帧步进 5 毫秒，对参考与 Gallery 各截取八个动画的帧（超过 5 毫秒、约 1 像素或 2/255 的差异才有意义；每边一轮）。时长与 25/50/75% 处的数值在此精度内一致：Modal 遮罩与面板缩放（250、300 毫秒）、Drawer 面板与背景下沉的两个方向（360 毫秒）、Carousel 滑动位移（350 毫秒）、Rate 弹跳与水花的时间、Switch 滑块（250 毫秒）、Collapse 展开与收起（307、255 毫秒）、柱状图入场（800 毫秒；参考晚两帧开始）。已修：失去选中的 Tab 身后会留下一块灰色胶囊 250 毫秒（阴影在已消失的填充下淡出）；一次点亮多颗星时，等待中的星保持原大小，而参考让它停在 .55。按 `docs/DESIGN.md` 的可读动效决定而不同：Modal 面板与 Carousel 幻灯片不淡入淡出，Tabs 与 Rate 的颜色即时切换。看到但未改：Rate 水花初期参考是围绕星星的空心环，我们是实心。未测量：Drawer 其他方向与其他图表类型、Carousel 圆点、Collapse 图标与文字、减弱动效、显示器上的延迟与掉帧。
+
 ## Not yet verified / 尚未验证
 
 | Area | Boundary / 边界 |
 |---|---|
 | Browser hover | Qualified intermediate raw frames in Chrome and Edge are incomplete. / Chrome、Edge 悬停中间原始帧证据不完整。 |
+| Firefox, Safari | Not installed on the test machine; the script build with CanvasKit that they would run was exercised only in Chrome reporting another engine (0.5.5). / 测试机未安装；它们会运行的脚本构建与 CanvasKit 只在让 Chrome 报告为其他内核时走过。 |
 | Edge narrow viewport | The required actual 375px after-state capture remains outstanding. / 仍缺实际 375px 的修复后画面。 |
 | Native presentation | Rendered application pixels do not establish OS outer-window or physical-panel presentation. / 应用像素不证明系统外窗或物理屏幕呈现。 |
 | Packaged onsite use | Fresh package hashes and builds do not replace a new mouse/keyboard/hover/performance run of those binaries. / 新包校验与构建不能替代对应二进制现场复测。 |

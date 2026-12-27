@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../foundation/size.dart';
 import '../foundation/scene.dart';
 import '../internal/picture_cache.dart';
+import '../internal/static_raster.dart';
 import '../internal/wave.dart';
 
 /// Preset fill colourway of an [IslandProgress].
@@ -128,7 +129,9 @@ class IslandProgress extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LayoutBuilder(
-                    builder: (_, constraints) => CustomPaint(
+                    // The dots never change for a size: kept as an image
+                    // under the fill.
+                    builder: (_, constraints) => StaticBackdrop(
                       painter: const _TrackDots(),
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(end: value / 100),
@@ -192,12 +195,16 @@ class IslandProgress extends StatelessWidget {
                                       alignment: Alignment.topLeft,
                                       minWidth: constraints.maxWidth,
                                       maxWidth: constraints.maxWidth,
-                                      child: SvgPicture.asset(
-                                        'assets/scenes/${scene!.assetName}.svg',
-                                        package: 'animal_island_ui',
-                                        width: constraints.maxWidth,
-                                        fit: BoxFit.fitWidth,
-                                        alignment: Alignment.topLeft,
+                                      // The drawing is still while the
+                                      // fill grows over it: kept as an image.
+                                      child: StaticRaster(
+                                        child: SvgPicture.asset(
+                                          'assets/scenes/${scene!.assetName}.svg',
+                                          package: 'animal_island_ui',
+                                          width: constraints.maxWidth,
+                                          fit: BoxFit.fitWidth,
+                                          alignment: Alignment.topLeft,
+                                        ),
                                       ),
                                     ),
                                   // Reference `box-shadow: inset 0 2px 0`:

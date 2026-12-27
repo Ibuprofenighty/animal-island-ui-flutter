@@ -9,9 +9,35 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
   <!-- Start the downloads the first frame waits for while the bootstrap
-       script is still being fetched. tool/prepare_gallery_web.py renames the
-       application script and rewrites its link here. -->
-  <link rel="preload" href="main.dart.js" as="script">
+       script is still being fetched. The application comes in two builds and
+       a browser runs one of them, so the choice Flutter's loader will make is
+       repeated here: WebAssembly where the engine is Chromium and has WasmGC,
+       the script elsewhere. A wrong guess costs one unused download and
+       nothing else. tool/prepare_gallery_web.py renames the application
+       files and rewrites their names here. -->
+  <script>
+    (function () {
+      var wasm = false;
+      try {
+        wasm = (navigator.vendor === 'Google Inc.' || navigator.userAgent.includes('Edg/')) &&
+          WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+      } catch (error) {}
+      function preload(rel, href, as) {
+        var link = document.createElement('link');
+        link.rel = rel;
+        link.href = href;
+        if (as) link.as = as;
+        if (as === 'fetch') link.crossOrigin = 'anonymous';
+        document.head.appendChild(link);
+      }
+      if (wasm) {
+        preload('preload', 'main.dart.wasm', 'fetch');
+        preload('modulepreload', 'main.dart.mjs');
+      } else {
+        preload('preload', 'main.dart.js', 'script');
+      }
+    })();
+  </script>
   <link rel="preload" href="assets/assets/fonts/IslandGallerySans-400.ttf" as="fetch" crossorigin>
   <link rel="preload" href="assets/assets/fonts/IslandGallerySans-500.ttf" as="fetch" crossorigin>
   <link rel="preload" href="assets/assets/fonts/IslandGallerySans-900.ttf" as="fetch" crossorigin>

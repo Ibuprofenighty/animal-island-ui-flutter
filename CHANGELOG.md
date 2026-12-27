@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.5.5 — WebAssembly build adopted; dark theme, Edge and motion checked (2026-12-27)
+
+- **The Gallery is now a WebAssembly build.** Chromium browsers with WasmGC run it with skwasm; other browsers get the script build with CanvasKit from the same directory. First frame 4.6 → 4.1 s on a first visit and 0.8 → 0.3 s on a return visit at 10 Mbit/s; scrolling, hovering, opening a page and drawing cost less per frame and fewer frames exceed 8 ms in every scenario. While a page is idle, raster is 1 to 3.7 ms dearer on about thirty pages. Numbers are in `docs/ACCEPTANCE.md`.
+- **Fixed, both renderers now draw text alike:** a `StrutStyle` without a font family was measured by each web renderer's own default, which moved lines by a pixel under skwasm; the searchable `IslandSelect` field names its family. `IslandCodeBlock` gives every highlighted token the block's font weight; skwasm drew tokens that only inherited it with synthetic bold.
+- **Faster, drawn as before:** Background scenes, Progress scene fills and the Progress track dots are kept as images once still.
+- **Fixed in a dark theme:** `IslandUpload` icons on its fixed light surfaces used the dark page ink and were close to invisible; they use the light ink. Other dark-theme findings are listed in `docs/ACCEPTANCE.md` and not changed.
+- **Fixed, motion:** an `IslandTabs` tab that lost selection kept a grey pill behind it for a quarter of a second; an `IslandRate` star waiting for its turn in a burst now waits small, as in the reference.
+- **Checked:** every route in Edge; a dark-theme self-check of every public component; frame captures of key animations against the reference. Firefox and Safari were not run.
+
 ## 0.5.4 — WebAssembly build measured, not adopted (2026-12-27)
 
 - **No change to the library or to how the Gallery looks or loads.** The Gallery was built with `--wasm` and compared with the current build. It reaches its first frame 0.4 s sooner and spends less time building every page, but the pages that draw the most shapes (Background, Progress, Cursor, Table, Typewriter, NoData) raster dearer, Progress scrolls at fewer frames a second, and card headings sit one pixel lower than in the current build and the reference. The condition set beforehand was "first paint faster and frame cost not worse", so the deployed Gallery stays on dart2js. Numbers and what adopting it would take are in `docs/ACCEPTANCE.md`.

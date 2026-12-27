@@ -522,7 +522,11 @@ class _IslandSelectState<T> extends State<IslandSelect<T>> {
             focusNode: focus,
             enabled: enabled,
             style: style.copyWith(height: 19 / 14),
-            strutStyle: const StrutStyle(
+            // The strut names the text's own family: without one each web
+            // renderer measures the line with a different default font.
+            strutStyle: StrutStyle(
+              fontFamily: style.fontFamily,
+              fontFamilyFallback: style.fontFamilyFallback,
               fontSize: 14,
               height: 19 / 14,
               forceStrutHeight: true,

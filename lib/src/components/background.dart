@@ -29,32 +29,30 @@ class IslandBackground extends StatelessWidget {
       children: [
         Positioned.fill(
           // A pattern is thousands of shapes that never change for a type and
-          // size, so it is kept as an image. A scene loads its artwork later
-          // and paints directly.
-          child: scene
-              ? RepaintBoundary(
-                  child: CustomPaint(
-                    painter: BackgroundPainter(type),
-                    child: ExcludeSemantics(
-                      child: Transform.scale(
-                        scale: sceneScale,
-                        child: SvgPicture.asset(
-                          'assets/scenes/${type.referenceName}.svg',
-                          package: 'animal_island_ui',
-                          fit: sceneScale == 1 ? BoxFit.cover : BoxFit.fitWidth,
+          // size, and a scene is a drawing of hundreds of curves, so both are
+          // kept as an image. A scene's artwork loads later; its arrival is a
+          // repaint, after which the image is taken again.
+          child: RepaintBoundary(
+            child: StaticRaster(
+              child: CustomPaint(
+                painter: BackgroundPainter(type),
+                child: scene
+                    ? ExcludeSemantics(
+                        child: Transform.scale(
+                          scale: sceneScale,
+                          child: SvgPicture.asset(
+                            'assets/scenes/${type.referenceName}.svg',
+                            package: 'animal_island_ui',
+                            fit: sceneScale == 1
+                                ? BoxFit.cover
+                                : BoxFit.fitWidth,
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                )
-              : RepaintBoundary(
-                  child: StaticRaster(
-                    child: CustomPaint(
-                      painter: BackgroundPainter(type),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
+                      )
+                    : const SizedBox.expand(),
+              ),
+            ),
+          ),
         ),
         Padding(padding: padding, child: child ?? const SizedBox.expand()),
       ],

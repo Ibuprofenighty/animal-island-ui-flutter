@@ -62,6 +62,8 @@ class CursorStory extends StatelessWidget {
     final code = TextStyle(
       fontSize: 14 * 13 / 16,
       fontFamily: IslandTheme.codeFontFamily,
+      // The paragraph's weight, named: see StoryLabel's code spans.
+      fontWeight: FontWeight.w500,
       fontFamilyFallback: DefaultTextStyle.of(context).style.fontFamilyFallback,
     );
     TextSpan c(String text) => TextSpan(text: text, style: code);
@@ -182,11 +184,7 @@ class CursorStory extends StatelessWidget {
                         height: 15 / 13.333333,
                         color: IslandTokens.light.ink,
                       ),
-                      strutStyle: const StrutStyle(
-                        fontSize: 13.333333,
-                        height: 15 / 13.333333,
-                        forceStrutHeight: true,
-                      ),
+                      strutStyle: galleryLine(15, 12),
                       decoration: InputDecoration(
                         constraints: const BoxConstraints.tightFor(height: 27),
                         hintText: '输入框 (text)',

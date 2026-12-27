@@ -49,17 +49,22 @@ Widget bar(
 
 int get ticking => SchedulerBinding.instance.transientCallbackCount;
 
-Future<List<int>> pixel(WidgetTester t, int x, int y) async =>
-    (await t.runAsync(() async {
-      final render =
-          boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await render.toImage(pixelRatio: 1);
-      final ByteData data = (await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      ))!;
-      final p = (y * image.width + x) * 4;
-      return [data.getUint8(p), data.getUint8(p + 1), data.getUint8(p + 2)];
-    }))!;
+// The track dots and a scene are kept as images once they have been still
+// for a frame; two frames without a time step let that settle.
+Future<List<int>> pixel(WidgetTester t, int x, int y) async {
+  await t.pump();
+  await t.pump();
+  return (await t.runAsync(() async {
+    final render =
+        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await render.toImage(pixelRatio: 1);
+    final ByteData data = (await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    ))!;
+    final p = (y * image.width + x) * 4;
+    return [data.getUint8(p), data.getUint8(p + 1), data.getUint8(p + 2)];
+  }))!;
+}
 
 void main() {
   const peach = Color(0xffe59266);

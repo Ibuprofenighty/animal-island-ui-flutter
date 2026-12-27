@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import 'palette.dart';
+import 'static_paint.dart';
 import 'theme.dart';
 import 'reference_source_link.dart';
 
@@ -32,8 +33,8 @@ class StoryPanel extends StatelessWidget {
       border: dashed ? null : Border.all(color: GalleryPalette.rule),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: CustomPaint(
-      foregroundPainter: dashed
+    child: _DashedOutline(
+      painter: dashed
           ? const IslandDashedBorderPainter(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -64,11 +65,7 @@ class StoryPanel extends StatelessWidget {
                 title,
                 strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(title)
                     ? galleryNormalLine(18)
-                    : const StrutStyle(
-                        fontSize: 18,
-                        height: 4 / 3,
-                        forceStrutHeight: true,
-                      ),
+                    : galleryLine(24, 18),
                 style: const TextStyle(
                   fontSize: 18,
                   height: 1.333333,
@@ -184,6 +181,9 @@ class StoryLabel extends StatelessWidget {
     final codeStyle = TextStyle(
       fontSize: style.fontSize! * 13 / 16,
       fontFamily: IslandTheme.codeFontFamily,
+      // The span names the weight it would inherit: skwasm draws a variable
+      // face from its default weight when a child span only inherits one.
+      fontWeight: style.fontWeight,
       fontFamilyFallback: DefaultTextStyle.of(context).style.fontFamilyFallback,
     );
     final spans = <InlineSpan>[];
@@ -903,8 +903,8 @@ class StoryDemoBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(dashed ? 18 : 12),
       border: dashed ? null : Border.all(color: GalleryPalette.rule),
     ),
-    child: CustomPaint(
-      foregroundPainter: dashed
+    child: _DashedOutline(
+      painter: dashed
           ? const IslandDashedBorderPainter(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(18)),
@@ -927,4 +927,24 @@ class StoryInset extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Padding(padding: const EdgeInsets.all(16), child: child);
+}
+
+/// A dashed outline over [child], kept as an image: a panel's outline is a
+/// few hundred dashes, drawn again in every frame of anything on the page.
+class _DashedOutline extends StatelessWidget {
+  const _DashedOutline({required this.painter, required this.child});
+  final IslandDashedBorderPainter? painter;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => painter == null
+      ? child
+      : Stack(
+          fit: StackFit.passthrough,
+          children: [
+            child,
+            Positioned.fill(
+              child: IgnorePointer(child: StaticPaint(painter: painter!)),
+            ),
+          ],
+        );
 }

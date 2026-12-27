@@ -17,6 +17,10 @@ import '../foundation/size.dart';
 import 'progress.dart';
 part 'upload_types.dart';
 
+/// Icon ink on the fixed light upload surfaces. The page's own icon colour
+/// is the dark theme's pale ink there, which vanishes on them.
+final Color _ink = IslandTokens.light.ink;
+
 class IslandUpload extends StatefulWidget {
   const IslandUpload({
     super.key,
@@ -555,15 +559,20 @@ class _IslandUploadState extends State<IslandUpload> {
                       child:
                           widget.child ??
                           (cards
-                              ? const IslandIcon(IslandGlyph.upload, size: 28)
+                              ? IslandIcon(
+                                  IslandGlyph.upload,
+                                  size: 28,
+                                  color: _ink,
+                                )
                               : Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Transform.scale(
                                       scale: 1.5,
-                                      child: const IslandIcon(
+                                      child: IslandIcon(
                                         IslandGlyph.upload,
                                         size: 16,
+                                        color: _ink,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -621,7 +630,7 @@ class _IslandUploadState extends State<IslandUpload> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const IslandIcon(IslandGlyph.upload, size: 18),
+                IslandIcon(IslandGlyph.upload, size: 18, color: _ink),
                 const SizedBox(width: 8),
                 Text(
                   strings.uploadClick,
@@ -718,7 +727,7 @@ class _IslandUploadState extends State<IslandUpload> {
               ? Border.all(color: IslandTokens.light.focus, width: 2)
               : null,
         ),
-        child: IslandIcon(icon, size: 16, color: hover ? hoverIcon : null),
+        child: IslandIcon(icon, size: 16, color: hover ? hoverIcon : _ink),
       );
     },
   );
@@ -764,14 +773,14 @@ class _IslandUploadState extends State<IslandUpload> {
           builder: (context) => file.thumbnailBuilder!(context, BoxFit.cover),
         )
       : file.thumbnail == null
-      ? IslandIcon(IslandGlyph.file, size: card ? 25.6 : 18)
+      ? IslandIcon(IslandGlyph.file, size: card ? 25.6 : 18, color: _ink)
       : Image(
           image: file.thumbnail!,
           fit: BoxFit.cover,
           width: card ? 84 : 30,
           height: card ? 84 : 30,
           errorBuilder: (_, _, _) =>
-              IslandIcon(IslandGlyph.file, size: card ? 25.6 : 18),
+              IslandIcon(IslandGlyph.file, size: card ? 25.6 : 18, color: _ink),
         );
   Widget row(IslandUploadFile file) {
     final progress = progressOf(file);
@@ -820,7 +829,7 @@ class _IslandUploadState extends State<IslandUpload> {
                       child: thumb(file),
                     )
                   else
-                    const IslandIcon(IslandGlyph.file, size: 15),
+                    IslandIcon(IslandGlyph.file, size: 15, color: _ink),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
