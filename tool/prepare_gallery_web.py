@@ -27,14 +27,10 @@ def prepare(directory):
     bootstrap = root / "flutter_bootstrap.js"
     index = root / "index.html"
     loader = bootstrap.read_text(encoding="utf-8")
-    entries = [SCRIPT]
-    present = [(root / name).is_file() for _, name in WASM]
-    if any(present):
-        if not all(present):
-            raise FileNotFoundError("Expected both files of the WebAssembly build")
-        entries += WASM
     names = {}
-    for key, name in entries:
+    for key, name in (SCRIPT, *WASM):
+        if not (root / name).is_file():
+            raise FileNotFoundError("Expected " + name + "; build with --wasm")
         renamed = _content_name(name, (root / name).read_bytes())
         old_path = json.dumps(key) + ":" + json.dumps(name)
         if loader.count(old_path) != 1:
@@ -51,12 +47,10 @@ def prepare(directory):
     html = html.replace('src="flutter_bootstrap.js"', 'src="' + bootstrap_name + '"')
     # The index preloads the application files by name; keep those names
     # pointing at the renamed files, or the browser downloads files nothing
-    # runs. It names all three, so the build must be a WebAssembly build.
-    for _, name in (SCRIPT, *WASM):
+    # runs.
+    for name in names:
         if html.count("'" + name + "'") != 1:
             raise ValueError("Expected one preload of " + name + " in Gallery index")
-        if name not in names:
-            raise FileNotFoundError("The Gallery index preloads " + name + "; build with --wasm")
         html = html.replace("'" + name + "'", "'" + names[name] + "'")
     if any((root / renamed).exists() for renamed in [*names.values(), bootstrap_name]):
         raise FileExistsError("Use a fresh Flutter build output")
@@ -65,10 +59,12 @@ def prepare(directory):
     bootstrap.write_bytes(loader_bytes)
     bootstrap.rename(root / bootstrap_name)
     index.write_text(html, encoding="utf-8", newline="\n")
-    result = {"app": names["main.dart.js"], "bootstrap": bootstrap_name}
-    if len(names) > 1:
-        result.update(wasm=names["main.dart.wasm"], support=names["main.dart.mjs"])
-    return result
+    return {
+        "app": names["main.dart.js"],
+        "bootstrap": bootstrap_name,
+        "wasm": names["main.dart.wasm"],
+        "support": names["main.dart.mjs"],
+    }
 
 
 if __name__ == "__main__":

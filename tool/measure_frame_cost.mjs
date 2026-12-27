@@ -10,6 +10,9 @@
 // to a comma-separated list of route ids; without it every route of
 // docs/reference-page-inventory.json and the home page is opened. Do not run
 // builds or tests on the same machine while this runs.
+// CPU=4 slows the main thread four times and PHONE=375x812 samples a
+// phone-sized touch viewport at device pixel ratio 2: emulation of a slower
+// device, not a phone.
 //
 // SCENARIO chooses what happens while a page is sampled:
 //
@@ -52,6 +55,10 @@ const BATCH = Number(process.env.BATCH ?? 8);
 const SCENARIO = process.env.SCENARIO ?? 'idle';
 // A page without motion, shown before an entry is sampled.
 const STILL = 'divider-comp';
+// CPU slows the page's main thread by that factor; PHONE=375x812 makes the
+// page a touch viewport of that size at device pixel ratio 2.
+const CPU = Number(process.env.CPU ?? 1);
+const PHONE = process.env.PHONE ?? '';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -134,7 +141,7 @@ const scenarios = {
   idle: () => sleep(SAMPLE),
   entry: () => sleep(SAMPLE),
   async scroll(mouse) {
-    await during((part) => mouse('mouseWheel', 820, 600, { deltaX: 0, deltaY: part < 0.5 ? 40 : -40 }));
+    await during((part) => mouse('mouseWheel', PHONE ? 180 : 820, PHONE ? 400 : 600, { deltaX: 0, deltaY: part < 0.5 ? 40 : -40 }));
   },
   async hover(mouse) {
     // Eight rows over the content, alternating direction.
@@ -192,6 +199,12 @@ async function open(index, base) {
   });
   await page.send('Runtime.enable');
   await page.send('Page.enable');
+  if (CPU > 1) await page.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  if (PHONE) {
+    const [width, height] = PHONE.split('x').map(Number);
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  }
   await page.send('Page.bringToFront');
   await page.send('Page.navigate', { url: base });
   await sleep(6000);

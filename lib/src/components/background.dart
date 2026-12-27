@@ -37,15 +37,19 @@ class IslandBackground extends StatelessWidget {
               child: CustomPaint(
                 painter: BackgroundPainter(type),
                 child: scene
+                    // An enlarged scene stays inside the box, as a
+                    // background image does.
                     ? ExcludeSemantics(
-                        child: Transform.scale(
-                          scale: sceneScale,
-                          child: SvgPicture.asset(
-                            'assets/scenes/${type.referenceName}.svg',
-                            package: 'animal_island_ui',
-                            fit: sceneScale == 1
-                                ? BoxFit.cover
-                                : BoxFit.fitWidth,
+                        child: ClipRect(
+                          child: Transform.scale(
+                            scale: sceneScale,
+                            child: SvgPicture.asset(
+                              'assets/scenes/${type.referenceName}.svg',
+                              package: 'animal_island_ui',
+                              fit: sceneScale == 1
+                                  ? BoxFit.cover
+                                  : BoxFit.fitWidth,
+                            ),
                           ),
                         ),
                       )

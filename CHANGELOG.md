@@ -2,11 +2,20 @@
 
 ## Unreleased
 
+## 0.5.6 — phone browser checked in emulation (2026-12-27)
+
+- **Fixed, touch:** an `IslandTooltip` with the hover trigger did not open on a touch screen. A touch tap on its child opens it and the next touch elsewhere closes it; the child still receives the tap, and a touch that scrolls the page does not open it.
+- **Fixed, narrow fields:** a range `IslandDatePicker` in a field too narrow for two dates cut both off; a date now shrinks to fit (the reference lets it overflow the field; this difference awaits a decision and is registered in `docs/DESIGN.md`).
+- **Fixed:** an `IslandBackground` scene with `sceneScale` above 1 and no corner radius was drawn outside its box until it had been still for a frame; it is clipped to the box at all times.
+- **Removed:** the Progress track dots were kept twice, as a picture and as an image; the picture is gone.
+- **Checked:** the Gallery routes at 375 wide against the reference (all captured; the tails of some long pages were not looked at), ten routes at 360 and 414, and touch interaction with the overlays, inputs, controls and charts, all in desktop Chrome emulating a phone. First paint and frame cost were measured with the main thread slowed four times. What differs, what was not looked at, and the pages to try on a real phone are in `docs/ACCEPTANCE.md`.
+- **Tooling:** `tool/measure_frame_cost.mjs` and `tool/measure_first_paint.mjs` take `CPU` (main-thread slowdown) and `PHONE` (a touch viewport such as `375x812`).
+
 ## 0.5.5 — WebAssembly build adopted; dark theme, Edge and motion checked (2026-12-27)
 
-- **The Gallery is now a WebAssembly build.** Chromium browsers with WasmGC run it with skwasm; other browsers get the script build with CanvasKit from the same directory. First frame 4.6 → 4.1 s on a first visit and 0.8 → 0.3 s on a return visit at 10 Mbit/s; scrolling, hovering, opening a page and drawing cost less per frame and fewer frames exceed 8 ms in every scenario. While a page is idle, raster is 1 to 3.7 ms dearer on about thirty pages. Numbers are in `docs/ACCEPTANCE.md`.
+- **The Gallery is now a WebAssembly build.** Chromium browsers with WasmGC run it with skwasm; other browsers get the script build with CanvasKit from the same directory. First frame 4.6 → 4.1 s on a first visit and 0.8 → 0.3 s on a return visit at 10 Mbit/s; scrolling, hovering, opening a page and drawing cost less per frame and fewer frames exceed 8 ms in every scenario of that run (a single run on a busy machine; see the record). While a page is idle, raster is 1 to 3.7 ms dearer on about thirty pages. Numbers are in `docs/ACCEPTANCE.md`.
 - **Fixed, both renderers now draw text alike:** a `StrutStyle` without a font family was measured by each web renderer's own default, which moved lines by a pixel under skwasm; the searchable `IslandSelect` field names its family. `IslandCodeBlock` gives every highlighted token the block's font weight; skwasm drew tokens that only inherited it with synthetic bold.
-- **Faster, drawn as before:** Background scenes, Progress scene fills and the Progress track dots are kept as images once still.
+- **Faster:** Background scenes, Progress scene fills and the Progress track dots are kept as images once still, taken at the device pixel ratio. At rest they look as before; magnified by an ancestor transform (a zoomed viewer) they are an enlarged image where they were vector-sharp.
 - **Fixed in a dark theme:** `IslandUpload` icons on its fixed light surfaces used the dark page ink and were close to invisible; they use the light ink. Other dark-theme findings are listed in `docs/ACCEPTANCE.md` and not changed.
 - **Fixed, motion:** an `IslandTabs` tab that lost selection kept a grey pill behind it for a quarter of a second; an `IslandRate` star waiting for its turn in a burst now waits small, as in the reference.
 - **Checked:** every route in Edge; a dark-theme self-check of every public component; frame captures of key animations against the reference. Firefox and Safari were not run.

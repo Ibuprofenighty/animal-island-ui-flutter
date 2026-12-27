@@ -72,6 +72,58 @@ void main() {
     expect(await pixels(t), equals(grid));
   });
 
+  testWidgets('an enlarged scene stays inside its box, before and after it '
+      'is kept as an image', (t) async {
+    Widget scene() => const Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 100,
+        height: 60,
+        child: IslandBackground(
+          type: IslandBackgroundType.sweetCorner,
+          sceneScale: 2.4,
+        ),
+      ),
+    );
+    bool spills(Uint8List bytes) {
+      for (var y = 0; y < 200; y++) {
+        for (var x = 0; x < 200; x++) {
+          if ((x >= 100 || y >= 60) && bytes[(y * 200 + x) * 4 + 3] != 0) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(host(scene()));
+    // The artwork is read from the asset bundle.
+    await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await t.pump();
+    final boundary =
+        shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    late Uint8List first;
+    await t.runAsync(() async {
+      final image = await boundary.toImage();
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      first = data!.buffer.asUint8List();
+      image.dispose();
+    });
+    // The artwork is there: something other than the flat ground is drawn.
+    final ground = first.sublist(0, 4);
+    var drawn = false;
+    for (var i = 0; i < 100 * 4 && !drawn; i += 4) {
+      for (var y = 0; y < 60 && !drawn; y++) {
+        final at = y * 200 * 4 + i;
+        drawn = first[at] != ground[0] || first[at + 1] != ground[1];
+      }
+    }
+    expect(drawn, isTrue);
+    expect(spills(first), isFalse);
+    expect(spills(await pixels(t)), isFalse);
+  });
+
   testWidgets('IslandBackground repaints its pattern at a new size', (t) async {
     const sprinkles = IslandBackground(type: IslandBackgroundType.sprinkles);
     final large = await fresh(t, sprinkles, side: 300);

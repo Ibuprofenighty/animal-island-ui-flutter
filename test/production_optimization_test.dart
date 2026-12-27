@@ -146,7 +146,15 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Press'));
+      // A mouse press, after which the pointer leaves: the focus it left on
+      // the button is not keyboard focus. (A touch tap opens the tooltip.)
+      final mouse = await tester.startGesture(
+        tester.getCenter(find.text('Press')),
+        kind: ui.PointerDeviceKind.mouse,
+      );
+      await mouse.up();
+      await mouse.moveTo(Offset.zero);
+      await mouse.removePointer();
       await tester.pumpAndSettle();
       expect(find.text('Pressed tip'), findsNothing);
 

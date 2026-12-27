@@ -3,6 +3,7 @@ import '../internal/light_surface_scope.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -80,6 +81,16 @@ class _IslandTooltipState extends State<IslandTooltip>
       });
   Timer? hide;
   bool visible = false;
+
+  /// Opened by a touch tap on a hover trigger: a finger has no hover to
+  /// leave, so the next touch elsewhere closes it, as a browser's sticky
+  /// hover does.
+  bool touched = false;
+
+  /// The touch that is down on the trigger and has not moved yet, and where
+  /// it went down. A touch that moves is a scroll, not a tap.
+  int? finger;
+  Offset fingerDown = Offset.zero;
   void show() {
     hide?.cancel();
     if (!mounted) return;
@@ -94,6 +105,7 @@ class _IslandTooltipState extends State<IslandTooltip>
   void close() {
     hide?.cancel();
     if (!mounted) return;
+    touched = false;
     setState(() => visible = false);
     if (MediaQuery.disableAnimationsOf(context)) {
       motion.value = 0;
@@ -177,13 +189,46 @@ class _IslandTooltipState extends State<IslandTooltip>
         onExit: hover ? (_) => scheduleHide() : null,
         child: AnchoredPanel(
           open: open,
-          onDismiss: click ? close : () {},
+          onDismiss: () {
+            if (click || touched) close();
+          },
           width: null,
           estimatedHeight: 80,
           attachment: (target: target, follower: follower, offset: offset),
           anchor: Semantics(
             tooltip: widget.excludeFromSemantics ? null : widget.message,
-            child: trigger,
+            // Only listens: the child still receives and owns the touch.
+            child: Listener(
+              onPointerDown: hover
+                  ? (event) {
+                      if (event.kind != PointerDeviceKind.touch) return;
+                      finger = event.pointer;
+                      fingerDown = event.position;
+                    }
+                  : null,
+              onPointerMove: hover
+                  ? (event) {
+                      if (event.pointer == finger &&
+                          (event.position - fingerDown).distance > kTouchSlop) {
+                        finger = null;
+                      }
+                    }
+                  : null,
+              onPointerCancel: hover
+                  ? (event) {
+                      if (event.pointer == finger) finger = null;
+                    }
+                  : null,
+              onPointerUp: hover
+                  ? (event) {
+                      if (event.pointer != finger) return;
+                      finger = null;
+                      show();
+                      touched = true;
+                    }
+                  : null,
+              child: trigger,
+            ),
           ),
           panel: !open
               ? const SizedBox.shrink()
