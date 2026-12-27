@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.7 — close-out of 0.5.1 to 0.5.6 (2026-12-27)
+
+- **Records only; no library code changed.** `docs/ACCEPTANCE.md` summarises what 0.5.1 to 0.5.6 changed, the evidence for each, the outcome of an independent read-only review of the whole range, what awaits a decision, and what is still not verified (no real phone, no Firefox or Safari, a dark theme with no reference to compare with).
+- **Tooling notes:** `docs/MAINTENANCE.md` describes the first-paint script and the `CPU` and `PHONE` options, and how to read a difference against run-to-run spread.
+
 ## 0.5.6 — phone browser checked in emulation (2026-12-27)
 
 - **Fixed, touch:** an `IslandTooltip` with the hover trigger did not open on a touch screen. A touch tap on its child opens it and the next touch elsewhere closes it; the child still receives the tap, and a touch that scrolls the page does not open it.
