@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../foundation/localizations.dart';
 import '../foundation/dialog_route.dart';
 import '../foundation/recipes/upload.dart';
@@ -20,6 +21,12 @@ part 'upload_types.dart';
 /// Icon ink on the fixed light upload surfaces. The page's own icon colour
 /// is the dark theme's pale ink there, which vanishes on them.
 final Color _ink = IslandTokens.light.ink;
+
+const _normal14 = TextStyle(
+  fontSize: 14,
+  height: kTextHeightNone,
+  fontWeight: FontWeight.w700,
+);
 
 class IslandUpload extends StatefulWidget {
   const IslandUpload({
@@ -582,11 +589,12 @@ class _IslandUploadState extends State<IslandUpload> {
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    Text(
-                                      strings.uploadDragHint,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
+                                    // Reference `line-height: normal`.
+                                    CssLabel(
+                                      style: _normal14,
+                                      child: Text(
+                                        strings.uploadDragHint,
+                                        style: _normal14,
                                       ),
                                     ),
                                   ],
@@ -638,12 +646,11 @@ class _IslandUploadState extends State<IslandUpload> {
               children: [
                 IslandIcon(IslandGlyph.upload, size: 18, color: _ink),
                 const SizedBox(width: 8),
-                Text(
-                  strings.uploadClick,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: UploadColors.buttonLabel,
+                CssLabel(
+                  style: _normal14,
+                  child: Text(
+                    strings.uploadClick,
+                    style: _normal14.copyWith(color: UploadColors.buttonLabel),
                   ),
                 ),
               ],

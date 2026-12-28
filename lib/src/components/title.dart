@@ -1,4 +1,5 @@
 import '../internal/content_scope.dart';
+import '../internal/css_line_box.dart';
 import '../internal/light_surface_scope.dart';
 
 import 'dart:math' as math;
@@ -109,7 +110,7 @@ class _IslandTitleState extends State<IslandTitle> {
                         child: Align(
                           widthFactor: 1,
                           heightFactor: 1,
-                          child: widget.child,
+                          child: CssLabel(child: widget.child),
                         ),
                       ),
                     ),

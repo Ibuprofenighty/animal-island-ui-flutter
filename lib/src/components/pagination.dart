@@ -1,3 +1,5 @@
+import '../internal/css_line_box.dart';
+
 import 'package:flutter/rendering.dart';
 
 import '../foundation/recipes/pagination.dart';
@@ -204,12 +206,21 @@ class _IslandPaginationState extends State<IslandPagination> {
       if (widget.showTotal)
         Padding(
           padding: const EdgeInsetsDirectional.only(end: 10),
-          child: Text(
-            strings.totalItems(widget.total),
-            style: TextStyle(
+          // Reference `.total` has `line-height: normal`.
+          child: CssLabel(
+            style: const TextStyle(
               fontSize: 13,
+              height: kTextHeightNone,
               fontWeight: FontWeight.w600,
-              color: tokens.muted,
+            ),
+            child: Text(
+              strings.totalItems(widget.total),
+              style: TextStyle(
+                fontSize: 13,
+                height: kTextHeightNone,
+                fontWeight: FontWeight.w600,
+                color: tokens.muted,
+              ),
             ),
           ),
         ),
@@ -445,7 +456,7 @@ class _IslandPaginationState extends State<IslandPagination> {
               height: 1,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
-            child: ExcludeSemantics(child: child),
+            child: ExcludeSemantics(child: CssLabel(child: child)),
           ),
         ),
       ),
@@ -527,9 +538,12 @@ class _IslandPaginationState extends State<IslandPagination> {
         children: [
           Flexible(
             fit: FlexFit.loose,
-            child: Text(
-              _sizeDisplayLabel(strings.perPage(current.pageSize)),
+            child: CssLabel(
               style: _sizeLabelStyle,
+              child: Text(
+                _sizeDisplayLabel(strings.perPage(current.pageSize)),
+                style: _sizeLabelStyle,
+              ),
             ),
           ),
           AnimatedRotation(

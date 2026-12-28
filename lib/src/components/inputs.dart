@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../foundation/localizations.dart';
 import '../foundation/recipes/input.dart';
 import '../foundation/theme.dart';
@@ -621,22 +622,29 @@ class IslandSwitch extends StatelessWidget {
                                 height: h - border * 2,
                                 child: Center(
                                   widthFactor: 1,
-                                  child: Text(
-                                    text,
-                                    softWrap: false,
+                                  child: CssLabel(
                                     style: TextStyle(
                                       fontSize: small ? 9 : 11,
                                       height: 1,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: (small ? 9 : 11) * .02,
-                                      color: IslandTokens.light.onLeaf,
-                                      shadows: const [
-                                        Shadow(
-                                          color: SwitchColors.textShadow,
-                                          offset: Offset(0, 1),
-                                          blurRadius: 1,
-                                        ),
-                                      ],
+                                    ),
+                                    child: Text(
+                                      text,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        fontSize: small ? 9 : 11,
+                                        height: 1,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: (small ? 9 : 11) * .02,
+                                        color: IslandTokens.light.onLeaf,
+                                        shadows: const [
+                                          Shadow(
+                                            color: SwitchColors.textShadow,
+                                            offset: Offset(0, 1),
+                                            blurRadius: 1,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

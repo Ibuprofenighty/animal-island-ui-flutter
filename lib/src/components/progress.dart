@@ -1,3 +1,5 @@
+import '../internal/css_line_box.dart';
+
 import 'dart:math' as math;
 
 import '../foundation/recipes/progress.dart';
@@ -271,7 +273,10 @@ class IslandProgress extends StatelessWidget {
                     letterSpacing: .32,
                   ),
                   textAlign: TextAlign.right,
-                  child: infoBuilder?.call(value) ?? Text('${value.round()}%'),
+                  child: CssLabel(
+                    child:
+                        infoBuilder?.call(value) ?? Text('${value.round()}%'),
+                  ),
                 ),
               ),
             ],

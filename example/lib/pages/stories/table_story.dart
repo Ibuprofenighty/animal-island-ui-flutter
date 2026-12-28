@@ -34,7 +34,11 @@ class _TableStoryState extends State<TableStory> {
     title: 'Table',
     tags: const ["表格"],
     children: [
-      const StoryLabel('数据表格组件，支持斑马纹、边框、加载状态等常用功能。', lineHeight: 1.5),
+      const StoryLabel(
+        '数据表格组件，支持斑马纹、边框、加载状态等常用功能。',
+        lineHeight: 1.5,
+        strutStyle: storyCaptionStrut,
+      ),
       storyRow([
         IslandButton(
           variant: striped
@@ -57,7 +61,11 @@ class _TableStoryState extends State<TableStory> {
         striped: striped,
         loading: loading,
       ),
-      const StoryLabel('内置分页（pagination 属性，客户端分页）', lineHeight: 1.5),
+      const StoryLabel(
+        '内置分页（pagination 属性，客户端分页）',
+        lineHeight: 1.5,
+        strutStyle: storyCaptionStrut,
+      ),
       IslandTable<Islander>(
         columns: islanderColumns(),
         rows: generatedPeople,

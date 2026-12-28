@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../foundation/localizations.dart';
 
 import 'dart:async';
@@ -563,16 +564,21 @@ class _IslandSelectState<T> extends State<IslandSelect<T>> {
               ),
             ),
           )
-        : Text(
-            label.isEmpty ? placeholder : label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: label.isEmpty
-                ? style.copyWith(
-                    color: IslandTokens.light.muted,
-                    fontWeight: FontWeight.w400,
-                  )
-                : style,
+        // Reference `.value` and `.placeholder` have `line-height: normal`.
+        : CssLabel(
+            style: style.copyWith(height: kTextHeightNone),
+            child: Text(
+              label.isEmpty ? placeholder : label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: label.isEmpty
+                  ? style.copyWith(
+                      height: kTextHeightNone,
+                      color: IslandTokens.light.muted,
+                      fontWeight: FontWeight.w400,
+                    )
+                  : style.copyWith(height: kTextHeightNone),
+            ),
           );
     final visual = AnimatedContainer(
       curve: Curves.ease,

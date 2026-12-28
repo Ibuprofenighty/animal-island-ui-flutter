@@ -8,6 +8,7 @@ import '../foundation/icon.dart';
 import '../foundation/size.dart';
 import '../internal/action_surface.dart';
 import '../internal/content_scope.dart';
+import '../internal/css_line_box.dart';
 import '../internal/light_surface_scope.dart';
 import '../internal/focus_outline.dart';
 import '../internal/surface_motion.dart';
@@ -351,7 +352,7 @@ class IslandButton extends StatelessWidget {
                               icon!,
                               const SizedBox(width: 8),
                             ],
-                            Flexible(child: child),
+                            Flexible(child: CssLabel(child: child)),
                           ],
                         ),
                       ),

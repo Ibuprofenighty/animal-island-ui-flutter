@@ -274,30 +274,32 @@ class _IslandTimeState extends State<IslandTime>
         letterSpacing: letterSpacing,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(pad(current.hour)),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: colonGap),
-            child: Transform.translate(
-              offset: Offset(0, -colonRise),
-              child: RepaintBoundary(
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: colonShown,
-                  builder: (context, shown, child) => Opacity(
-                    opacity: shown || MediaQuery.disableAnimationsOf(context)
-                        ? 1
-                        : 0,
-                    child: child,
+      child: CssLabel(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(pad(current.hour)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: colonGap),
+              child: Transform.translate(
+                offset: Offset(0, -colonRise),
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: colonShown,
+                    builder: (context, shown, child) => Opacity(
+                      opacity: shown || MediaQuery.disableAnimationsOf(context)
+                          ? 1
+                          : 0,
+                      child: child,
+                    ),
+                    child: const Text(':'),
                   ),
-                  child: const Text(':'),
                 ),
               ),
             ),
-          ),
-          Text(pad(current.minute)),
-        ],
+            Text(pad(current.minute)),
+          ],
+        ),
       ),
     );
     final content = game

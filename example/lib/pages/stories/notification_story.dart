@@ -116,6 +116,7 @@ class _NotificationStoryState extends State<NotificationStory> {
                 const TextSpan(text: ' 即可触发，通知挂到视口根容器。'),
               ],
             ),
+            strutStyle: storyCaptionStrut,
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,

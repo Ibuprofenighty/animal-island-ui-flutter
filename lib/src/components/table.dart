@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../internal/light_surface_scope.dart';
 import '../foundation/recipes/table.dart';
 import '../foundation/theme.dart';
@@ -208,9 +209,15 @@ class _IslandTableState<T> extends State<IslandTable<T>> {
                           // clips its title; the table scrolls sideways
                           // instead. Flutter's min intrinsic width ignores
                           // `softWrap: false`, so the cell reports its max.
-                          child: header
-                              ? IntrinsicWidth(child: column.title)
-                              : column.cellBuilder(context, record as T, index),
+                          child: CssLabel(
+                            child: header
+                                ? IntrinsicWidth(child: column.title)
+                                : column.cellBuilder(
+                                    context,
+                                    record as T,
+                                    index,
+                                  ),
+                          ),
                         ),
                       ),
                     ),

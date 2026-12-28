@@ -1,3 +1,4 @@
+import 'css_line_box.dart';
 import 'six_dot_splash.dart';
 
 import 'dart:math' as math;
@@ -160,12 +161,14 @@ class _ChoiceControlState extends State<ChoiceControl>
                 builder: (context, color, child) => DefaultTextStyle(
                   style: DefaultTextStyle.of(context).style.copyWith(
                     fontSize: font,
-                    height: 1.5,
+                    height:
+                        CssInheritedLineHeight.maybeOf(context) ??
+                        kTextHeightNone,
                     fontWeight: FontWeight.w500,
                     letterSpacing: font * .01,
                     color: color,
                   ),
-                  child: child!,
+                  child: CssLabel(child: child!),
                 ),
                 child: Text(widget.label),
               ),
