@@ -25,13 +25,22 @@ class IslandFormValidation {
 class _FieldRegistration {
   _FieldRegistration({
     required this.owner,
+    required this.claims,
+    required this.rules,
     required this.validate,
     required this.accepts,
     required this.dependencies,
     required this.scroll,
   });
   final Object owner;
-  Future<List<String>> Function(Object?, Map<String, Object?>) validate;
+
+  /// Whether the owner is still mounted in that controller under that name.
+  final bool Function(IslandFormController, String) claims;
+
+  /// The validators in force now, and a run of a given list of them.
+  final List<Object> Function() rules;
+  Future<List<String>> Function(Object?, Map<String, Object?>, List<Object>)
+  validate;
   bool Function(Object?) accepts;
   List<String> dependencies;
   VoidCallback scroll;
@@ -63,11 +72,18 @@ class IslandFormController extends ChangeNotifier {
 
   void _attach(_IslandFormState host) {
     _check();
-    if (_host != null && _host != host)
-      throw FlutterError(
-        'One IslandFormController can attach to only one IslandForm.',
-      );
+    final previous = _host;
     _host = host;
+    if (previous == null || previous == host) return;
+    // A form that replaces another in one frame attaches before the old one
+    // detaches. Two forms that both stay are the error.
+    _submission++;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (previous.mounted && identical(previous.controller, this))
+        throw FlutterError(
+          'One IslandFormController can attach to only one IslandForm.',
+        );
+    });
   }
 
   void _detach(_IslandFormState host) {
@@ -80,12 +96,17 @@ class IslandFormController extends ChangeNotifier {
   void _register(String name, _FieldRegistration field, Object? initial) {
     _check();
     final previous = _fields[name];
+    // A field that takes over a name in one frame registers before the old
+    // one lets go. Two fields that both keep the name are the error.
     if (previous != null && previous.owner != field.owner)
-      throw FlutterError('Duplicate form field name: $name');
-    if (!_values.containsKey(name)) {
-      _values[name] = initial;
-      _initial[name] = initial;
-    }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed && previous.claims(this, name))
+          throw FlutterError('Duplicate form field name: $name');
+      });
+    // The initial value of a name is recorded once, also when a value was
+    // set before its field appeared.
+    _initial.putIfAbsent(name, () => initial);
+    if (!_values.containsKey(name)) _values[name] = _initial[name];
     if (!field.accepts(_values[name]))
       throw FlutterError('Value type does not match form field $name.');
     _fields[name] = field;
@@ -98,6 +119,30 @@ class IslandFormController extends ChangeNotifier {
     _validating.remove(name);
     _errors.remove(name);
     _revision++;
+  }
+
+  /// New initial values of the owning form: each changed name takes its new
+  /// value now and on reset; the others keep what was entered.
+  void _reinitialize(Map<String, Object?> old, Map<String, Object?> next) {
+    final changed = {
+      for (final name in {...old.keys, ...next.keys})
+        if (!old.containsKey(name) ||
+            !next.containsKey(name) ||
+            old[name] != next[name])
+          name,
+    };
+    if (changed.isEmpty) return;
+    _revision++;
+    for (final name in changed) {
+      if (_fields[name]?.accepts(next[name]) == false)
+        throw ArgumentError('Value type does not match form field $name.');
+      _initial[name] = _values[name] = next[name];
+      _errors.remove(name);
+      _touched.remove(name);
+      _validating.remove(name);
+      _fields[name]?.generation++;
+    }
+    notifyListeners();
   }
 
   void setValues(Map<String, Object?> updates, {bool userInitiated = false}) {
@@ -164,18 +209,36 @@ class IslandFormController extends ChangeNotifier {
         outOfDate: true,
       );
     final results = <String, List<String>>{};
-    await Future.wait(
-      entries.entries.map((entry) async {
-        final issues = await entry.value.$1.validate(
-          snapshot[entry.key],
+    final used = <String, List<Object>>{};
+    bool replaced(String name) =>
+        _fields[name] == entries[name]!.$1 &&
+        !listEquals(used[name], entries[name]!.$1.rules());
+    Future<void> run(Iterable<String> names) => Future.wait(
+      names.map((name) async {
+        final field = entries[name]!.$1;
+        final issues = await field.validate(
+          snapshot[name],
           snapshot,
+          used[name] = field.rules(),
         );
-        if (issues.isNotEmpty) results[entry.key] = issues;
+        results.remove(name);
+        if (issues.isNotEmpty) results[name] = issues;
       }),
     );
+    // Validators written inline are new objects on every build, so a build
+    // during validation cannot cancel it. Instead the fields whose validators
+    // were replaced meanwhile are checked once more with the ones now in
+    // force; if those are replaced again, this validation is out of date.
+    await run(entries.keys);
+    var again = entries.keys.where(replaced).toList();
+    if (!_disposed && revision == _revision && again.isNotEmpty) {
+      await run(again);
+      again = entries.keys.where(replaced).toList();
+    }
     final stale =
         _disposed ||
         revision != _revision ||
+        again.isNotEmpty ||
         entries.entries.any(
           (e) =>
               _fields[e.key] != e.value.$1 ||

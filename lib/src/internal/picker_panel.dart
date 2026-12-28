@@ -67,7 +67,9 @@ class PickerFooterAction extends StatelessWidget {
     this.primaryHoverColor,
   });
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null draws the action unavailable and takes it out of activation.
+  final VoidCallback? onPressed;
   final bool primary;
   final EdgeInsets? padding;
   final double fontSize;
@@ -77,8 +79,9 @@ class PickerFooterAction extends StatelessWidget {
     onActivate: onPressed,
     builder: (_, states) {
       final hover =
-          states.contains(WidgetState.hovered) ||
-          states.contains(WidgetState.focused);
+          onPressed != null &&
+          (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused));
       return Container(
         foregroundDecoration: FocusOutline(
           const StadiumBorder(),
@@ -105,7 +108,9 @@ class PickerFooterAction extends StatelessWidget {
             fontSize: fontSize,
             fontWeight: FontWeight.w700,
             height: 1.5,
-            color: primary && hover
+            color: onPressed == null
+                ? PickerColors.dayDisabled
+                : primary && hover
                 ? PickerColors.footerPrimaryHoverInk
                 : IslandTokens.light.ink,
           ),

@@ -123,7 +123,7 @@ class _IslandUploadState extends State<IslandUpload> {
   final focus = FocusNode();
   Future<void> queue = Future.value();
   Future<void> changes = Future.value();
-  int serial = 0, generation = 0;
+  int serial = 0, generation = 0, selections = 0;
   bool picking = false, dragging = false;
   IslandDialogRoute<void>? previewRoute;
   List<IslandUploadFile> get files => widget.controlled ? widget.files : inner;
@@ -219,6 +219,10 @@ class _IslandUploadState extends State<IslandUpload> {
   void ingest(List<IslandUploadSource> batch) {
     if (!mounted || widget.disabled) return;
     final ticket = generation;
+    // With one file allowed, a newer selection replaces any earlier one that
+    // is still waiting for its check.
+    final order = ++selections;
+    bool superseded() => widget.maxCount == 1 && order != selections;
     final selected = List<IslandUploadSource>.of(
       widget.multiple ? batch : batch.take(1),
     );
@@ -227,6 +231,7 @@ class _IslandUploadState extends State<IslandUpload> {
           final rejected = <IslandUploadSource>[];
           for (final source in selected) {
             if (!mounted || ticket != generation || widget.disabled) return;
+            if (superseded()) return;
             if (!accepts(source)) continue;
             IslandUploadSource? prepared = source;
             try {
@@ -242,6 +247,7 @@ class _IslandUploadState extends State<IslandUpload> {
               continue;
             }
             if (!mounted || ticket != generation || widget.disabled) return;
+            if (superseded()) return;
             if (prepared == null) continue;
             if (widget.maxCount != null &&
                 widget.maxCount! > 1 &&

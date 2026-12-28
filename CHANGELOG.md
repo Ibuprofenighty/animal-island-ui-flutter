@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.5.9 — the reference's 4.1.2 fixes checked here (2026-12-27)
+
+The reference released 4.1.2 on 2026-12-24, a release of behaviour fixes with about 85 new tests. Each was checked against this library: where the situation can arise here it became a test, and the tests that failed were fixed. Four new test files (`test/reference_fixes_*_test.dart`, 173 tests) stay as guards.
+
+- **DatePicker, fixed:** Page Down from 31 January then Enter chose 3 March (the day overflowed the shorter month); a month picker could not choose a month whose first day was disabled, by grid, keyboard or Today; a month with no available day, and Today when today is unavailable, looked and read as available; the today marker stayed on yesterday in a picker left open past midnight; at text scale 2 the panel title overflowed.
+- **Form, fixed:** with validators written inline, a build during submission cancelled it silently and a build after a failed submission erased the errors; a validator replaced during validation is now checked once more instead (in the reference that round is out of date and the form is submitted again). A field or form replaced by another of the same name or controller in one frame threw, as did removing an unkeyed field ahead of others. Reset ignored a field's initial value when a value had been set before the field appeared. Changed `initialValues` of a form that owns its controller were ignored.
+- **Upload, fixed:** with one file allowed, an earlier selection still being checked was uploaded and then replaced by the newer one, and could replace the saved file when the newer one failed its check.
+- **Notification, fixed:** showing an id again while its notification was leaving dropped the new one.
+- **Tabs, fixed:** an explicit initial tab was lost when the tabs arrived after the first build.
+- **Layers, fixed:** Escape with a modal, an image preview or a second drawer above an open drawer closed the drawer below as well.
+- **Anchored panels (Select, DatePicker, TimePicker, page-size menu), fixed:** Tab from an open picker skipped its panel, so the confirm button could not be reached by keyboard, and Tab from the panel's last control did not go on to the next field; a panel a few pixels too tall for its usual side stayed there cut short although the other side had room; a panel stayed open after its trigger was scrolled out of its scrolling area. The page-size menu stayed open when focus left it and, closed, went on consuming Escape.
+- **Found, not changed:** the reference's Table has fixed (sticky) columns and this library has none; Enter during a picker's exit reopens it where the reference ignores it; under reduced motion about one snowflake in eleven of `IslandLoading` rests outside the view; Upload checks selections one after another, so a check that never ends holds the later ones; an expired submission calls no callback where the reference calls `onFinishFailed` with `outOfDate`.
+- **Not verified:** none of this was looked at in a browser or on Windows; the evidence is widget tests. The reference's own behaviour was read from its tests and source, not run.
+
 ## 0.5.8 — owner decisions of 2026-12-27 applied
 
 - **Rate:** the splash starts as a ring around the star, as in the reference (its dots are box shadows, which are not drawn under their own element); it was a filled disc.

@@ -161,11 +161,13 @@ class _IslandDrawerState extends State<IslandDrawer>
   final closeFocus = FocusNode();
   FocusNode? returnFocus;
   _IslandDrawerHostState? host;
+  ModalRoute<Object?>? route;
   int focusGeneration = 0;
   bool initialized = false;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    route = ModalRoute.of(context);
     final next = context
         .dependOnInheritedWidgetOfExactType<_DrawerScope>()
         ?.owner;
@@ -261,14 +263,18 @@ class _IslandDrawerState extends State<IslandDrawer>
 
   // Reference listens for Escape on `document` while open. Inside the panel
   // the scoped Focus handler owns Escape; this covers focus that left it
-  // (e.g. after a pointer interaction elsewhere).
+  // (e.g. after a pointer interaction elsewhere). A layer above this drawer
+  // owns Escape instead: a route over the drawer's own (a modal, an image
+  // preview) or a drawer of the same host that opened later.
   bool escapeOutside(KeyEvent event) {
     if (!mounted ||
         !widget.open ||
         widget.onClose == null ||
         event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape ||
-        scope.hasFocus) {
+        scope.hasFocus ||
+        route?.isCurrent == false ||
+        (host!.active.containsKey(this) && host!.active.keys.last != this)) {
       return false;
     }
     widget.onClose!();

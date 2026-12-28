@@ -13,6 +13,7 @@ import '../foundation/localizations.dart';
 import '../foundation/pagination_value.dart';
 import '../internal/action_surface.dart';
 import '../internal/anchored_panel.dart';
+import '../internal/picker_trigger.dart';
 
 const _sizeLabelStyle = TextStyle(
   fontSize: 13,
@@ -453,36 +454,45 @@ class _IslandPaginationState extends State<IslandPagination> {
 
   Widget sizeChanger(IslandLocalizations strings) => CallbackShortcuts(
     bindings: {
-      const SingleActivator(LogicalKeyboardKey.escape): () =>
-          close(restoreFocus: true),
+      // A closed menu leaves Escape to whatever contains the pagination.
+      if (open)
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            close(restoreFocus: true),
       const SingleActivator(LogicalKeyboardKey.arrowDown): () {
         if (!widget.disabled) setState(() => open = true);
       },
     },
-    child: AnchoredPanel(
-      open: open,
-      onDismiss: close,
-      placement: PanelPlacement.above,
-      gap: 8,
-      width: 108,
-      estimatedHeight: sizes.length * 36.5 + 16,
-      anchor: ActionSurface(
-        expanded: open,
-        focusNode: sizeFocus,
-        label: strings.perPageName(current.pageSize),
-        onActivate: widget.disabled ? null : () => setState(() => open = !open),
-        builder: (context, states) => _HoverBlend(
-          // Reference `.sizeTrigger { transition: all .2s ease }`; only the
-          // light fill moves (the dark label and focus outline stay atomic).
-          key: ValueKey(widget.disabled),
-          hovered: !widget.disabled && states.contains(WidgetState.hovered),
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
-          builder: (context, t) => sizeTrigger(strings, states, t),
+    // Focus that leaves the trigger and the menu closes the menu.
+    child: PickerFocusBoundary(
+      onKeyEvent: (_, _) => KeyEventResult.ignored,
+      onFocusExit: close,
+      child: AnchoredPanel(
+        open: open,
+        onDismiss: close,
+        placement: PanelPlacement.above,
+        gap: 8,
+        width: 108,
+        estimatedHeight: sizes.length * 36.5 + 16,
+        anchor: ActionSurface(
+          expanded: open,
+          focusNode: sizeFocus,
+          label: strings.perPageName(current.pageSize),
+          onActivate: widget.disabled
+              ? null
+              : () => setState(() => open = !open),
+          builder: (context, states) => _HoverBlend(
+            // Reference `.sizeTrigger { transition: all .2s ease }`; only the
+            // light fill moves (the dark label and focus outline stay atomic).
+            key: ValueKey(widget.disabled),
+            hovered: !widget.disabled && states.contains(WidgetState.hovered),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            builder: (context, t) => sizeTrigger(strings, states, t),
+          ),
         ),
+        panel: sizePanel(strings),
       ),
-      panel: sizePanel(strings),
     ),
   );
 
