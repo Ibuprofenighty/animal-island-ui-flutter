@@ -62,7 +62,14 @@ class _IslandTabsState<T extends Object> extends State<IslandTabs<T>> {
   late T? inner = widget.initialValue ?? widget.items.firstOrNull?.value;
   final nodes = <T, FocusNode>{};
   int presentationGeneration = 0;
-  T? get value => widget.controlled ? widget.value : inner;
+
+  /// The remembered choice stays while its tab is absent, so tabs that
+  /// arrive later still open on it; meanwhile the first tab stands in.
+  T? get value => widget.controlled
+      ? widget.value
+      : widget.items.any((item) => item.value == inner)
+      ? inner
+      : widget.items.firstOrNull?.value;
   @override
   void initState() {
     super.initState();
@@ -82,8 +89,6 @@ class _IslandTabsState<T extends Object> extends State<IslandTabs<T>> {
     for (final key in keys) {
       nodes.putIfAbsent(key, () => FocusNode());
     }
-    if (!widget.controlled && !keys.contains(inner))
-      inner = widget.items.firstOrNull?.value;
     if (removedFocus)
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) (nodes[value] ?? nodes.values.firstOrNull)?.requestFocus();

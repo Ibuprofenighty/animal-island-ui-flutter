@@ -87,6 +87,8 @@ class _IslandFormState extends State<IslandForm> {
           ? IslandFormController(initialValues: widget.initialValues)
           : null;
       controller._attach(this);
+    } else if (owned != null) {
+      owned!._reinitialize(old.initialValues, widget.initialValues);
     }
   }
 
@@ -370,7 +372,10 @@ class _IslandFormFieldState<T> extends State<IslandFormField<T>> {
   _FormScope? scope;
   late final _FieldRegistration registration = _FieldRegistration(
     owner: this,
+    claims: (form, name) =>
+        mounted && identical(controller, form) && widget.name == name,
     accepts: (v) => v == null || v is T,
+    rules: () => List.of(widget.validators),
     validate: validate,
     dependencies: widget.dependencies,
     scroll: () {
@@ -387,11 +392,11 @@ class _IslandFormFieldState<T> extends State<IslandFormField<T>> {
   Future<List<String>> validate(
     Object? raw,
     Map<String, Object?> values,
+    List<Object> rules,
   ) async {
-    final rules = List<IslandFormValidator<T>>.of(widget.validators);
-    final errors = <String>[];
     final failed = IslandLocalizations.of(context).validationFailed;
-    for (final rule in rules) {
+    final errors = <String>[];
+    for (final rule in rules.cast<IslandFormValidator<T>>()) {
       try {
         final message = await rule(raw as T?, values);
         if (message != null && message.isNotEmpty) errors.add(message);
@@ -427,8 +432,7 @@ class _IslandFormFieldState<T> extends State<IslandFormField<T>> {
       controller!._unregister(old.name, this);
       controller!._register(widget.name, registration, widget.initialValue);
     }
-    if (!listEquals(old.validators, widget.validators) ||
-        !listEquals(old.dependencies, widget.dependencies)) {
+    if (!listEquals(old.dependencies, widget.dependencies)) {
       registration.generation++;
       controller!._revision++;
       controller!._errors.remove(widget.name);

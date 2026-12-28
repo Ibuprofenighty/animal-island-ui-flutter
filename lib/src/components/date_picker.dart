@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../foundation/localizations.dart';
 import '../foundation/recipes/picker.dart';
 import '../foundation/theme.dart';
@@ -169,6 +171,37 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
   bool same(DateTime? a, DateTime? b) =>
       a != null && b != null && DateUtils.isSameDay(a, b);
   bool blocked(DateTime d) => widget.disabledDate?.call(day(d)) ?? false;
+
+  /// Whether [d] cannot be chosen: its day, or for a month picker every day
+  /// of its month, so a month with a disabled first day stays available.
+  bool unavailable(DateTime d) {
+    if (widget._range || widget.mode != IslandDatePickerMode.month)
+      return blocked(d);
+    if (widget.disabledDate == null) return false;
+    for (var i = DateUtils.getDaysInMonth(d.year, d.month); i > 0; i--)
+      if (!blocked(DateTime(d.year, d.month, i))) return false;
+    return true;
+  }
+
+  Timer? midnight;
+
+  /// Keeps the today marker and the Today action current while the panel is
+  /// open across midnight.
+  void watchMidnight() {
+    midnight?.cancel();
+    midnight = null;
+    if (!open) return;
+    final now = (widget.now ?? DateTime.now)();
+    midnight = Timer(
+      DateTime(now.year, now.month, now.day + 1).difference(now),
+      () {
+        if (!mounted) return;
+        setState(() {});
+        watchMidnight();
+      },
+    );
+  }
+
   String format(DateTime d) {
     final template =
         widget.format ??
@@ -180,6 +213,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
   void initState() {
     super.initState();
     prepare();
+    watchMidnight();
   }
 
   void prepare() {
@@ -198,6 +232,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
     if (open &&
         (!wasOpen || old.mode != widget.mode || old._range != widget._range))
       prepare();
+    if (open != wasOpen) watchMidnight();
   }
 
   void request(bool next, {bool restore = false}) {
@@ -206,6 +241,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
       setState(() {
         innerOpen = next;
         if (next) prepare();
+        watchMidnight();
       });
     widget.onOpenChanged?.call(next);
     if (mounted && restore) focus.requestFocus();
@@ -221,7 +257,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
       if (!widget.controlled) setState(() => innerRange = next);
       widget._onRangeChanged?.call(next);
     } else {
-      if (!clear && (pending == null || blocked(pending!))) return;
+      if (!clear && (pending == null || unavailable(pending!))) return;
       final next = clear
           ? null
           : widget.mode == IslandDatePickerMode.month
@@ -239,7 +275,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
 
   void select(DateTime d) {
     d = day(d);
-    if (blocked(d)) return;
+    if (unavailable(d)) return;
     setState(() {
       focused = d;
       if (!widget._range) {
@@ -322,7 +358,11 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
             : n * (mode == _CalendarView.year ? 10 : 1),
         mode == _CalendarView.date ? n : 0,
       );
-      focused = DateTime(view.year, view.month, focused.day);
+      focused = DateTime(
+        view.year,
+        view.month,
+        focused.day.clamp(1, DateUtils.getDaysInMonth(view.year, view.month)),
+      );
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -330,6 +370,7 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
 
   @override
   void dispose() {
+    midnight?.cancel();
     ownedFocus.dispose();
     super.dispose();
   }
@@ -440,18 +481,22 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
                               vertical: 4,
                             ),
                             fontSize: 13,
-                            onPressed: () {
-                              final d = today;
-                              setState(() {
-                                view = DateTime(d.year, d.month);
-                                focused = d;
-                                mode = widget.mode == IslandDatePickerMode.month
-                                    ? _CalendarView.month
-                                    : _CalendarView.date;
-                                if (!blocked(d)) pending = d;
-                              });
-                              focus.requestFocus();
-                            },
+                            onPressed: unavailable(today)
+                                ? null
+                                : () {
+                                    final d = today;
+                                    setState(() {
+                                      view = DateTime(d.year, d.month);
+                                      focused = d;
+                                      mode =
+                                          widget.mode ==
+                                              IslandDatePickerMode.month
+                                          ? _CalendarView.month
+                                          : _CalendarView.date;
+                                      if (!unavailable(d)) pending = d;
+                                    });
+                                    focus.requestFocus();
+                                  },
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -560,61 +605,73 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
                   ],
                 ],
               ),
-              if (range || mode == _CalendarView.year)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    range
-                        ? strings.monthTitleShort(date.year, date.month)
-                        : strings.decadeTitle(decade),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: PickerColors.text,
-                    ),
-                  ),
-                )
-              else
-                ActionSurface(
-                  onActivate: () => setState(() => mode = _CalendarView.year),
-                  builder: (_, states) => Container(
-                    foregroundDecoration: FocusOutline(
-                      const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                      ),
-                      states.contains(WidgetState.focused)
-                          ? IslandTokens.light.focus
-                          : Colors.transparent,
-                      width: 2,
-                      offset: -2,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: states.contains(WidgetState.hovered)
-                          ? PickerColors.headingHoverFill
-                          : null,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      mode == _CalendarView.date
-                          ? strings.monthTitleShort(date.year, date.month)
-                          : strings.yearTitle(date.year),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: states.contains(WidgetState.hovered)
-                            ? IslandTokens.light.link
-                            : PickerColors.text,
-                      ),
-                    ),
-                  ),
+              // The title gives way to the arrows when large text leaves
+              // it too little room.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: range || mode == _CalendarView.year
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          child: Text(
+                            range
+                                ? strings.monthTitleShort(date.year, date.month)
+                                : strings.decadeTitle(decade),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: PickerColors.text,
+                            ),
+                          ),
+                        )
+                      : ActionSurface(
+                          onActivate: () =>
+                              setState(() => mode = _CalendarView.year),
+                          builder: (_, states) => Container(
+                            foregroundDecoration: FocusOutline(
+                              const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(8),
+                                ),
+                              ),
+                              states.contains(WidgetState.focused)
+                                  ? IslandTokens.light.focus
+                                  : Colors.transparent,
+                              width: 2,
+                              offset: -2,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: states.contains(WidgetState.hovered)
+                                  ? PickerColors.headingHoverFill
+                                  : null,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              mode == _CalendarView.date
+                                  ? strings.monthTitleShort(
+                                      date.year,
+                                      date.month,
+                                    )
+                                  : strings.yearTitle(date.year),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: states.contains(WidgetState.hovered)
+                                    ? IslandTokens.light.link
+                                    : PickerColors.text,
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
+              ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -666,16 +723,21 @@ class _IslandDatePickerState extends State<IslandDatePicker> {
       text: year ? '${number}' : strings.monthName(number),
       selected: selected,
       round: false,
-      onPressed: () {
-        if (year) {
-          setState(() {
-            view = focused = DateTime(number, view.month);
-            mode = _CalendarView.month;
-          });
-          focus.requestFocus();
-        } else
-          chooseMonth(number);
-      },
+      onPressed:
+          !year &&
+              widget.mode == IslandDatePickerMode.month &&
+              unavailable(DateTime(view.year, number))
+          ? null
+          : () {
+              if (year) {
+                setState(() {
+                  view = focused = DateTime(number, view.month);
+                  mode = _CalendarView.month;
+                });
+                focus.requestFocus();
+              } else
+                chooseMonth(number);
+            },
     );
   }
 

@@ -93,6 +93,23 @@ Compared a local build of the 4.1.1 demo with a local release web build of this 
 - 当时未关闭（读自截图）：Tabs 状态圆点约低 1px；首页标题整体约高 7px，副标题行距约大 2px；多个页面的文字有不超过 1px 的纵向偏差。0.5.1 已测量并跟进，见下节；此处原先写的圆点原因（系统字体）有误。
 - 未覆盖：深色主题、Windows 构建、触摸输入、动效，以及 39 个低优先级路由的弹层、代码块与 API 表。
 
+## Reference 4.1.2 fixes checked at 0.5.9 / 核对参考 4.1.2 的修复（0.5.9，2026-12-27）
+
+The reference tag v4.1.2 (2026-12-24) changes 31 source files and adds about 85 tests, nearly all for behaviour. Its appearance was not compared again; the Gallery comparison stays at 4.1.1. Method: for every added reference test, decide from this library's code whether the situation can arise through the public API; if so, write a widget test that fails when the defect is present and run it. Results by group (new tests, then how many failed before the fixes):
+
+| Group | New tests | Failed before | Not applicable here |
+|---|---|---|---|
+| Form, Button | 40 | 7 | regex `lastIndex`, rule factories, nested paths, `setFields`, Suspense |
+| Upload, Notification, Tabs, Radio, Time, Loading, Table | 30 | 6 | XMLHttpRequest steps, StrictMode, fixed columns (no such feature) |
+| DatePicker, TimePicker | 17 | 9 | none |
+| Modal, Drawer, Image, Select, Pagination, shared panel | 86 | 35 | Suspense, server rendering, `visualViewport`, implicit form submit on Enter |
+
+All of them pass after the fixes listed in the changelog, with the 958 earlier library tests. Two of the new tests were corrected rather than the library: one asserted the old "out of date" result for a replaced validator, one laid its fields out wider than the modal it put them in.
+
+Limits. The tests were written from the reference's tests and source; the reference was not run. A passing test written after the fact was not shown to fail on a defect that was never present. Nothing here was looked at in a browser or in the Windows build. Differences found and left are listed in the changelog under "Found, not changed".
+
+中文摘要：参考 v4.1.2 几乎全是行为修复。对其新增的约 85 个测试逐条判断在本库能否发生；能发生的写成测试并运行，失败的已修复，共新增 173 个测试并保留。未在浏览器与 Windows 构建中查看；参考的行为取自其测试与源码，未实际运行。发现但未改的差异见变更记录。
+
 ## Offsets follow-up at 0.5.1 / 偏差跟进（0.5.1，2026-12-25）
 
 Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the reference from its DOM boxes and computed styles, this Gallery from pixel rows of screenshots of a local release web build and from widget tests. "Shift" is this Gallery minus the reference in whole pixels.
@@ -118,6 +135,8 @@ Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the
 ## Idle frames at 0.5.2 / 静止时的帧数（0.5.2，2026-12-25）
 
 Superseded at 0.5.8: the badge pulse advances every frame again (see the close-out section), so the saving below no longer holds for pages that show the sidebar. The record is kept as measured. / 0.5.8 起已被取代：徽标呼吸恢复每帧推进（见收尾一节），下面的节省对显示侧栏的页面不再成立。记录按当时的测量保留。
+
+Measured after 0.5.8 (2026-12-27; one run, 65 routes, still pages, headless Chrome on a 144 Hz display, the 0.5.6 and 0.5.8 WebAssembly builds in alternating batches): component pages draw about 130 to 144 frames a second where the stepped pulse drew 20. A frame costs the same (median build plus raster 1.5 against 1.4 ms), so a still page spends roughly 0.2 s of every second drawing instead of 0.03 s; frames over 8 ms in the sample went from 12 to 134. / 0.5.8 之后的测量（一轮，65 个路由，静止页面，144 Hz 显示器上的无头 Chrome，0.5.6 与 0.5.8 的 WebAssembly 构建交替分批）：组件页每秒绘制约 130 至 144 帧，分步呼吸时为 20 帧。单帧开销不变（构建加栅格中位数 1.5 对 1.4 毫秒），所以静止页面每秒约有 0.2 秒在绘制，此前约 0.03 秒；样本中超过 8 毫秒的帧由 12 增至 134。
 
 Measured with `tool/measure_frame_cost.mjs` on two local release builds (0.5.1 and this version) in headless Chrome with GPU on one Windows desktop at 1440x1000, sampled in alternating batches of eight pages, one run. The headless browser presents about 144 frames a second, so the frame counts are not those of a 60 Hz display. Engine build and raster time, not frame delivery on a display, not another browser and not a phone.
 

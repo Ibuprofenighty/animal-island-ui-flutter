@@ -91,10 +91,14 @@ class IslandNotificationsController extends ChangeNotifier {
     if (_disposed) throw StateError('Notification controller is disposed.');
     final key = id ?? Object();
     final old = _entries[key];
-    if (old != null) {
+    if (old != null && !old.leaving) {
       _update(old, notification);
       return IslandNotificationHandle._(this, old);
     }
+    // Shown again while it leaves: the leave is abandoned, so its close
+    // callback never runs, and a new entry takes the id with a full
+    // duration. Handles of the old entry stay closed.
+    old?.cancel();
     final entry = _Entry(key, notification);
     _entries[key] = entry;
     _schedule(entry);

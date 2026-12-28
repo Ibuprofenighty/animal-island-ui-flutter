@@ -240,69 +240,77 @@ class _IslandTimePickerState extends State<IslandTimePicker> {
             child: Focus(
               canRequestFocus: false,
               onKeyEvent: (_, event) => key(event),
-              child: PickerPanel(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: column(
-                        0,
-                        strings.hour,
-                        24,
-                        widget.hourStep,
-                        pending.hour,
+              // Tab runs through the columns and ends on the footer; by
+              // position alone, values scrolled below would follow it.
+              child: FocusTraversalGroup(
+                policy: OrderedTraversalPolicy(),
+                child: PickerPanel(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: column(
+                          0,
+                          strings.hour,
+                          24,
+                          widget.hourStep,
+                          pending.hour,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: column(
-                        1,
-                        strings.minute,
-                        60,
-                        widget.minuteStep,
-                        pending.minute,
-                      ),
-                    ),
-                    if (seconds) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: column(
-                          2,
-                          strings.second,
+                          1,
+                          strings.minute,
                           60,
-                          widget.secondStep,
-                          pending.second,
+                          widget.minuteStep,
+                          pending.minute,
                         ),
                       ),
-                    ],
-                  ],
-                ),
-                footer: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    PickerFooterAction(
-                      strings.now,
-                      onPressed: () {
-                        final now = widget.now?.call() ?? DateTime.now();
-                        setState(
-                          () => pending = IslandTimeValue(
-                            now.hour,
-                            now.minute,
-                            now.second,
+                      if (seconds) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: column(
+                            2,
+                            strings.second,
+                            60,
+                            widget.secondStep,
+                            pending.second,
                           ),
-                        );
-                      },
+                        ),
+                      ],
+                    ],
+                  ),
+                  footer: FocusTraversalOrder(
+                    order: const NumericFocusOrder(3),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        PickerFooterAction(
+                          strings.now,
+                          onPressed: () {
+                            final now = widget.now?.call() ?? DateTime.now();
+                            setState(
+                              () => pending = IslandTimeValue(
+                                now.hour,
+                                now.minute,
+                                now.second,
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 6),
+                        // Reference hover #8a7b66 gives white text 4.1:1; the
+                        // sibling DatePicker reference hover #796c5a passes 4.5:1.
+                        PickerFooterAction(
+                          strings.ok,
+                          primary: true,
+                          primaryHoverColor: PickerColors.confirmHover,
+                          onPressed: confirm,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    // Reference hover #8a7b66 gives white text 4.1:1; the
-                    // sibling DatePicker reference hover #796c5a passes 4.5:1.
-                    PickerFooterAction(
-                      strings.ok,
-                      primary: true,
-                      primaryHoverColor: PickerColors.confirmHover,
-                      onPressed: confirm,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -313,6 +321,14 @@ class _IslandTimePickerState extends State<IslandTimePicker> {
   }
 
   Widget column(int column, String unit, int count, int step, int selected) =>
+      FocusTraversalOrder(
+        order: NumericFocusOrder(column.toDouble()),
+        child: FocusTraversalGroup(
+          child: _column(column, unit, count, step, selected),
+        ),
+      );
+
+  Widget _column(int column, String unit, int count, int step, int selected) =>
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -21,7 +21,8 @@ enum PanelPlacement {
 /// in the reference, where the panel is part of the page: a finger that
 /// moves outside the panel scrolls and does not dismiss (a tap does), and a
 /// finger that moves on the panel scrolls the page the anchor is in, unless
-/// something in the panel scrolls itself.
+/// something in the panel scrolls itself. However it is scrolled, a panel
+/// whose anchor has left its scrolling area closes.
 class AnchoredPanel extends StatefulWidget {
   const AnchoredPanel({
     super.key,
@@ -175,11 +176,47 @@ class _AnchoredPanelState extends State<AnchoredPanel>
     );
   }
 
+  bool seen = false, leaving = false;
+
+  /// Dismisses once an anchor that has been in view is scrolled wholly out
+  /// of a scrolling area it sits in. One that was never in view, as while a
+  /// drawer brings it in, asks for nothing.
+  void watch(Rect rect, RenderObject? layer) {
+    if (!widget.open) {
+      seen = false;
+      return;
+    }
+    var visible = true;
+    var area = context.findAncestorStateOfType<ScrollableState>();
+    while (visible && area != null) {
+      final box = area.context.findRenderObject();
+      if (box is RenderBox && box.hasSize) {
+        visible = rect.overlaps(
+          MatrixUtils.transformRect(
+            box.getTransformTo(layer),
+            Offset.zero & box.size,
+          ),
+        );
+      }
+      area = area.context.findAncestorStateOfType<ScrollableState>();
+    }
+    if (visible) {
+      seen = true;
+    } else if (seen && !leaving) {
+      leaving = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        leaving = false;
+        if (mounted && widget.open) widget.onDismiss();
+      });
+    }
+  }
+
   Widget overlay(BuildContext context, OverlayChildLayoutInfo info) {
     final rect = MatrixUtils.transformRect(
       info.childPaintTransform,
       Offset.zero & info.childSize,
     );
+    watch(rect, Overlay.maybeOf(this.context)?.context.findRenderObject());
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
@@ -199,7 +236,12 @@ class _AnchoredPanelState extends State<AnchoredPanel>
                     excluding: !widget.open,
                     child: AnimatedBuilder(
                       animation: motion,
-                      child: overPage(widget.panel),
+                      child: FocusTraversalOrder(
+                        order: const NumericFocusOrder(1),
+                        child: FocusTraversalGroup(
+                          child: overPage(widget.panel),
+                        ),
+                      ),
                       builder: (context, child) {
                         final t = widget.transitionCurve.transform(
                           motion.value,
@@ -228,13 +270,22 @@ class _AnchoredPanelState extends State<AnchoredPanel>
   }
 
   @override
-  Widget build(BuildContext context) => TapRegion(
-    groupId: group,
-    onTapOutside: widget.open ? outside : null,
-    child: OverlayPortal.overlayChildLayoutBuilder(
-      controller: portal,
-      overlayChildBuilder: overlay,
-      child: widget.anchor,
+  // Tab goes from the anchor into the open panel and from the panel's last
+  // control to whatever follows the anchor on the page, wherever the panel
+  // happens to be drawn.
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: OrderedTraversalPolicy(),
+    child: TapRegion(
+      groupId: group,
+      onTapOutside: widget.open ? outside : null,
+      child: OverlayPortal.overlayChildLayoutBuilder(
+        controller: portal,
+        overlayChildBuilder: overlay,
+        child: FocusTraversalOrder(
+          order: const NumericFocusOrder(0),
+          child: widget.anchor,
+        ),
+      ),
     ),
   );
 }
@@ -246,12 +297,17 @@ class _AnchoredPanelLayout extends SingleChildLayoutDelegate {
   final Rect rect;
   final AnchoredPanel panel;
 
-  bool opensAbove(Size size) {
-    final above = rect.top;
-    final below = size.height - rect.bottom;
+  /// The panel keeps its usual side while it fits there with its gap, and
+  /// otherwise takes the roomier one. It is measured by the height it really
+  /// has, or by the owner's estimate when that is larger: a Select estimates
+  /// from all its options, so filtering does not move a flipped panel back.
+  bool opensAbove(Size size, double childHeight) {
+    final height = math.max(childHeight, panel.estimatedHeight);
+    final above = rect.top - panel.gap;
+    final below = size.height - rect.bottom - panel.gap;
     return panel.placement == PanelPlacement.above
-        ? above >= panel.estimatedHeight || above > below
-        : below < panel.estimatedHeight && above > below;
+        ? above >= height || above > below
+        : below < height && above > below;
   }
 
   @override
@@ -270,10 +326,16 @@ class _AnchoredPanelLayout extends SingleChildLayoutDelegate {
     final above = math.max(0.0, rect.top - gap);
     final below = math.max(0.0, size.height - rect.bottom - gap);
     if (vertical) {
-      final up = attachment == null
-          ? opensAbove(size)
-          : attachment.offset.dy < 0;
-      height = math.min(height, up ? above : below);
+      // Unattached, the side is not known before the panel has its height;
+      // the roomier side is the most it can ever get.
+      height = math.min(
+        height,
+        attachment == null
+            ? math.max(above, below)
+            : attachment.offset.dy < 0
+            ? above
+            : below,
+      );
     } else if (attachment == null &&
         width != null &&
         width > rect.left - 6 &&
@@ -317,7 +379,7 @@ class _AnchoredPanelLayout extends SingleChildLayoutDelegate {
         gap = Offset(left ? -6 : 6, 0);
       }
     } else if (panel.placement == PanelPlacement.belowCentered) {
-      final up = opensAbove(size);
+      final up = opensAbove(size, childSize.height);
       final centered = rect.center.dx - childSize.width / 2;
       final x = centered < 0
           ? -1.0
@@ -328,7 +390,7 @@ class _AnchoredPanelLayout extends SingleChildLayoutDelegate {
       follower = Alignment(x, up ? 1 : -1);
       gap = Offset(0, up ? -panel.gap : panel.gap);
     } else {
-      final up = opensAbove(size);
+      final up = opensAbove(size, childSize.height);
       final right = rect.left + childSize.width > size.width - 8;
       anchor = Alignment(right ? 1 : -1, up ? -1 : 1);
       follower = Alignment(right ? 1 : -1, up ? 1 : -1);
