@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../internal/content_scope.dart';
 import '../foundation/recipes/avatar.dart';
 import '../foundation/theme.dart';
@@ -94,7 +95,9 @@ class _IslandAvatarState extends State<IslandAvatar> {
               iconColor: AvatarColors.icon,
               child:
                   widget.icon ??
-                  widget.child ??
+                  (widget.child == null
+                      ? null
+                      : CssLabel(child: widget.child!)) ??
                   IslandIcon(IslandGlyph.user, size: (px * .5).roundToDouble()),
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../foundation/colorway.dart';
 import '../foundation/size.dart';
+import '../internal/css_line_box.dart';
 import '../internal/action_surface.dart';
 import '../internal/content_scope.dart';
 import '../internal/light_surface_scope.dart';
@@ -181,7 +182,7 @@ class IslandTag extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        child,
+                        CssLabel(child: child),
                         if (onClose != null) ...[
                           const SizedBox(width: 6),
                           ActionSurface(
@@ -211,18 +212,25 @@ class IslandTag extends StatelessWidget {
                               ),
                               child: Center(
                                 child: ExcludeSemantics(
-                                  child: Text(
-                                    '×',
-                                    style: TextStyle(
+                                  child: CssLabel(
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       height: 1,
                                       fontWeight: FontWeight.w400,
-                                      color:
-                                          closeStates.contains(
-                                            WidgetState.hovered,
-                                          )
-                                          ? colorway.ink
-                                          : color,
+                                    ),
+                                    child: Text(
+                                      '×',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1,
+                                        fontWeight: FontWeight.w400,
+                                        color:
+                                            closeStates.contains(
+                                              WidgetState.hovered,
+                                            )
+                                            ? colorway.ink
+                                            : color,
+                                      ),
                                     ),
                                   ),
                                 ),

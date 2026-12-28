@@ -1,3 +1,4 @@
+import 'css_line_box.dart';
 import '../foundation/recipes/picker.dart';
 import '../foundation/theme.dart';
 import 'focus_outline.dart';
@@ -104,7 +105,7 @@ class PickerTrigger extends StatelessWidget {
                       style: DefaultTextStyle.of(context).style.merge(
                         TextStyle(
                           fontSize: font,
-                          height: 1.5,
+                          height: kTextHeightNone,
                           letterSpacing: font * .01,
                           fontWeight: hasValue
                               ? FontWeight.w500
@@ -118,7 +119,7 @@ class PickerTrigger extends StatelessWidget {
                               : IslandTokens.light.muted,
                         ),
                       ),
-                      child: valueContent ?? Text(text),
+                      child: CssLabel(child: valueContent ?? Text(text)),
                     ),
                   ),
                   if (onClear != null && !disabled && hasValue)
@@ -151,14 +152,23 @@ class PickerTrigger extends StatelessWidget {
                           child: ExcludeSemantics(
                             // Reference `.clear:hover` #725d42 (6.0:1);
                             // the failing rest #c4b89e keeps the muted role.
-                            child: Text(
-                              '×',
-                              style: TextStyle(
-                                color: states.contains(WidgetState.hovered)
-                                    ? PickerColors.clearHover
-                                    : IslandTokens.light.muted,
+                            // Reference `.clear { line-height: 1 }`.
+                            child: CssLabel(
+                              style: const TextStyle(
                                 fontSize: 13,
+                                height: 1,
                                 fontWeight: FontWeight.w700,
+                              ),
+                              child: Text(
+                                '×',
+                                style: TextStyle(
+                                  color: states.contains(WidgetState.hovered)
+                                      ? PickerColors.clearHover
+                                      : IslandTokens.light.muted,
+                                  fontSize: 13,
+                                  height: 1,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),

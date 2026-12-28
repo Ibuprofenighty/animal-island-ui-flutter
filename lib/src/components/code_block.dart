@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../foundation/localizations.dart';
 
 import 'dart:async';
@@ -359,9 +360,11 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
             ),
           ),
           if (widget.copyable)
+            // Reference `.copy-button` is 12px inside the wrapper's outer
+            // edge; this stack starts inside the block's 1px border.
             PositionedDirectional(
-              top: 12,
-              end: 12,
+              top: 11,
+              end: 11,
               child: Semantics(
                 liveRegion: status != _CopyStatus.idle,
                 child: ActionSurface(
@@ -447,16 +450,25 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
                           border: Border.all(color: copyRoles.border),
                         ),
                         child: ExcludeSemantics(
-                          child: Text(
-                            switch (status) {
-                              _CopyStatus.idle => strings.copy,
-                              _CopyStatus.copied => strings.copied,
-                              _CopyStatus.failed => strings.copyFailed,
-                            },
-                            style: TextStyle(
-                              color: copyRoles.foreground,
+                          // Reference `.copy` has `line-height: normal`.
+                          child: CssLabel(
+                            style: const TextStyle(
                               fontSize: 12,
+                              height: kTextHeightNone,
                               fontWeight: FontWeight.w700,
+                            ),
+                            child: Text(
+                              switch (status) {
+                                _CopyStatus.idle => strings.copy,
+                                _CopyStatus.copied => strings.copied,
+                                _CopyStatus.failed => strings.copyFailed,
+                              },
+                              style: TextStyle(
+                                color: copyRoles.foreground,
+                                fontSize: 12,
+                                height: kTextHeightNone,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),

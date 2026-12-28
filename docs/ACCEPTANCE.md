@@ -110,6 +110,59 @@ Limits. The tests were written from the reference's tests and source; the refere
 
 中文摘要：参考 v4.1.2 几乎全是行为修复。对其新增的约 85 个测试逐条判断在本库能否发生；能发生的写成测试并运行，失败的已修复，共新增 173 个测试并保留。未在浏览器与 Windows 构建中查看；参考的行为取自其测试与源码，未实际运行。发现但未改的差异见变更记录。
 
+## Component text offsets at 0.5.10 / 组件文字偏差（0.5.10，2026-12-28）
+
+Follow-up of the open item of 0.5.1. Measured with `tool/measure_text_offsets.mjs` in headless Chrome on Windows at 1440x3000, device pixel ratio 1, light theme, 66 routes: each line of text is located in the reference page (a local build of the reference demo at v4.1.1) and the same line is searched for in a screenshot of this Gallery, 7px up and down. "Shift" is this Gallery minus the reference in whole pixels, positive is lower. Counted: lines found with a fit of 0.85 or more in both builds, code samples and API tables left out (they differ by design). Before is the 0.5.9 build, after is this one, both `--wasm` release builds.
+
+Cause, as found at 0.5.1 and confirmed here: Chrome rounds the primary font's ascent and descent to whole pixels, floors the half-leading and puts the baseline on a whole pixel whatever font draws the glyphs; Flutter adds fractions and lets a CJK fallback font lower the line. Labels inside components now get the browser's line box from one internal widget, with the baseline derived from font metrics (no fixed offsets): Title, Button, Tag, Avatar, Badge, Switch, Checkbox and Radio labels, Select and picker values, Pagination, Table header and cells, Progress, Form labels, the Time clock, the CodeBlock copy button and Upload labels. A checkbox label inside a Form takes the Form's line height, as CSS inheritance does. No public API changed.
+
+| Lines | 0.5.9 at 0 | 0.5.10 at 0 |
+|---|---|---|
+| All counted, 4845 | 2885 | 3631 |
+| Outside the chart routes, 2403 | 1337 | 1834 |
+| Chart routes, 2442 | 1548 | 1797 |
+
+| Text | Lines | 0.5.9 | 0.5.10 |
+|---|---|---|---|
+| 28px page title | 42 | all +1 | all 0 |
+| `IslandTitle` text, Title page | 26 | 23 at +3, 3 at +1 to +2 | all 0 |
+| Tag text | 79 | 22 at 0 | 73 at 0 |
+| Button labels, Button page | 21 | 2 at 0 | 19 at 0 |
+| Radio and Checkbox pages | 80 | 42 at 0 | all 0 |
+| Avatar page | 20 | 10 at 0 | all 0 |
+| Select value and placeholder | 8 | all +1 | all 0 |
+| Tabs page, with the panel text | 47 | 38 at 0 | all 0 |
+| Notification page | 42 | 2 at 0 | all 0 |
+| Form page | 42 | 13 at 0 | 33 at 0 |
+| Table page | 61 | 27 at 0 | 55 at 0 |
+| Badge page | 58 | 46 at 0 | 56 at 0 |
+| Pagination items and totals | 45 | 9 at 0 | 39 at 0 |
+| CodeBlock copy button | 27 | none at 0 | 22 at 0 |
+| "使用示例" label over code | 26 | none at 0 | 20 at 0 |
+
+- One outer size changed: a Select whose value has no CJK character is 39px tall, as in the reference (19px line, 8px padding, 2px border; it has no fixed height); it was 41px. Tag, Button, Checkbox, Title and DatePicker heights were compared before and after and are unchanged. The copy button sits 12px inside the block's outer edge as in the reference; it was 12px inside the 1px border.
+- Both renderers: on eight routes (Button, Select, Radio, Checkbox, Avatar, Title, Tabs, Tag; 446 lines) the script build and the WebAssembly build give the same shift on every line, 418 at 0 (0.5.9 script build: 209).
+- Reference 4.1.2: on seven routes (Button, Select, Radio, Avatar, Title, Tabs, Table) the shifts against a build of v4.1.2 equal those against v4.1.1 on all but one of 334 lines. The other routes were not compared with 4.1.2.
+- 228 lines went from 0 to another value, 192 of them on chart routes, nearly all to -1. Where examined (chart-line, chart-candle, chart-word, Upload, DatePicker) the page there already sat a pixel higher than the reference, after a block whose height is a fraction of a pixel, and the text error of +1 had hidden it; the top of the same pages went from +1 to 0. The rest (Countdown, Pagination, Table, Form, Badge, Progress, CountUp; 36 lines) were not each traced.
+- Still off, not fixed: Calendar day numbers, week cells and month labels (+1 to +3, 130 of 175 lines); the Time page from the game clock down (+1 to +2); DatePicker and TimePicker values lower on their pages (+1 or -1, 16 of 25 lines); Tooltip content (+1); Countdown and CountUp (digits are animating while measured, so their numbers are not reliable); Upload below the drag area (-1); Background, Skill, Cursor, Switch "OFF" and Rate "/ 10" captions in the Gallery (1 to 2); the sidebar title (-2, a different font face) and its NEW badge (+1, measured while it pulses); Scrollbar and BackTop pages, where the layout differs by 3 to 7px; chart texts (-1 to -2 on about a quarter of the lines; the reference draws them as SVG text).
+- Tests: `test/label_line_box_test.dart` asserts the baseline of Button, Title, Tag, Avatar, Badge and Checkbox labels against the component box with Latin and CJK text, at text scale 2 and inside a Form; with the shift disabled, five of its six tests fail. Library 1137 and Gallery 398 tests pass.
+- Looked at: the Button, Title, Select, Radio, Avatar and Tabs pages of this build were opened in the app's built-in browser, and the same six pages were captured in the Windows engine (`integration_test/catalog_visual_test.dart`, 1440x1000, top of each page): labels sit in the middle of their boxes and nothing is clipped or displaced. Agreement with the reference rests on the measurement above, not on a comparison by eye.
+- Not verified: a real phone, Firefox, Safari, other device pixel ratios, Chrome on another system (the baseline rule above is Chrome on Windows), the dark theme, text below 3000px of a page, and the 375px layout.
+
+0.5.1 遗留项的跟进。用 `tool/measure_text_offsets.mjs` 在 Windows 的无头 Chrome 中测量：视口 1440x3000，设备像素比 1，浅色主题，66 个路由。先在参考页面（参考仓库 v4.1.1 的本地构建）里定位每一行文字，再在本 Gallery 的截图中上下 7px 内寻找同一行。“偏移”为本 Gallery 减参考的整像素差，正数为偏低。只统计两个构建中吻合度都不低于 0.85 的行；代码示例与 API 表按设计不同，不计入。修改前为 0.5.9 构建，修改后为本版，均为 `--wasm` release 构建。
+
+原因与 0.5.1 查明的一致：Chrome 把主字体的上沿、下沿取整，半行距向下取整，无论由哪种字体绘制，基线都落在整像素上；Flutter 以小数相加，中文回退字体会把整行压低。组件内的标签现在统一由一个内部部件套用浏览器的行盒，基线由字体度量算出，没有写死的偏移：Title、Button、Tag、Avatar、Badge、Switch、Checkbox 与 Radio 标签、Select 与选择器的值、Pagination、Table 表头与单元格、Progress、Form 标签、Time 时钟、CodeBlock 复制按钮、Upload 标签。Form 内的复选框标签沿用 Form 的行高，与 CSS 继承一致。公共 API 未变。
+
+- 结果见上表：统计的 4845 行中偏移为 0 的由 2885 行增至 3631 行；图表以外 2403 行中由 1337 行增至 1834 行。
+- 有一个外框尺寸变了：值里没有中文的 Select 高 39px，与参考一致（原为 41px）。Tag、Button、Checkbox、Title、DatePicker 的高度前后对比未变。复制按钮改为距代码块外沿 12px，与参考一致。
+- 两种渲染器：在 8 个路由的 446 行上，脚本构建与 WebAssembly 构建逐行偏移相同，418 行为 0（0.5.9 脚本构建为 209 行）。
+- 参考 4.1.2：在 7 个路由上，对 v4.1.2 构建的偏移与对 v4.1.1 的相比，334 行中只有 1 行不同；其余路由未与 4.1.2 对比。
+- 有 228 行由 0 变为非 0，其中 192 行在图表路由，几乎都变为 -1。已查看的页面（chart-line、chart-candle、chart-word、Upload、DatePicker）中，该处页面原本就比参考高 1px（上方有高度为小数的块），之前被文字 +1 的误差抵消；同一页面上半部分由 +1 变为 0。其余 36 行（Countdown、Pagination、Table、Form、Badge、Progress、CountUp）没有逐行追查。
+- 仍有偏差、未修：Calendar 的日期数字、星期与月份（+1 至 +3，175 行中 130 行）；Time 页自游戏时钟以下（+1 至 +2）；DatePicker、TimePicker 页面靠下的值（+1 或 -1，25 行中 16 行）；Tooltip 内容（+1）；Countdown 与 CountUp（测量时数字在动，数值不可靠）；Upload 拖拽区以下（-1）；Gallery 中 Background、Skill、Cursor、Switch “OFF”、Rate “/ 10” 的说明文字（1 至 2）；侧栏标题（-2，字体不同）与 NEW 徽章（+1，测量时在跳动）；Scrollbar 与 BackTop 页面布局相差 3 至 7px；图表文字（约四分之一的行为 -1 至 -2，参考以 SVG 文本绘制）。
+- 测试：`test/label_line_box_test.dart` 以中英文、文字缩放 2 倍及 Form 内的情形断言各标签基线相对组件框的位置；关闭位移后 6 条中 5 条失败。库 1137 条、Gallery 398 条测试通过。
+- 已查看：在应用内置浏览器中打开了本构建的 Button、Title、Select、Radio、Avatar、Tabs 六页，并在 Windows 引擎中截取了同样六页（`integration_test/catalog_visual_test.dart`，1440x1000，页面顶部）：标签位于各自框的中间，没有被裁切或错位。与参考是否一致以上面的测量为据，不是目视对比。
+- 未验证：真机手机、Firefox、Safari、其他设备像素比、其他系统上的 Chrome、深色主题、页面 3000px 以下的文字、375px 布局。
+
 ## Offsets follow-up at 0.5.1 / 偏差跟进（0.5.1，2026-12-25）
 
 Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the reference from its DOM boxes and computed styles, this Gallery from pixel rows of screenshots of a local release web build and from widget tests. "Shift" is this Gallery minus the reference in whole pixels.
@@ -117,7 +170,7 @@ Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the
 - Home, closed at 1440: the title top went from 369.0 to the reference 371.11, the subtitle from a 31px line pitch to the reference 28.89px (17px at line-height 1.7), the button top from 603.0 to 600.89, the version badge text from -5 to 0. The subtitle lines were plain paragraphs, which size a mixed Latin and CJK line at 31px; the title baseline followed the font's hhea metrics where Chrome on Windows uses 59/12 at 60px. That baseline is what Chrome on Windows gives and may differ on another system. Left: at 375 wide the first title line is still 1 to 2px high (was 7), the second title line reads between -1 and 0 at 1440, and the button label is 1px low.
 - Tabs state dot, closed: 0 on every dot in view, selected or not (was +1). With network access the reference draws `●` and `○` from the Noto Sans SC web font in a 16px line with the baseline 4px under the row centre; this library had a 14px box with the baseline 4.6px under it.
 - Gallery captions, closed: about 190 texts on 38 routes other than the charts went from -1 to 0. Their forced struts split the leading in proportion, where Chrome uses whole-pixel ascents and a floored half-leading. One text went from 0 to +1 and stays (Skill 快速开始).
-- Open, component text low against the reference: +1 Select values and placeholders, 14px Radio labels, the 28px page title and small tags; +1 to +2 Button labels and Avatar text; +2 Tabs panel text; +3 the 20px `IslandTitle` text in its three variants. Each component sets its own text, so there is no single place to change; this is scheduled with the verification round. Also open, high against the reference: the sidebar title (-2), the Cursor page box text (-2), the Pagination total (-1) and a few Upload and CountUp captions at fractional positions.
+- Followed up at 0.5.10 (see the section above); as measured then, component text low against the reference: +1 Select values and placeholders, 14px Radio labels, the 28px page title and small tags; +1 to +2 Button labels and Avatar text; +2 Tabs panel text; +3 the 20px `IslandTitle` text in its three variants. Each component sets its own text, so there is no single place to change; this is scheduled with the verification round. Also open, high against the reference: the sidebar title (-2), the Cursor page box text (-2), the Pagination total (-1) and a few Upload and CountUp captions at fractional positions.
 - Seen in the browser for the first time, matching the reference: the Input prefix gap (icon at x 337, text at 365 on both), the Icon row pitch (138px, three rows at 0 shift), and no focus outline on the next key after the last trend line is undone by pointer.
 - Volume bars are opaque ([DESIGN](DESIGN.md#measured-color-differences)); checked by a test in both themes, not looked at in the browser.
 - Not covered: the dark theme, the Windows build, other browsers and pixel ratios, the 19 chart routes and the date-picker, time-picker, calendar, loading, tooltip and time pages in the text sweep, and the BackTop panel text.
@@ -127,7 +180,7 @@ Measured in headless Chrome at 1440x1000, device pixel ratio 1, light theme: the
 - 首页（1440 下已关闭）：标题顶部由 369.0 改为参考的 371.11，副标题行距由 31px 改为参考的 28.89px，按钮顶部由 603.0 改为 600.89，版本徽标文字由 -5 改为 0。该标题基线是 Windows 上 Chrome 的结果，其他系统可能不同。仍有：375 宽时标题首行仍高 1 至 2px（原为 7），1440 下标题第二行介于 -1 与 0，按钮文字低 1px。
 - Tabs 状态圆点（已关闭）：可见圆点偏移均为 0（原为 +1）。联网时参考以 Noto Sans SC 网络字体绘制 `●`、`○`，行高 16px，基线在行中心下 4px。
 - Gallery 说明文字（已关闭）：图表以外 38 个路由约 190 处文字由 -1 改为 0；一处由 0 变为 +1 并保留（Skill“快速开始”）。
-- 未关闭，组件文字偏低：Select 值与占位、14px Radio 文字、28px 页标题、小标签 +1；Button 文字、Avatar 文字 +1 至 +2；Tabs 面板文字 +2；20px `IslandTitle` 三种样式 +3。各组件各自排版文字，没有单一修改点，安排在补验证一轮处理。另有偏高：侧栏标题（-2）、Cursor 页框内文字（-2）、Pagination 总数（-1）及少数 Upload、CountUp 说明。
+- 已在 0.5.10 跟进（见上一节）；当时测得组件文字偏低：Select 值与占位、14px Radio 文字、28px 页标题、小标签 +1；Button 文字、Avatar 文字 +1 至 +2；Tabs 面板文字 +2；20px `IslandTitle` 三种样式 +3。各组件各自排版文字，没有单一修改点，安排在补验证一轮处理。另有偏高：侧栏标题（-2）、Cursor 页框内文字（-2）、Pagination 总数（-1）及少数 Upload、CountUp 说明。
 - 首次在浏览器中查看且与参考相符：输入框前缀间距、图标行距、用指针撤销最后一条趋势线后下一次按键不出现焦点轮廓。
 - 成交量柱改为不透明，仅由两种主题下的测试检查，未在浏览器中查看。
 - 未覆盖：深色主题、Windows 构建、其他浏览器与像素比、文字比对中的 19 个图表路由与 date-picker、time-picker、calendar、loading、tooltip、time 页面，以及 BackTop 面板文字。

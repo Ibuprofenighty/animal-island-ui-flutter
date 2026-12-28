@@ -1,4 +1,5 @@
 import '../foundation/localizations.dart';
+import '../internal/css_line_box.dart';
 import '../internal/content_scope.dart';
 import 'tooltip.dart';
 import '../internal/surface_motion.dart';
@@ -133,7 +134,7 @@ class IslandBadge extends StatelessWidget {
                   color: foreground,
                   letterSpacing: 0,
                 ),
-                child: indicator ?? Text(display!),
+                child: CssLabel(child: indicator ?? Text(display!)),
               ),
             ),
     );

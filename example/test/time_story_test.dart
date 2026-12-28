@@ -174,13 +174,18 @@ void main() {
               data: MediaQuery.of(context).copyWith(disableAnimations: true),
               child: child!,
             ),
-            home: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(40),
-                child: IslandTime(
-                  now: () => DateTime(2026, 6, 8, 9, 30),
-                  style: style,
+            // The text style of a page, as in the Gallery: without it the
+            // clock's text box is not where the Gallery lays it out.
+            home: Material(
+              type: MaterialType.transparency,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: IslandTime(
+                    now: () => DateTime(2026, 6, 8, 9, 30),
+                    style: style,
+                  ),
                 ),
               ),
             ),

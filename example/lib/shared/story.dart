@@ -862,6 +862,11 @@ Widget _codeLabel(String label) => Container(
   ),
   child: Text(
     label,
+    // Reference `line-height: normal`: 16 + 5 with a CJK glyph, the Nunito
+    // 14 + 5 without one.
+    strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(label)
+        ? galleryNormalLine(14)
+        : galleryLine(19, 14),
     style: const TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w600,

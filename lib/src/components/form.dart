@@ -1,3 +1,4 @@
+import '../internal/css_line_box.dart';
 import '../foundation/localizations.dart';
 import '../foundation/recipes/form.dart';
 import '../foundation/theme.dart';
@@ -105,20 +106,23 @@ class _IslandFormState extends State<IslandForm> {
     controller: controller,
     child: Opacity(
       opacity: widget.disabled ? .6 : 1,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: _formInk(context), fontSize: 14, height: 1.6),
-        child: widget.layout == IslandFormLayout.inline
-            ? Wrap(spacing: 8, runSpacing: 8, children: widget.children)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < widget.children.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 8),
-                    widget.children[i],
+      child: CssInheritedLineHeight(
+        height: 1.6,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: _formInk(context), fontSize: 14, height: 1.6),
+          child: widget.layout == IslandFormLayout.inline
+              ? Wrap(spacing: 8, runSpacing: 8, children: widget.children)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.children.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      widget.children[i],
+                    ],
                   ],
-                ],
-              ),
+                ),
+        ),
       ),
     ),
   );
@@ -225,47 +229,54 @@ class IslandFormItem extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: SizedBox(
             width: double.infinity,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  if (required && mark != IslandFormRequiredMark.hidden)
-                    TextSpan(
-                      text: '* ',
-                      style: TextStyle(
-                        color: IslandTheme.of(context).dangerText,
-                      ),
-                    ),
-                  TextSpan(text: label ?? ''),
-                  if (!required && mark == IslandFormRequiredMark.optional)
-                    TextSpan(
-                      text: IslandLocalizations.of(context).optionalMark,
-                      style: TextStyle(color: IslandTheme.of(context).muted),
-                    ),
-                  if ((colon ?? form.colon) && label?.isNotEmpty == true)
-                    const TextSpan(
-                      text: ':',
-                      style: TextStyle(letterSpacing: 2),
-                    ),
-                ],
-              ),
-              strutStyle: StrutStyle.fromTextStyle(
-                DefaultTextStyle.of(context).style.copyWith(
-                  fontSize: font,
-                  height: 1.6,
-                  fontWeight: FontWeight.w400,
-                ),
-                forceStrutHeight: true,
-              ),
-              textAlign:
-                  form.labelAlign ??
-                  (orientation == IslandFormLayout.horizontal
-                      ? TextAlign.right
-                      : TextAlign.left),
+            child: CssLabel(
               style: TextStyle(
                 fontSize: font,
-                fontWeight: FontWeight.w400,
                 height: 1.6,
-                color: _formInk(context),
+                fontWeight: FontWeight.w400,
+              ),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    if (required && mark != IslandFormRequiredMark.hidden)
+                      TextSpan(
+                        text: '* ',
+                        style: TextStyle(
+                          color: IslandTheme.of(context).dangerText,
+                        ),
+                      ),
+                    TextSpan(text: label ?? ''),
+                    if (!required && mark == IslandFormRequiredMark.optional)
+                      TextSpan(
+                        text: IslandLocalizations.of(context).optionalMark,
+                        style: TextStyle(color: IslandTheme.of(context).muted),
+                      ),
+                    if ((colon ?? form.colon) && label?.isNotEmpty == true)
+                      const TextSpan(
+                        text: ':',
+                        style: TextStyle(letterSpacing: 2),
+                      ),
+                  ],
+                ),
+                strutStyle: StrutStyle.fromTextStyle(
+                  DefaultTextStyle.of(context).style.copyWith(
+                    fontSize: font,
+                    height: 1.6,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  forceStrutHeight: true,
+                ),
+                textAlign:
+                    form.labelAlign ??
+                    (orientation == IslandFormLayout.horizontal
+                        ? TextAlign.right
+                        : TextAlign.left),
+                style: TextStyle(
+                  fontSize: font,
+                  fontWeight: FontWeight.w400,
+                  height: 1.6,
+                  color: _formInk(context),
+                ),
               ),
             ),
           ),

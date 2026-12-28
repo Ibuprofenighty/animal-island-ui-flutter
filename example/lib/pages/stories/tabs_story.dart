@@ -5,6 +5,10 @@ import '../../shared/story.dart';
 import '../../shared/theme.dart';
 import '../../shared/palette.dart';
 
+// Reference Tabs panel text: 14px at line-height 1.5715, a 22px line with
+// the baseline 14 + floor(3 / 2) = 15 below its top.
+final _panelLine = galleryLine(22, 15);
+
 class TabsStory extends StatefulWidget {
   const TabsStory({super.key});
   @override
@@ -17,7 +21,7 @@ class _TabsStoryState extends State<TabsStory> {
     padding: const EdgeInsets.only(top: 14),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
-      child: Text(text),
+      child: Text(text, strutStyle: _panelLine),
     ),
   );
   // Known Gallery leaves declare CJK line-break opportunities explicitly.
@@ -52,7 +56,11 @@ class _TabsStoryState extends State<TabsStory> {
     padding: const EdgeInsets.symmetric(vertical: 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(first), const SizedBox(height: 14), Text(second)],
+      children: [
+        Text(first, strutStyle: _panelLine),
+        const SizedBox(height: 14),
+        Text(second, strutStyle: _panelLine),
+      ],
     ),
   );
   @override

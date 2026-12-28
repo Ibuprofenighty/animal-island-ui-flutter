@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.5.10 — component text on the reference's baseline (2026-12-28)
+
+- **Text position, fixed:** labels inside components sat 1 to 3 pixels lower than in the reference, more with Chinese text: `IslandTitle` (+3), Button, Tag, Avatar, Badge, Checkbox and Radio labels, Select and picker values, Pagination, Table, Form labels, the CodeBlock copy button and Upload labels. They now use the browser's line box, computed from font metrics, so the baseline is the reference's with Latin, Chinese or mixed text and at any text scale. Of 4845 lines of text measured on 66 Gallery routes, 3631 are on the reference's pixel row (2885 before); the pages named in the 0.5.1 record (Title, Button, Radio, Avatar, Select, Tabs) are at 0 on every line measured, bar two on the Button page.
+- **Select:** a value with no CJK character gives a 39px field as in the reference; it was 41px.
+- **CodeBlock:** the copy button is 12px inside the block's outer edge as in the reference; it was a pixel further in.
+- **Gallery:** the Tabs panel text, the Table and Notification intro lines, the DatePicker selection line and the label over code samples use the reference's line boxes.
+- **Tool:** `tool/measure_text_offsets.mjs` measures how far each line of text is from the reference, per route (`docs/MAINTENANCE.md`).
+- **No public API changed.**
+- **Still off, recorded in `docs/ACCEPTANCE.md`:** Calendar day numbers, the Time page, picker values lower on their pages, Tooltip content, chart texts (about a quarter at -1 to -2), the sidebar title, and several Gallery captions. 228 lines moved from 0 to -1 where the page itself already sat a pixel off and the text error had hidden it.
+- **Not verified:** six pages were opened in a browser and captured in the Windows engine to see that nothing broke; agreement with the reference rests on the measurement. Not looked at: a real phone, Firefox, Safari, other pixel ratios, the dark theme. The 375px layout was not measured.
+
 ## 0.5.9 — the reference's 4.1.2 fixes checked here (2026-12-27)
 
 The reference released 4.1.2 on 2026-12-24, a release of behaviour fixes with about 85 new tests. Each was checked against this library: where the situation can arise here it became a test, and the tests that failed were fixed. Four new test files (`test/reference_fixes_*_test.dart`, 173 tests) stay as guards.

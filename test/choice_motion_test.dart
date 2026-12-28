@@ -104,7 +104,8 @@ void main() {
         final style = (paragraph.text as TextSpan).style!;
         expect(style.fontWeight, FontWeight.w500);
         expect(style.letterSpacing, .14);
-        expect(style.height, 1.5);
+        // Reference `.label` has `line-height: normal`.
+        expect(style.height, kTextHeightNone);
         await t.pumpWidget(const SizedBox());
         expect(t.takeException(), isNull);
       },
