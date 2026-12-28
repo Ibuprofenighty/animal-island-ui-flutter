@@ -249,19 +249,20 @@ class _UploadStoryState extends State<UploadStory> {
                 drag: true,
                 multiple: true,
                 tip: tip('也适用于拖拽区域'),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IslandIcon(IslandGlyph.upload, size: 22),
-                          SizedBox(width: 6),
+                          const IslandIcon(IslandGlyph.upload, size: 22),
+                          const SizedBox(width: 6),
                           Text(
                             '拖拽上传',
-                            style: TextStyle(
+                            strutStyle: galleryTextLine('拖拽上传', 18),
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: GalleryPalette.demoStrongInk,
@@ -269,10 +270,14 @@ class _UploadStoryState extends State<UploadStory> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       // Inherits the zone colour; 16 is the reference page's
                       // inherited body size for this unstyled span.
-                      Text('把文件拖进这片空地', style: TextStyle(fontSize: 16)),
+                      Text(
+                        '把文件拖进这片空地',
+                        strutStyle: galleryTextLine('把文件拖进这片空地', 16),
+                        style: const TextStyle(fontSize: 16),
+                      ),
                     ],
                   ),
                 ),

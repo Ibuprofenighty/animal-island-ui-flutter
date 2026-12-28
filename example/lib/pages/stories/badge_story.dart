@@ -124,7 +124,7 @@ class BadgeStory extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 color.referenceName,
-                strutStyle: galleryLine(15, 11),
+                strutStyle: galleryCssLine(11, 15),
                 style: TextStyle(
                   fontSize: 11,
                   color: IslandTokens.light.muted,

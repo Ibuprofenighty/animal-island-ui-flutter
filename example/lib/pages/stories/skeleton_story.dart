@@ -29,7 +29,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
       children: [
         Text(
           label,
-          strutStyle: galleryLine(18, 13),
+          strutStyle: galleryCssLine(13, 18),
           style: TextStyle(
             fontSize: 13,
             height: 18 / 13,

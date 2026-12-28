@@ -110,6 +110,41 @@ Limits. The tests were written from the reference's tests and source; the refere
 
 中文摘要：参考 v4.1.2 几乎全是行为修复。对其新增的约 85 个测试逐条判断在本库能否发生；能发生的写成测试并运行，失败的已修复，共新增 173 个测试并保留。未在浏览器与 Windows 构建中查看；参考的行为取自其测试与源码，未实际运行。发现但未改的差异见变更记录。
 
+## Gallery text lines at 0.5.11 / Gallery 文字行（0.5.11，2026-12-28）
+
+Follow-up of the "still off" list of 0.5.10, measured the same way (`tool/measure_text_offsets.mjs`, headless Chrome on Windows, 1440x3000, pixel ratio 1, light theme, 66 routes, reference v4.1.1, `--wasm` release builds; before is 0.5.10). Only the Gallery changed; no library file did.
+
+| Lines | 0.5.10 at 0 | 0.5.11 at 0 |
+|---|---|---|
+| All counted, 4595 | 3493 | 4042 |
+| The 19 chart routes and the chart overview, 2423 | 1797 | 2235 |
+| Calendar, 175 | 46 | 114 |
+| TimePicker, 25 | 6 | 25 |
+| DatePicker, 35 | 22 | 35 |
+| Background, 46 | 27 | 46 |
+| Upload, 45 | 34 | 45 |
+| Skill, 77 | 56 | 64 |
+| Icon, 224 | 221 | 224 |
+
+- Cause of most of it: a caption line of the Gallery that was one pixel shorter or taller than the reference's moved everything under it by a pixel. A caption without an explicit strut took Flutter's own line (20px with some punctuation of the fallback font, 21px otherwise); the 13px status line of the Calendar and TimePicker pages was 21px where the reference has 20; the 16px line in the Upload drag area was 24px where it has 25. `StoryLabel` now always takes the browser's line, and the other lines name theirs. That is also what had the chart pages a pixel high (recorded at 0.5.10 as "the page already sat a pixel off").
+- No hand-entered baselines where the rule gives them: Gallery lines are now written as font size and line height (`galleryCssLine`, `galleryTextLine`, `galleryNormalLine` in `example/lib/shared/theme.dart`) and the baseline follows from the font metrics. Fourteen call sites that carried a computed baseline as a literal were converted with the same result; the Skill page prose, which carried a constant aligned to another font, now follows the rule (8 lines closer). Seven literals remain, each a line box measured in the reference that the Nunito rule does not give: the Home section title (33 / 25), the wave demo titles on Divider, Progress and Upload (27 / 20), a Skeleton demo line (25 / 18), the Icon tile name in the code font (13 / 10), the Cursor page native text field (15 / 12), and one Icon page caption with a link (20 / 15). Why the reference has those boxes was not established.
+- Tried and withdrawn: putting the Calendar day numbers, weekday row and the Time date rows on the component label box. On the Calendar, whose cells sit at fractional positions, lines at 0 fell from 46 to 28, and two existing tests of exact line heights failed; the library is unchanged from 0.5.10.
+- 76 lines went from 0 to another value: 71 on Countdown (65 of them digits that are animating while measured; 6 captions that sit at .94 of a pixel), 3 on chart-line, 1 on chart-candle, 1 on Home (the floating title, fit 0.87).
+- Still off: Calendar day numbers on two rows of each month and the 今天 action (+1; fractional cell positions); the Time page from the game clock down (+1 to +2); Tooltip caption "12 placements" (+1); Switch "OFF" (-1); Cursor page box text (-2: the reference line is `normal`, 19px to the baseline, this Gallery has 17); Skill page (13 of 77 lines); the sidebar title (-2); Scrollbar and BackTop layouts; Countdown and CountUp (not reliable while animating); 188 chart lines, nearly all at -1 or +1.
+- Tests: `example/test/gallery_line_test.dart` asserts height and baseline of the helpers and of `StoryLabel` for Latin, CJK and fallback punctuation; with the half-leading rounded instead of floored it fails. Library 1137 and Gallery 401 tests pass.
+- Not verified: nothing was looked at by eye in this round; the result rests on the measurement. Also not covered: the script build (`dart2js`), reference 4.1.2, a real phone, Firefox, Safari, other pixel ratios, the dark theme, the 375px layout, text below 3000px.
+
+0.5.10“仍有偏差”清单的跟进，测量方法相同（`tool/measure_text_offsets.mjs`，Windows 无头 Chrome，1440x3000，像素比 1，浅色，66 个路由，参考 v4.1.1，`--wasm` release 构建；修改前为 0.5.10）。只改了 Gallery，库文件未动。
+
+- 结果见上表：统计的 4595 行中偏移为 0 的由 3493 行增至 4042 行。
+- 主要原因：Gallery 的某一行说明文字比参考高或矮 1px，其下所有内容随之错开 1px。没有显式行盒的说明文字用的是 Flutter 自己的行高；Calendar、TimePicker 页 13px 的状态行为 21px（参考 20）；Upload 拖拽区 16px 一行为 24px（参考 25）。现在 `StoryLabel` 一律采用浏览器的行盒，其余各行写明自己的行盒。0.5.10 记录的“图表页本身高 1px”也是这个原因。
+- 规则能算出的基线不再手填：Gallery 的行只写字号与行高（`example/lib/shared/theme.dart` 中的 `galleryCssLine`、`galleryTextLine`、`galleryNormalLine`），基线由字体度量算出。14 处手填基线已改为计算，结果相同；Skill 页正文原先带一个按另一字体对齐的常数，现按规则计算（8 行更接近）。仍有 7 处字面量，都是在参考中量到、Nunito 规则算不出的行盒：首页分区标题（33 / 25）、Divider、Progress、Upload 的海浪示例标题（27 / 20）、Skeleton 示例一行（25 / 18）、Icon 图标名（代码字体，13 / 10）、Cursor 页原生输入框（15 / 12）、Icon 页带链接的一行说明（20 / 15）。参考为何是这些数值未查明。
+- 试过并撤回：把 Calendar 日期数字、星期行与 Time 日期行接到组件标签行盒上。Calendar 的格子位于小数位置，偏移为 0 的行由 46 降到 28，且两条检查精确行高的既有测试失败；库与 0.5.10 相同。
+- 76 行由 0 变为非 0：Countdown 71 行（其中 65 行是测量时在动的数字，6 行是位于 0.94px 的说明文字），chart-line 3 行，chart-candle 1 行，首页 1 行（浮动的标题，吻合度 0.87）。
+- 仍有偏差：Calendar 每月两行日期数字与“今天”（+1，格子位于小数位置）；Time 页自游戏时钟以下（+1 至 +2）；Tooltip 说明“12 placements”（+1）；Switch “OFF”（-1）；Cursor 页框内文字（-2）；Skill 页（77 行中 13 行）；侧栏标题（-2）；Scrollbar 与 BackTop 布局；Countdown 与 CountUp（动画中不可靠）；188 行图表文字，几乎都是 -1 或 +1。
+- 测试：`example/test/gallery_line_test.dart` 断言各辅助函数与 `StoryLabel` 在英文、中文与回退标点下的行高和基线；把半行距改为四舍五入后该测试失败。库 1137 条、Gallery 401 条测试通过。
+- 未验证：本轮没有目视查看，结论以测量为据。另未覆盖：脚本构建（`dart2js`）、参考 4.1.2、真机手机、Firefox、Safari、其他像素比、深色主题、375px 布局、3000px 以下的文字。
+
 ## Component text offsets at 0.5.10 / 组件文字偏差（0.5.10，2026-12-28）
 
 Follow-up of the open item of 0.5.1. Measured with `tool/measure_text_offsets.mjs` in headless Chrome on Windows at 1440x3000, device pixel ratio 1, light theme, 66 routes: each line of text is located in the reference page (a local build of the reference demo at v4.1.1) and the same line is searched for in a screenshot of this Gallery, 7px up and down. "Shift" is this Gallery minus the reference in whole pixels, positive is lower. Counted: lines found with a fit of 0.85 or more in both builds, code samples and API tables left out (they differ by design). Before is the 0.5.9 build, after is this one, both `--wasm` release builds.

@@ -914,7 +914,7 @@ class _NewBadge extends StatelessWidget {
             ),
             child: Text(
               'NEW',
-              strutStyle: galleryLine(14, 11),
+              strutStyle: galleryCssLine(9, 14),
               style: TextStyle(
                 fontSize: 9,
                 height: 14 / 9,

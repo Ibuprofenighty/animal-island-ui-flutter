@@ -24,9 +24,13 @@ class IconStory extends StatelessWidget {
         'dependencies:\n  animal_island_ui:\n    path: ../animal_island_ui',
         label: '安装',
       ),
-      const StoryLabel(
+      StoryLabel(
         '文档与完整示例参考 https://github.com/guokaigdg/naive-icons',
-        links: {
+        // Measured, not derived: the reference line is 20px with its
+        // baseline at 15 here, not the 21 / 16 of the other captions; the
+        // cause is not established.
+        strutStyle: galleryLine(20, 15),
+        links: const {
           'https://github.com/guokaigdg/naive-icons':
               'https://github.com/guokaigdg/naive-icons',
         },
@@ -313,7 +317,7 @@ class _IconTileState extends State<_IconTile> {
           iconLabels[name] ?? title,
           strutStyle: _cjkPattern.hasMatch(iconLabels[name] ?? title)
               ? galleryNormalLine(13)
-              : galleryLine(18, 13),
+              : galleryCssLine(13, 18),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,

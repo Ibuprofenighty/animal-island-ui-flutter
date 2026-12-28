@@ -36,6 +36,37 @@ StrutStyle galleryNormalLine(double fontSize) {
   return galleryLine((ascent + descent).toDouble(), ascent.toDouble());
 }
 
+/// The browser's line box for Gallery text of [fontSize] in a line of
+/// [line] pixels (an explicit CSS `line-height`): the baseline sits at the
+/// primary font's rounded ascent plus the floored half-leading, whatever
+/// font draws the glyphs. [ascent] and [descent] are the primary font's per
+/// unit of font size and default to Nunito's.
+StrutStyle galleryCssLine(
+  double fontSize,
+  double line, {
+  double ascent = _nunitoAscent,
+  double descent = _nunitoDescent,
+}) {
+  final a = (fontSize * ascent).round(), d = (fontSize * descent).round();
+  return galleryLine(line, (a + ((line - a - d) / 2).floor()).toDouble());
+}
+
+/// A character the Gallery stack draws from its CJK fallback font.
+final _fallbackGlyph = RegExp(r'[\u2e80-\u9fff\uff00-\uffef]');
+
+/// The browser's line for one run of Gallery [text] at [fontSize]: the
+/// explicit [lineHeight] in pixels when the reference sets one, otherwise
+/// `line-height: normal` with or without a glyph from the fallback font.
+StrutStyle galleryTextLine(String text, double fontSize, [double? lineHeight]) {
+  if (lineHeight != null) return galleryCssLine(fontSize, lineHeight);
+  if (_fallbackGlyph.hasMatch(text)) return galleryNormalLine(fontSize);
+  return galleryCssLine(
+    fontSize,
+    ((fontSize * _nunitoAscent).round() + (fontSize * _nunitoDescent).round())
+        .toDouble(),
+  );
+}
+
 /// Text lines of [line] pixels, each with its baseline [baseline] below its
 /// top, whatever fonts draw them: a CSS line box with known numbers. With
 /// even half-leading the baseline is line / 2 + size * (ascent - descent) / 2,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 class TimePickerStory extends StatefulWidget {
   const TimePickerStory({super.key});
@@ -33,6 +34,8 @@ class _TimePickerStoryState extends State<TimePickerStory> {
               ),
             ],
           ),
+          // Reference `line-height: normal`: a 20px line at 13px.
+          strutStyle: galleryNormalLine(13),
           style: TextStyle(fontSize: 13, color: IslandTokens.light.muted),
         ),
       ),

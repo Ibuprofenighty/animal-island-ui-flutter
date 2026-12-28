@@ -7,7 +7,7 @@ import '../../shared/palette.dart';
 
 // Reference Tabs panel text: 14px at line-height 1.5715, a 22px line with
 // the baseline 14 + floor(3 / 2) = 15 below its top.
-final _panelLine = galleryLine(22, 15);
+final _panelLine = galleryCssLine(14, 22);
 
 class TabsStory extends StatefulWidget {
   const TabsStory({super.key});
@@ -179,7 +179,7 @@ class _TabsStoryState extends State<TabsStory> {
                       caption,
                       strutStyle: caption.contains('默认')
                           ? galleryNormalLine(12)
-                          : galleryLine(16, 12),
+                          : galleryCssLine(12, 16),
                       style: TextStyle(
                         fontSize: 12,
                         color: IslandTokens.light.muted,

@@ -65,7 +65,7 @@ class StoryPanel extends StatelessWidget {
                 title,
                 strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(title)
                     ? galleryNormalLine(18)
-                    : galleryLine(24, 18),
+                    : galleryCssLine(18, 24),
                 style: const TextStyle(
                   fontSize: 18,
                   height: 1.333333,
@@ -155,13 +155,18 @@ class StoryLabel extends StatelessWidget {
       height: lineHeight ?? kTextHeightNone,
       color: IslandTokens.light.muted,
     );
+    // The browser's line for the caption: the given `line-height`, or
+    // `normal` with or without a glyph from the CJK fallback font.
+    final strut =
+        strutStyle ??
+        galleryTextLine(text, 14, lineHeight == null ? null : 14 * lineHeight!);
     return Padding(
       padding: EdgeInsets.only(top: spaceBefore, bottom: spaceAfter),
       child: links.isEmpty && code.isEmpty
-          ? Text(text, strutStyle: strutStyle, style: style)
+          ? Text(text, strutStyle: strut, style: style)
           : Text.rich(
               TextSpan(children: _inlineSpans(context, style)),
-              strutStyle: strutStyle,
+              strutStyle: strut,
               style: style,
             ),
     );
@@ -866,7 +871,7 @@ Widget _codeLabel(String label) => Container(
     // 14 + 5 without one.
     strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(label)
         ? galleryNormalLine(14)
-        : galleryLine(19, 14),
+        : galleryCssLine(14, 19),
     style: const TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w600,

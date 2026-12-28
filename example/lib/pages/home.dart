@@ -40,12 +40,7 @@ const _groboldXHeight = .607;
 /// takes GROBOLD's OS/2 win metrics (.990 / .202); CanvasKit takes its hhea
 /// metrics (.800 / .200), which would set the title about 4px higher.
 StrutStyle _heroLine(double size) {
-  final line = size * 1.1;
-  final ascent = (size * .990).round(), descent = (size * .202).round();
-  return galleryLine(
-    line,
-    (ascent + ((line - ascent - descent) / 2).floor()).toDouble(),
-  );
+  return galleryCssLine(size, size * 1.1, ascent: .990, descent: .202);
 }
 
 /// A Gallery page or sidebar scroller with the reference hidden scrollbar
@@ -461,9 +456,9 @@ class _GalleryHomeState extends State<GalleryHome>
                                                 'v$galleryVersion',
                                                 // Nunito 12 / 4 in 13.2px:
                                                 // 12 + floor(-1.4).
-                                                strutStyle: galleryLine(
+                                                strutStyle: galleryCssLine(
+                                                  12,
                                                   13.2,
-                                                  10,
                                                 ),
                                                 style: TextStyle(
                                                   fontFamily: 'Nunito',
@@ -656,7 +651,7 @@ class _GalleryHomeState extends State<GalleryHome>
                           children: [
                             Text(
                               entries[id]!.label.split(' ').first,
-                              strutStyle: galleryLine(20, 15),
+                              strutStyle: galleryCssLine(15, 20),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -668,7 +663,7 @@ class _GalleryHomeState extends State<GalleryHome>
                             // fixed 18px line box for mixed Latin/CJK runs.
                             Text(
                               summary,
-                              strutStyle: galleryLine(18, 13),
+                              strutStyle: galleryCssLine(12, 18),
                               style: const TextStyle(
                                 fontSize: 12,
                                 height: 1.5,
@@ -766,7 +761,7 @@ class _GalleryHomeState extends State<GalleryHome>
                         Text(
                           'MIT License · Reference Gallery',
                           textAlign: TextAlign.center,
-                          strutStyle: galleryLine(16, 12),
+                          strutStyle: galleryCssLine(12, 16),
                           style: const TextStyle(
                             fontSize: 12,
                             color: HomeWallpaperInk.body,

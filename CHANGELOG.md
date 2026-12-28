@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.5.11 — Gallery text lines (2026-12-28)
+
+- **Gallery, fixed:** a caption line one pixel shorter or taller than the reference's moved everything under it by a pixel. Captions now always take the browser's line, and the status line of the Calendar and TimePicker pages, the Upload drag area text and the Background captions name theirs. Of 4595 lines of text measured on 66 routes, 4042 are on the reference's pixel row (3493 at 0.5.10): the chart routes 2235 of 2423 (1797), Calendar 114 of 175 (46), TimePicker, DatePicker, Background, Upload and Icon every line.
+- **Gallery, no hand-entered baselines where the rule gives them:** text lines are written as font size and line height and the baseline is computed from the font metrics (`galleryCssLine`, `galleryTextLine`). Seven measured line boxes of the reference remain as literals and are listed in `docs/ACCEPTANCE.md`.
+- **Library unchanged.** Moving the Calendar and Time texts onto the component label box was tried, measured worse and withdrawn.
+- **Still off, recorded in `docs/ACCEPTANCE.md`:** two rows of Calendar day numbers, the Time page below the game clock, the Cursor page box text, part of the Skill page, the sidebar title, and 188 chart lines.
+- **Not verified:** nothing was looked at by eye in this round; the script build, reference 4.1.2, phones, other browsers and the dark theme were not measured.
+
 ## 0.5.10 — component text on the reference's baseline (2026-12-28)
 
 - **Text position, fixed:** labels inside components sat 1 to 3 pixels lower than in the reference, more with Chinese text: `IslandTitle` (+3), Button, Tag, Avatar, Badge, Checkbox and Radio labels, Select and picker values, Pagination, Table, Form labels, the CodeBlock copy button and Upload labels. They now use the browser's line box, computed from font metrics, so the baseline is the reference's with Latin, Chinese or mixed text and at any text scale. Of 4845 lines of text measured on 66 Gallery routes, 3631 are on the reference's pixel row (2885 before); the pages named in the 0.5.1 record (Title, Button, Radio, Avatar, Select, Tabs) are at 0 on every line measured, bar two on the Button page.
