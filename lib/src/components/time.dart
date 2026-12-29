@@ -232,6 +232,8 @@ class _IslandTimeState extends State<IslandTime>
     final gameDateStyle = TextStyle(
       color: roles.date,
       fontSize: 22,
+      // Reference `line-height: normal`, as in the card's capsule.
+      height: kTextHeightNone,
       fontWeight: FontWeight.w800,
       letterSpacing: 2,
     );
@@ -251,13 +253,10 @@ class _IslandTimeState extends State<IslandTime>
       letterSpacing: 0,
       color: roles.date,
     );
-    // Blink `line-height: normal` rounds the fonts' ascent and descent
-    // separately (Noto Sans SC 15px: 17 + 4 = 21, where Flutter's own line is
-    // the rounded 21.72 = 22), so the capsule line box is that sum.
-    final capsuleLine = cssNormalLineHeight(
-      context,
-      '${weekday.toUpperCase()}·$date',
-      capsuleStyle.merge(TextStyle(fontFamily: style?.fontFamily)),
+    final capsuleWeekdayStyle = TextStyle(
+      color: roles.weekday,
+      letterSpacing: 1,
+      fontWeight: FontWeight.w800,
     );
 
     Widget clockRow({
@@ -327,7 +326,7 @@ class _IslandTimeState extends State<IslandTime>
                 _CssShrinkRow(
                   gap: 20,
                   children: [
-                    Text(date, style: gameDateStyle),
+                    CssLabel.text(date, style: gameDateStyle),
                     Container(
                       // 7 + 15 + 5 = 27px; the extra top pixel lands
                       // CJK ink on the optical centre.
@@ -336,7 +335,7 @@ class _IslandTimeState extends State<IslandTime>
                         color: roles.capsule,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(weekday, style: gameWeekdayStyle),
+                      child: CssLabel.text(weekday, style: gameWeekdayStyle),
                     ),
                   ],
                 ),
@@ -364,29 +363,24 @@ class _IslandTimeState extends State<IslandTime>
                 ),
                 child: DefaultTextStyle.merge(
                   style: capsuleStyle,
-                  child: CssLineBox(
-                    height: capsuleLine,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          weekday.toUpperCase(),
-                          style: TextStyle(
-                            color: roles.weekday,
-                            letterSpacing: 1,
-                            fontWeight: FontWeight.w800,
-                          ),
+                  // Reference `.date`: three flex items, each a line of its
+                  // own fonts, centred.
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CssLabel.text(
+                        weekday.toUpperCase(),
+                        style: capsuleWeekdayStyle,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: CssLabel.text(
+                          '·',
+                          style: TextStyle(color: roles.separator),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            '·',
-                            style: TextStyle(color: roles.separator),
-                          ),
-                        ),
-                        Text(date),
-                      ],
-                    ),
+                      ),
+                      CssLabel.text(date),
+                    ],
                   ),
                 ),
               ),

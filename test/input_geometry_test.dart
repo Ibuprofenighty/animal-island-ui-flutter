@@ -178,7 +178,7 @@ void main() {
             find
                 .descendant(
                   of: find.byType(IslandTextField),
-                  matching: find.byType(Opacity),
+                  matching: find.byWidgetPredicate((w) => w is Opacity),
                 )
                 .first,
           )

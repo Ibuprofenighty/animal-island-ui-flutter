@@ -40,6 +40,7 @@ class _ChartPainter extends CustomPainter {
     required this.crosshair,
     required this.indicators,
     required this.focused,
+    required this.pixelRatio,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -58,6 +59,9 @@ class _ChartPainter extends CustomPainter {
 
   /// Mark showing a keyboard focus outline.
   final _Mark? focused;
+
+  /// Device pixels per logical pixel, the grid of the text baselines.
+  final double pixelRatio;
 
   Color _ink(_Ink ink) => switch (ink) {
     _Ink.grid => colors.grid,
@@ -364,11 +368,18 @@ class _ChartPainter extends CustomPainter {
     final baseline = shape.central
         ? ((_ascent * shape.size).round() - (_descent * shape.size).round()) / 2
         : 0;
-    final dy =
-        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic) -
-        baseline;
+    // Skia sets the glyphs of an SVG text on the nearest whole device pixel.
+    // The canvas itself starts on one ([_PixelSnapped]).
+    final y =
+        ((shape.at.dy + baseline) * pixelRatio).roundToDouble() / pixelRatio;
     painter
-      ..paint(canvas, shape.at - Offset(dx, dy))
+      ..paint(
+        canvas,
+        Offset(
+          shape.at.dx - dx,
+          y - painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+        ),
+      )
       ..dispose();
   }
 
@@ -379,6 +390,42 @@ class _ChartPainter extends CustomPainter {
       old.textStyle != textStyle ||
       old.showBackground != showBackground ||
       old.focused != focused ||
+      old.pixelRatio != pixelRatio ||
       !listEquals(old.crosshair, crosshair) ||
       !listEquals(old.indicators, indicators);
+}
+
+/// Paints [child] with its top left corner on a whole device pixel, as a
+/// browser paints the box of a root `<svg>` element.
+class _PixelSnapped extends SingleChildRenderObjectWidget {
+  const _PixelSnapped({required this.pixelRatio, required Widget super.child});
+  final double pixelRatio;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPixelSnapped(pixelRatio);
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderObject renderObject,
+  ) => (renderObject as _RenderPixelSnapped).pixelRatio = pixelRatio;
+}
+
+class _RenderPixelSnapped extends RenderProxyBox {
+  _RenderPixelSnapped(this._pixelRatio);
+  double _pixelRatio;
+  set pixelRatio(double value) {
+    if (_pixelRatio == value) return;
+    _pixelRatio = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    // A browser snaps before any `transform`, so a chart that is being moved
+    // is not snapped again.
+    final origin = layoutOrigin(this);
+    double snap(double value) =>
+        (value * _pixelRatio).roundToDouble() / _pixelRatio - value;
+    super.paint(context, offset + Offset(snap(origin.dx), snap(origin.dy)));
+  }
 }

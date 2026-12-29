@@ -27,25 +27,20 @@ abstract final class HomeWallpaperInk {
 
 /// Browser `line-height: normal` for 14px Gallery text (reference Home
 /// section descriptions and the component page description): Nunito 14/5,
-/// CJK 16/4, so a 21px line with its baseline 16px below the top. The
-/// previous forced Nunito struts put it at 15.1 (21px, even leading) and
-/// 14.8 (20px), about 1px high.
+/// CJK 16/4, so a 21px line with its baseline 16px below the top.
 final galleryNormalLine14 = galleryNormalLine(14);
+
+/// Microsoft YaHei: the reference `sectionTitle` stack leaves out Noto Sans
+/// SC, so this font draws its CJK glyphs on Windows.
+const GalleryFontMetrics _yaheiMetrics = (ascent: 1.058, descent: .262);
 
 /// x-height of GROBOLD in em.
 const _groboldXHeight = .607;
 
 /// The h1 line box: `line-height: 1.1`, with the baseline at the rounded font
-/// ascent plus floor(half-leading), 56px down a 66px line. Chrome on Windows
-/// takes GROBOLD's OS/2 win metrics (.990 / .202); CanvasKit takes its hhea
-/// metrics (.800 / .200), which would set the title about 4px higher.
+/// ascent plus floor(half-leading), 56px down a 66px line.
 StrutStyle _heroLine(double size) {
-  final line = size * 1.1;
-  final ascent = (size * .990).round(), descent = (size * .202).round();
-  return galleryLine(
-    line,
-    (ascent + ((line - ascent - descent) / 2).floor()).toDouble(),
-  );
+  return galleryCssLine(size, size * 1.1, font: groboldMetrics);
 }
 
 /// A Gallery page or sidebar scroller with the reference hidden scrollbar
@@ -289,7 +284,7 @@ class _GalleryHomeState extends State<GalleryHome>
                   header: true,
                   child: Text(
                     title,
-                    strutStyle: galleryLine(33, 25),
+                    strutStyle: galleryNormalLine(24, fallback: _yaheiMetrics),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -446,10 +441,7 @@ class _GalleryHomeState extends State<GalleryHome>
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal: 10,
-                                                    // 4px, and the .2px a
-                                                    // Flutter line rounds
-                                                    // off 13.2px.
-                                                    vertical: 4.1,
+                                                    vertical: 4,
                                                   ),
                                               decoration: BoxDecoration(
                                                 color: GalleryPalette
@@ -457,14 +449,8 @@ class _GalleryHomeState extends State<GalleryHome>
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
-                                              child: Text(
+                                              child: StoryText(
                                                 'v$galleryVersion',
-                                                // Nunito 12 / 4 in 13.2px:
-                                                // 12 + floor(-1.4).
-                                                strutStyle: galleryLine(
-                                                  13.2,
-                                                  10,
-                                                ),
                                                 style: TextStyle(
                                                   fontFamily: 'Nunito',
                                                   fontSize: 12,
@@ -581,9 +567,10 @@ class _GalleryHomeState extends State<GalleryHome>
                                       mainAxisSize: MainAxisSize.min,
                                       spacing: 4,
                                       children: [
-                                        Text(
+                                        StoryText(
                                           '向下滑动',
                                           style: TextStyle(
+                                            height: kTextHeightNone,
                                             color: HomeWallpaperInk.cream,
                                             fontSize: 12,
                                             shadows: [
@@ -656,7 +643,10 @@ class _GalleryHomeState extends State<GalleryHome>
                           children: [
                             Text(
                               entries[id]!.label.split(' ').first,
-                              strutStyle: galleryLine(20, 15),
+                              strutStyle: galleryTextLine(
+                                entries[id]!.label.split(' ').first,
+                                15,
+                              ),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -668,7 +658,7 @@ class _GalleryHomeState extends State<GalleryHome>
                             // fixed 18px line box for mixed Latin/CJK runs.
                             Text(
                               summary,
-                              strutStyle: galleryLine(18, 13),
+                              strutStyle: galleryCssLine(12, 18),
                               style: const TextStyle(
                                 fontSize: 12,
                                 height: 1.5,
@@ -766,7 +756,10 @@ class _GalleryHomeState extends State<GalleryHome>
                         Text(
                           'MIT License · Reference Gallery',
                           textAlign: TextAlign.center,
-                          strutStyle: galleryLine(16, 12),
+                          strutStyle: galleryTextLine(
+                            'MIT License · Reference Gallery',
+                            12,
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             color: HomeWallpaperInk.body,
@@ -973,7 +966,7 @@ class _HomeFooterAction extends StatelessWidget {
       spacing: 4,
       children: [
         ?leading,
-        Text(label, strutStyle: galleryNormalLine(13)),
+        Text(label, strutStyle: galleryTextLine(label, 13)),
       ],
     ),
   );

@@ -20,10 +20,6 @@ const _islandItems = [
   '椰林 —— 风穿过叶子的声音',
 ];
 
-/// Line box of the 16px demo rows, observed at 25px in the reference built
-/// from upstream main (a 44px row, a 67px horizontal area).
-final _rowStrut = galleryNormalLine(16);
-
 /// Reference ScrollbarDemo (upstream main after 4.0.1, not yet on the live
 /// site): four sections, each followed by its code block, then the API table.
 class ScrollbarStory extends StatelessWidget {
@@ -67,9 +63,8 @@ class ScrollbarStory extends StatelessWidget {
           foregroundPainter: const _DashedRule(),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 9, 0, 10),
-            child: Text(
+            child: StoryText(
               item,
-              strutStyle: _rowStrut,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -115,7 +110,7 @@ class ScrollbarStory extends StatelessWidget {
   /// Reference `hintStyle`: 12px, 8px above.
   Widget hint(String value) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: Text(
+    child: StoryText(
       value,
       style: TextStyle(
         fontSize: 12,
@@ -133,7 +128,7 @@ class ScrollbarStory extends StatelessWidget {
     children: [
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
+        child: StoryText(
           title,
           style: TextStyle(
             fontSize: 13,
@@ -244,9 +239,8 @@ class ScrollbarStory extends StatelessWidget {
                       for (final item in _islandItems)
                         Padding(
                           padding: const EdgeInsets.only(right: 18),
-                          child: Text(
+                          child: StoryText(
                             item,
-                            strutStyle: _rowStrut,
                             style: const TextStyle(
                               fontSize: 16,
                               height: kTextHeightNone,

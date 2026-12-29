@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../foundation/size.dart';
 import '../foundation/field_status.dart';
 import 'action_surface.dart';
+import 'fade.dart';
 
 /// Shared date/time trigger anatomy. It owns no value or open state.
 class PickerTrigger extends StatelessWidget {
@@ -68,7 +69,7 @@ class PickerTrigger extends StatelessWidget {
         // shrink-to-fit trigger: hug content under loose constraints, and let
         // the value slot take the free width (icon at the right edge) when the
         // parent fixes the width.
-        return Opacity(
+        return Fade(
           opacity: disabled ? .6 : 1,
           child: IntrinsicWidth(
             child: Container(

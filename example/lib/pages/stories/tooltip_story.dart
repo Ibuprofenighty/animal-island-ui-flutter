@@ -3,6 +3,12 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
 import '../../shared/palette.dart';
+import '../../shared/theme.dart';
+
+/// The reference demo input: a 14px line in `padding: 8px 16px` and a 2px
+/// border. An empty field keeps the Latin line, also under a CJK placeholder.
+final _inputLine = galleryNormalLine(14, fallback: null);
+final _inputHeight = galleryLineHeight(_inputLine) + 2 * (8 + 2);
 
 class TooltipStory extends StatelessWidget {
   const TooltipStory({super.key});
@@ -135,7 +141,7 @@ class TooltipStory extends StatelessWidget {
                           color: GalleryPalette.codeChip,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Text(
+                        child: StoryText(
                           '12\nplacements',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -197,25 +203,39 @@ class TooltipStory extends StatelessWidget {
             trigger: IslandTooltipTrigger.focus,
             placement: IslandTooltipPlacement.right,
             child: SizedBox(
-              width: 194,
-              height: 40,
+              // Measured, not derived: the reference `<input>` sets no width,
+              // so this is the width Chrome gives a text input of the default
+              // `size` 20 in this font (195px border box at v4.1.1).
+              width: 195,
+              height: _inputHeight,
               child: TextField(
+                strutStyle: _inputLine,
                 style: const TextStyle(
                   fontSize: 14,
                   color: GalleryPalette.storyInk,
                 ),
                 decoration: InputDecoration(
                   visualDensity: VisualDensity.standard,
-                  constraints: const BoxConstraints(minHeight: 40),
-                  hintText: '点击输入框聚焦',
+                  constraints: BoxConstraints(minHeight: _inputHeight),
+                  hint: StoryText(
+                    '点击输入框聚焦',
+                    strutStyle: _inputLine,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: kTextHeightNone,
+                      color: IslandTokens.light.muted,
+                    ),
+                  ),
                   isDense: true,
+                  // The reference padding inside its 2px border.
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: 2 + 16,
+                    vertical: 2 + 8,
                   ),
                   filled: true,
                   fillColor: GalleryPalette.tooltipDemoInputFill,
                   enabledBorder: OutlineInputBorder(
+                    gapPadding: 0,
                     borderRadius: BorderRadius.circular(50),
                     borderSide: const BorderSide(
                       color: GalleryPalette.tooltipDemoInputBorder,
@@ -223,6 +243,7 @@ class TooltipStory extends StatelessWidget {
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
+                    gapPadding: 0,
                     borderRadius: BorderRadius.circular(50),
                     borderSide: const BorderSide(
                       color: GalleryPalette.tooltipDemoInputBorder,

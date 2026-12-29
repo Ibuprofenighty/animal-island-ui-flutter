@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.5.11 — text lines from font metrics, no entered offsets (2026-12-28)
+
+- **Text position, fixed:** of 4607 lines of text measured on 66 Gallery routes, 4221 are on the reference's pixel row (3494 at 0.5.10); the chart routes 2421 of 2423 (1797), Calendar 142 of 175 (46), and every counted line on TimePicker, DatePicker, Form, Upload, Tooltip, Cursor, Background, Skeleton, Badge, Carousel and CountUp.
+- **Library:** Calendar, Time, Countdown, CountUp, Badge, Avatar, Pagination, Upload, Progress, Carousel, text fields and chart texts use the browser's line for their font size and fonts. A horizontal Form label shares the first baseline of its control instead of sitting 8px down. An enabled control is no longer kept behind an opacity layer, so its label is painted again when layout moves it.
+- **Sizes that changed, to the reference's:** text fields with CJK text are 32/40/48 tall (33/41/50); the Calendar 今天 button 28 (27); bordered Countdown and CountUp plates 39.2 (40); the bar of an Upload row 14 (16); an open chart data table 1px per row.
+- **Gallery:** no hand-entered baselines remain; lines are written as font size and line height and the baseline follows from the metrics of the font the reference uses. API table rows have the reference's height.
+- **No public API changed.**
+- **CodeBlock:** code lines have the reference's 23.8px pitch (a block was 0.2px per line too tall, which put the Icon page's grid 1px low). Each line is its own paragraph; a selection still runs over several lines and is copied with the source's line breaks. With it, 4440 of 4604 measured lines are on the reference's row.
+- **Still off, recorded in `docs/ACCEPTANCE.md`:** the Scrollbar and BackTop demos; a few single lines. A label behind a repaint boundary of the application keeps its pixel correction until it is painted again.
+- **Not verified:** four pages were opened in a browser; the script build, reference 4.1.2, the Windows desktop build, phones, other browsers and the dark theme were not measured.
+
 ## 0.5.10 — component text on the reference's baseline (2026-12-28)
 
 - **Text position, fixed:** labels inside components sat 1 to 3 pixels lower than in the reference, more with Chinese text: `IslandTitle` (+3), Button, Tag, Avatar, Badge, Checkbox and Radio labels, Select and picker values, Pagination, Table, Form labels, the CodeBlock copy button and Upload labels. They now use the browser's line box, computed from font metrics, so the baseline is the reference's with Latin, Chinese or mixed text and at any text scale. Of 4845 lines of text measured on 66 Gallery routes, 3631 are on the reference's pixel row (2885 before); the pages named in the 0.5.1 record (Title, Button, Radio, Avatar, Select, Tabs) are at 0 on every line measured, bar two on the Button page.

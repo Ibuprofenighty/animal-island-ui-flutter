@@ -292,7 +292,8 @@ void main() {
       );
       expect(
         ((plate.decoration! as BoxDecoration).border! as Border).top.width,
-        1.5,
+        // Reference 1.5px, on the physical grid as a browser lays it out.
+        IslandTheme.borderWidth(t.element(find.byType(IslandCountdown)), 1.5),
       );
       await t.pumpWidget(const SizedBox());
     },

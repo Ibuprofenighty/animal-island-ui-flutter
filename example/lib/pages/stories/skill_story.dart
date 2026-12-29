@@ -55,13 +55,15 @@ class _SkillPage extends StatelessWidget {
   const _SkillPage();
   static Color get ink => IslandTokens.light.ink;
 
+  /// `line-height: normal` of the 16px card text.
+  static final _cardLine = galleryLineHeight(
+    galleryNormalLine(16, fallback: null),
+  );
+
   /// Reference `.lead` (1.8); card descriptions pass `.cardDesc` 1.7. The CSS
   /// line-height is a fixed line box, also for mixed Latin/CJK runs.
-  Widget prose(String text, {double height = 1.8, Color? color}) => Text(
+  Widget prose(String text, {double height = 1.8, Color? color}) => StoryText(
     text,
-    // Half the line plus 4.1 below its top: where a 12px Roboto strut with
-    // even leading puts the baseline, which the page was aligned with.
-    strutStyle: galleryLine(12 * height, 6 * height + 4.1),
     style: TextStyle(
       fontSize: 12,
       height: height,
@@ -135,10 +137,11 @@ class _SkillPage extends StatelessWidget {
       children: [
         IslandIcon(icon, size: iconSize),
         Flexible(
-          child: Text(
+          child: StoryText(
             title,
             style: TextStyle(
               fontSize: titleSize,
+              height: kTextHeightNone,
               fontWeight: FontWeight.w700,
               color: ink,
             ),
@@ -155,9 +158,14 @@ class _SkillPage extends StatelessWidget {
       border: Border.all(color: GalleryPalette.rule),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Text(
+    child: StoryText(
       text,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink),
+      style: TextStyle(
+        fontSize: 12,
+        height: kTextHeightNone,
+        fontWeight: FontWeight.w600,
+        color: ink,
+      ),
     ),
   );
   Widget step(int number, String title, String text, [String? shell]) => Row(
@@ -172,9 +180,10 @@ class _SkillPage extends StatelessWidget {
           color: IslandTokens.light.leaf,
           shape: BoxShape.circle,
         ),
-        child: Text(
+        child: StoryText(
           '$number',
           style: TextStyle(
+            height: kTextHeightNone,
             color: IslandTokens.light.onLeaf,
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -185,10 +194,11 @@ class _SkillPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            StoryText(
               title,
               style: TextStyle(
                 fontSize: 15,
+                height: kTextHeightNone,
                 fontWeight: FontWeight.w700,
                 color: ink,
               ),
@@ -361,7 +371,17 @@ class _SkillPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    chip(item.$5),
+                    // The reference `<code>` is inline: its padding and
+                    // border overflow the card's own 16px line.
+                    SizedBox(
+                      // The line grows with the text, as the chip does.
+                      height: MediaQuery.textScalerOf(context).scale(_cardLine),
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        maxHeight: double.infinity,
+                        child: chip(item.$5),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -504,7 +524,7 @@ class _SkillPage extends StatelessWidget {
                         ),
                         child: Text(
                           row.$4,
-                          strutStyle: galleryLine(16, 12),
+                          strutStyle: galleryTextLine(row.$4, 12),
                           // Reference pathChipQuiet renders in the page sans.
                           style: TextStyle(
                             fontSize: 12,
@@ -590,21 +610,24 @@ class _SkillPage extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(9, 7, 9, 9),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            // Reference .swatchMeta `gap: 1px`.
+                            spacing: 1,
                             children: [
-                              Text(
+                              StoryText(
                                 token.key,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12,
+                                  height: kTextHeightNone,
                                   fontWeight: FontWeight.w600,
                                   color: ink,
                                 ),
                               ),
-                              Text(
+                              StoryText(
                                 '#${token.value.toARGB32().toRadixString(16).substring(2)}',
                                 style: TextStyle(
                                   fontSize: 10,
+                                  height: kTextHeightNone,
                                   color: IslandTokens.light.muted,
                                 ),
                               ),
@@ -616,7 +639,9 @@ class _SkillPage extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 18),
+            // Reference .swatchRow `padding-bottom: 4px`, .tokenGroup
+            // `margin-bottom: 18px`.
+            const SizedBox(height: 4 + 18),
           ],
           for (final row in {
             '圆角': ['16', '18', '24'],
@@ -633,10 +658,11 @@ class _SkillPage extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 48,
-                    child: Text(
+                    child: StoryText(
                       row.key,
                       style: TextStyle(
                         fontSize: 12,
+                        height: kTextHeightNone,
                         fontWeight: FontWeight.w600,
                         color: ink,
                       ),

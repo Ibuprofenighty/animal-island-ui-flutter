@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../foundation/size.dart';
+import '../internal/css_line_box.dart';
 import '../internal/content_scope.dart';
 import '../internal/number_surface.dart';
 import '../internal/number_plate.dart';
@@ -281,7 +282,7 @@ class _IslandCountUpState extends State<IslandCountUp>
         fontSize: body * .62,
         height: 1.2,
       ),
-      child: child,
+      child: CssLabel(child: child),
     );
     final plate = NumberPlate(
       island: island,
@@ -302,10 +303,12 @@ class _IslandCountUpState extends State<IslandCountUp>
               letterSpacing: font * .01,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            child: ValueListenableBuilder<double>(
-              valueListenable: display,
-              builder: (context, value, _) =>
-                  widget.builder?.call(context, value) ?? Text(format(value)),
+            child: CssLabel(
+              child: ValueListenableBuilder<double>(
+                valueListenable: display,
+                builder: (context, value, _) =>
+                    widget.builder?.call(context, value) ?? Text(format(value)),
+              ),
             ),
           ),
           if (widget.suffix != null) affix(widget.suffix!),
@@ -387,7 +390,10 @@ class _IslandCountUpState extends State<IslandCountUp>
                                     ),
                                     border: Border.all(
                                       color: CountUpColors.badgeBorder,
-                                      width: 1.5,
+                                      width: IslandTheme.borderWidth(
+                                        context,
+                                        1.5,
+                                      ),
                                     ),
                                     borderRadius: BorderRadius.circular(50),
                                     boxShadow: const [
@@ -406,7 +412,7 @@ class _IslandCountUpState extends State<IslandCountUp>
                                       height: 1.4,
                                       letterSpacing: .04 * (body - 1),
                                     ),
-                                    child: widget.celebration!,
+                                    child: CssLabel(child: widget.celebration!),
                                   ),
                                 ),
                               ),

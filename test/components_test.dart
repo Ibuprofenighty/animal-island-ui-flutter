@@ -3,6 +3,9 @@ import 'dart:ui' show Tristate, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/code_block_lines.dart';
+
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 Widget host(
@@ -453,12 +456,7 @@ void main() {
         span.children?.forEach(visit);
       }
 
-      visit(
-        t
-            .state<EditableTextState>(find.byType(EditableText))
-            .renderEditable
-            .text!,
-      );
+      visit(codeSpan(t));
       return result;
     }
 
@@ -509,12 +507,7 @@ void main() {
             if (s is TextSpan) s.children?.forEach(visit);
           }
 
-          visit(
-            t
-                .state<EditableTextState>(find.byType(EditableText))
-                .renderEditable
-                .text!,
-          );
+          visit(codeSpan(t));
           return found!;
         }
 
@@ -539,17 +532,14 @@ void main() {
         expect(span('# abcdefgh').style!.fontWeight, FontWeight.w600);
         expect(span('# abcdefgh').style!.color, const Color(0xff9d8f7e));
         expect(span('abcdefghij').style?.fontStyle, isNull);
-        List<TextBox> rows() {
-          final editable = t
-              .state<EditableTextState>(find.byType(EditableText))
-              .renderEditable;
-          return [
-            for (final start in [0, 11, 22])
-              ...editable.getBoxesForSelection(
-                TextSelection(baseOffset: start, extentOffset: start + 10),
-              ),
-          ];
-        }
+        // The first ten glyphs of each line, in the view.
+        List<Rect> rows() => [
+          for (final line in codeLines(t))
+            for (final box in line.getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 10),
+            ))
+              line.localToGlobal(box.toRect().topLeft) & box.toRect().size,
+        ];
 
         final slanted = rows();
         final height = t.getSize(find.byType(IslandCodeBlock)).height;

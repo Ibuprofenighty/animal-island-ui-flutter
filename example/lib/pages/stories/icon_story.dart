@@ -122,6 +122,10 @@ class IconStory extends StatelessWidget {
   );
 }
 
+/// The first font of the reference's `'SF Mono', 'Fira Code', Consolas,
+/// monospace` that Chrome finds on Windows.
+const GalleryFontMetrics _consolasMetrics = (ascent: .920, descent: .251);
+
 final List<IslandGlyph> _sortedGlyphs = List<IslandGlyph>.unmodifiable(
   List<IslandGlyph>.of(IslandGlyph.values)
     ..sort((a, b) => '${a.name}Icon'.compareTo('${b.name}Icon')),
@@ -300,7 +304,11 @@ class _IconTileState extends State<_IconTile> {
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.visible,
-          strutStyle: galleryLine(13, 10),
+          strutStyle: galleryNormalLine(
+            11,
+            font: _consolasMetrics,
+            fallback: null,
+          ),
           style: const TextStyle(
             fontSize: 11,
             fontFamily: IslandTheme.codeFontFamily,
@@ -311,9 +319,7 @@ class _IconTileState extends State<_IconTile> {
         ),
         Text(
           iconLabels[name] ?? title,
-          strutStyle: _cjkPattern.hasMatch(iconLabels[name] ?? title)
-              ? galleryNormalLine(13)
-              : galleryLine(18, 13),
+          strutStyle: galleryTextLine(iconLabels[name] ?? title, 13),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -377,5 +383,3 @@ bool _onDevicePixel(double offset, BuildContext context) {
   final device = offset * MediaQuery.devicePixelRatioOf(context);
   return device == device.roundToDouble();
 }
-
-final RegExp _cjkPattern = RegExp(r'[\u3400-\u9fff]');

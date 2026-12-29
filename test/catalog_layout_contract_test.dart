@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/code_block_lines.dart';
+
 import 'counter_audit_test.dart' show pixel;
 import 'foundation_test.dart' show contrast;
 
@@ -56,10 +58,7 @@ void main() {
       ),
     );
     final block = find.byType(IslandCodeBlock);
-    final text = find.descendant(
-      of: block,
-      matching: find.byType(SelectableText),
-    );
+    final text = codeStart();
     expect(t.getTopLeft(text).dx - t.getTopLeft(block).dx, 29);
     expect(t.getTopLeft(text).dy - t.getTopLeft(block).dy, 21);
     expect(t.takeException(), isNull);
@@ -89,10 +88,7 @@ void main() {
             matching: find.byType(Scrollable),
           )
           .first;
-      final text = find.descendant(
-        of: find.byType(IslandCodeBlock),
-        matching: find.byType(SelectableText),
-      );
+      final text = codeStart();
       // The viewport spans the block inside its 1px border; the left 24px
       // padding and the 96px copy reserve are scroll content.
       expect(t.getRect(scrollable).left, block.left + 1);
@@ -316,9 +312,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final style = t
-          .widget<SelectableText>(find.byType(SelectableText))
-          .style!;
+      final style = codeStyle(t);
       expect(style.fontFamily, IslandTheme.codeFontFamily);
       expect(style.letterSpacing, 0);
       final widths = <double>[];
@@ -348,9 +342,7 @@ void main() {
           ),
         ),
       );
-      final chosen = t
-          .widget<SelectableText>(find.byType(SelectableText))
-          .style!;
+      final chosen = codeStyle(t);
       expect(chosen.fontFamily, 'CustomCode');
       expect(chosen.fontSize, 21);
       expect(chosen.fontWeight, FontWeight.w400);

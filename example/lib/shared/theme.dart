@@ -11,10 +11,19 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 /// (`loadDeferredGalleryFonts`), for text a visitor types.
 const galleryCjkFallback = ['IslandGallerySans', 'IslandGallerySansFull'];
 
-// hhea ascent / descent per 1000 units of the Gallery stack: Nunito first,
-// then the Noto Sans SC CJK fallback (IslandGallerySans).
-const _nunitoAscent = 1.011, _nunitoDescent = .353;
-const _cjkAscent = 1.160, _cjkDescent = .288;
+/// Ascent and descent of a font per unit of font size, as Chrome on Windows
+/// reads them: hhea, or OS/2 win where a font does not set USE_TYPO_METRICS.
+typedef GalleryFontMetrics = ({double ascent, double descent});
+
+/// The primary font of the Gallery stack.
+const GalleryFontMetrics nunitoMetrics = (ascent: 1.011, descent: .353);
+
+/// Its CJK fallback, `IslandGallerySans`.
+const GalleryFontMetrics notoSansScMetrics = (ascent: 1.160, descent: .288);
+
+/// The display font. CanvasKit lays it out by its hhea metrics (.800 / .200),
+/// which sets a line of it about 4px too high at 60px.
+const GalleryFontMetrics groboldMetrics = (ascent: .990, descent: .202);
 
 /// Browser `line-height: normal` for one line of Gallery text at
 /// [fontSize] whose stack is Nunito with the CJK fallback (no explicit
@@ -23,17 +32,50 @@ const _cjkAscent = 1.160, _cjkDescent = .288;
 /// Nunito strut even on a line set only in the fallback, so a 12px line is
 /// 18px with its baseline 14px below the top (Nunito 12/4, CJK 14/3) for
 /// any mix of Latin and CJK; Flutter's paragraph sizes a mixed line by the
-/// fractional sum instead (19px at 12px).
-StrutStyle galleryNormalLine(double fontSize) {
-  final ascent = math.max(
-    (fontSize * _nunitoAscent).round(),
-    (fontSize * _cjkAscent).round(),
-  );
-  final descent = math.max(
-    (fontSize * _nunitoDescent).round(),
-    (fontSize * _cjkDescent).round(),
-  );
+/// fractional sum instead (19px at 12px). [font] is the primary font and
+/// [fallback] the one that draws the other glyphs of the line, null when
+/// there are none.
+StrutStyle galleryNormalLine(
+  double fontSize, {
+  GalleryFontMetrics font = nunitoMetrics,
+  GalleryFontMetrics? fallback = notoSansScMetrics,
+}) {
+  final used = [font, ?fallback];
+  final ascent = [for (final font in used) (fontSize * font.ascent).round()]
+      .reduce(math.max);
+  final descent = [for (final font in used) (fontSize * font.descent).round()]
+      .reduce(math.max);
   return galleryLine((ascent + descent).toDouble(), ascent.toDouble());
+}
+
+/// The browser's line box for Gallery text of [fontSize] in a line of
+/// [line] pixels (an explicit CSS `line-height`): the baseline sits at the
+/// primary font's rounded ascent plus the floored half-leading, whatever
+/// font draws the glyphs.
+StrutStyle galleryCssLine(
+  double fontSize,
+  double line, {
+  GalleryFontMetrics font = nunitoMetrics,
+}) {
+  final a = (fontSize * font.ascent).round();
+  final d = (fontSize * font.descent).round();
+  return galleryLine(line, (a + ((line - a - d) / 2).floor()).toDouble());
+}
+
+/// CJK and full-width characters, which the Gallery stack draws from its
+/// fallback font. Other characters Nunito lacks (arrows, ticks) are not
+/// matched: no Gallery text set through [galleryTextLine] has one.
+final _fallbackGlyph = RegExp(r'[\u2e80-\u9fff\uff00-\uffef]');
+
+/// The browser's line for one run of Gallery [text] at [fontSize]: the
+/// explicit [lineHeight] in pixels when the reference sets one, otherwise
+/// `line-height: normal` with or without a glyph from the fallback font.
+StrutStyle galleryTextLine(String text, double fontSize, [double? lineHeight]) {
+  if (lineHeight != null) return galleryCssLine(fontSize, lineHeight);
+  return galleryNormalLine(
+    fontSize,
+    fallback: _fallbackGlyph.hasMatch(text) ? notoSansScMetrics : null,
+  );
 }
 
 /// Text lines of [line] pixels, each with its baseline [baseline] below its
@@ -42,7 +84,9 @@ StrutStyle galleryNormalLine(double fontSize) {
 /// and the Nunito strut size below solves it for [baseline].
 StrutStyle galleryLine(double line, double baseline) {
   final strutSize =
-      2 * (baseline - line / 2) / (_nunitoAscent - _nunitoDescent);
+      2 *
+      (baseline - line / 2) /
+      (nunitoMetrics.ascent - nunitoMetrics.descent);
   return StrutStyle(
     fontFamily: 'Nunito',
     fontSize: strutSize,
@@ -51,6 +95,9 @@ StrutStyle galleryLine(double line, double baseline) {
     forceStrutHeight: true,
   );
 }
+
+/// The height of one line of a strut from this file.
+double galleryLineHeight(StrutStyle strut) => strut.fontSize! * strut.height!;
 
 ThemeData galleryTheme() => IslandTheme.create(fontFamily: 'Nunito').copyWith(
   textTheme: IslandTheme.create(fontFamily: 'Nunito').textTheme

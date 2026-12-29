@@ -1,4 +1,5 @@
 import 'package:animal_island_ui/animal_island_ui.dart';
+import 'package:animal_island_ui/src/internal/css_line_box.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,7 +262,11 @@ void main() {
       );
       final status = find.bySemanticsLabel(RegExp('^上传中 46%'));
       final percent = t.getRect(
-        find.descendant(of: status, matching: find.text('46%')),
+        // The CSS line box, not the glyph paragraph set in it.
+        find.ancestor(
+          of: find.descendant(of: status, matching: find.text('46%')),
+          matching: find.byType(CssLabel),
+        ),
       );
       final spinner = t.getRect(
         find.descendant(of: status, matching: find.byType(RotationTransition)),

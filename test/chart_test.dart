@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:animal_island_ui/animal_island_ui.dart';
+import 'package:animal_island_ui/src/internal/css_line_box.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -562,7 +563,11 @@ void main() {
     await t.pumpAndSettle();
     final chart = find.byType(IslandChart);
     final border = IslandTheme.borderWidth(t.element(chart), 1.5);
-    final summary = t.getRect(find.text('查看数据（2）'));
+    // The line box; the text in it moves to put its baseline on a pixel.
+    final summary = t.getRect(
+      find.ancestor(of: find.text('查看数据（2）'), matching: find.byType(CssLabel)),
+    );
+    expect(summary.height, 16);
     expect(
       t.getRect(chart).bottom - summary.center.dy,
       moreOrLessEquals(16 / 2 + 4 + 20 + border, epsilon: 0.01),

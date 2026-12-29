@@ -6,6 +6,7 @@ import '../internal/action_surface.dart';
 import '../internal/content_scope.dart';
 import '../internal/focus_outline.dart';
 import '../foundation/recipes/collapse.dart';
+import '../internal/fade.dart';
 
 /// Disclosure owns visibility; opaque question/answer slots retain their state
 /// and explicit styling. Controlled requests never commit without host input.
@@ -117,7 +118,7 @@ class _IslandCollapseState extends State<IslandCollapse>
     final tokens = IslandTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Opacity(
+      child: Fade(
         opacity: widget.disabled ? .6 : 1,
         child: DecoratedBox(
           decoration: BoxDecoration(

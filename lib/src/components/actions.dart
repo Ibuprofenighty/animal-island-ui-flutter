@@ -13,6 +13,7 @@ import '../internal/light_surface_scope.dart';
 import '../internal/focus_outline.dart';
 import '../internal/surface_motion.dart';
 import '../foundation/dashed_border.dart';
+import '../internal/fade.dart';
 
 /// Visual emphasis variants for [IslandButton].
 enum IslandButtonVariant {
@@ -363,7 +364,7 @@ class IslandButton extends StatelessWidget {
             ),
           ),
         );
-        return Opacity(opacity: disabled ? .5 : 1, child: visual);
+        return Fade(opacity: disabled ? .5 : 1, child: visual);
       },
     );
   }

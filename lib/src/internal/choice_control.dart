@@ -10,6 +10,7 @@ import '../foundation/theme.dart';
 import '../foundation/size.dart';
 import 'action_surface.dart';
 import 'focus_outline.dart';
+import 'fade.dart';
 
 class ChoiceControl extends StatefulWidget {
   const ChoiceControl({
@@ -97,7 +98,7 @@ class _ChoiceControlState extends State<ChoiceControl>
       checked: widget.checked,
       focusNode: widget.focusNode,
       onActivate: widget.onActivate,
-      builder: (_, states) => Opacity(
+      builder: (_, states) => Fade(
         opacity: disabled ? .55 : 1,
         child: Row(
           mainAxisSize: MainAxisSize.min,

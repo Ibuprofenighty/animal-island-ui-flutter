@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 import '../../shared/background_preview.dart';
 import '../../shared/palette.dart';
 
@@ -91,6 +92,8 @@ class BackgroundStory extends StatelessWidget {
                               opacity: 1,
                               child: Text(
                                 labels[type.index],
+                                // Reference `.caption` 12px / 18px.
+                                strutStyle: galleryCssLine(12, 18),
                                 style: const TextStyle(fontSize: 12),
                               ),
                             ),
@@ -113,10 +116,11 @@ class BackgroundStory extends StatelessWidget {
             type: IslandBackgroundType.sprinkles,
             padding: const EdgeInsets.all(24),
             borderRadius: BorderRadius.circular(16),
-            child: const Center(
+            child: Center(
               child: Text(
                 '卡片内容、表单、图表都可以放在这里',
-                style: TextStyle(
+                strutStyle: galleryTextLine('卡片内容、表单、图表都可以放在这里', 15),
+                style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: GalleryPalette.storyInk,

@@ -16,9 +16,10 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'));
       for (final file in files) {
-        final source = file
-            .readAsStringSync()
-            .replaceAll(RegExp(r'//[^\n]*'), '');
+        final source = file.readAsStringSync().replaceAll(
+          RegExp(r'//[^\n]*'),
+          '',
+        );
         for (final match in RegExp(
           r'(?<![\w.])StrutStyle\s*\(',
         ).allMatches(source)) {

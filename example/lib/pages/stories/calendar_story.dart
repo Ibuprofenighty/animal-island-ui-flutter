@@ -3,6 +3,7 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/palette.dart';
 import '../../shared/story.dart';
+import '../../shared/theme.dart';
 
 final _islandEvents = [
   IslandCalendarEvent(
@@ -234,6 +235,8 @@ class _CalendarStoryState extends State<CalendarStory> {
           ),
         ],
       ),
+      // Reference `line-height: normal`: a 20px line at 13px.
+      strutStyle: galleryNormalLine(13),
       style: TextStyle(fontSize: 13, color: IslandTokens.light.muted),
     ),
   );

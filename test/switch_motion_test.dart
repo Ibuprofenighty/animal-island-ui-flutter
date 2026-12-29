@@ -194,7 +194,10 @@ void main() {
       // decoration and thumb; the group and in-track text stay opaque.
       final opacities = t
           .widgetList<Opacity>(
-            find.descendant(of: switches.at(2), matching: find.byType(Opacity)),
+            find.descendant(
+              of: switches.at(2),
+              matching: find.byWidgetPredicate((w) => w is Opacity),
+            ),
           )
           .map((o) => o.opacity)
           .toList();

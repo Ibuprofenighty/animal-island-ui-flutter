@@ -96,6 +96,7 @@ class IslandProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = safePercent;
+    final info = infoBuilder?.call(value) ?? Text('${value.round()}%');
     final preset = scene != null
         ? null
         : switch (tone) {
@@ -273,9 +274,10 @@ class IslandProgress extends StatelessWidget {
                     letterSpacing: .32,
                   ),
                   textAlign: TextAlign.right,
+                  // A text in a size of its own is a line of that size.
                   child: CssLabel(
-                    child:
-                        infoBuilder?.call(value) ?? Text('${value.round()}%'),
+                    style: info is Text ? info.style : null,
+                    child: info,
                   ),
                 ),
               ),

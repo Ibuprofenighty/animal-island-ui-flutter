@@ -12,6 +12,7 @@ import '../foundation/size.dart';
 import '../internal/action_surface.dart';
 import '../internal/choice_control.dart';
 import '../internal/focus_outline.dart';
+import '../internal/fade.dart';
 
 class IslandTextField extends StatefulWidget {
   const IslandTextField({
@@ -171,6 +172,19 @@ class _IslandTextFieldState extends State<IslandTextField> {
             },
           );
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final textStyle = TextStyle(
+      fontSize: font,
+      fontWeight: FontWeight.w500,
+      height: lineHeight,
+      letterSpacing: font * .01,
+      color: widget.enabled ? tokens.ink : disabledText,
+    );
+    final line = cssFieldLine(
+      context,
+      // The style [TextField] resolves its own on.
+      Theme.of(context).textTheme.bodyLarge!.merge(textStyle),
+      targetHeight,
+    );
     final field0 = Container(
       foregroundDecoration: ShapeDecoration(
         shape: RoundedRectangleBorder(
@@ -205,13 +219,8 @@ class _IslandTextFieldState extends State<IslandTextField> {
         textAlignVertical: TextAlignVertical.center,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
-        style: TextStyle(
-          fontSize: font,
-          fontWeight: FontWeight.w500,
-          height: lineHeight,
-          letterSpacing: font * .01,
-          color: widget.enabled ? tokens.ink : disabledText,
-        ),
+        style: textStyle,
+        strutStyle: line.strut,
         decoration: InputDecoration(
           visualDensity: VisualDensity.standard,
           constraints: BoxConstraints(minHeight: targetHeight),
@@ -225,6 +234,7 @@ class _IslandTextFieldState extends State<IslandTextField> {
                     maxLines: widget.maxLines,
                     softWrap: widget.maxLines != 1,
                     overflow: TextOverflow.clip,
+                    strutStyle: line.strut,
                     style: TextStyle(
                       fontSize: font,
                       height: lineHeight,
@@ -241,9 +251,11 @@ class _IslandTextFieldState extends State<IslandTextField> {
             fontWeight: FontWeight.w400,
           ),
           // Wrapper padding plus the reference input's 2px UA inline padding.
-          contentPadding: EdgeInsetsDirectional.symmetric(
-            horizontal: padding + 2,
-            vertical: (targetHeight - (font * lineHeight).roundToDouble()) / 2,
+          contentPadding: EdgeInsetsDirectional.fromSTEB(
+            padding + 2,
+            line.top,
+            padding + 2,
+            line.bottom,
           ),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
@@ -357,7 +369,7 @@ class _IslandTextFieldState extends State<IslandTextField> {
       cursor: widget.enabled ? MouseCursor.defer : SystemMouseCursors.forbidden,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Opacity(
+      child: Fade(
         opacity: widget.enabled ? 1 : .6,
         child: AnimatedContainer(
           duration: reduced || statusColor != null
@@ -543,7 +555,7 @@ class IslandSwitch extends StatelessWidget {
         // its readable backing on any host; the text itself never dims.
         final decorationOpacity = busy ? .7 : 1.0;
         return ExcludeSemantics(
-          child: Opacity(
+          child: Fade(
             opacity: !busy && onChanged == null ? .5 : 1,
             child: Row(
               mainAxisSize: MainAxisSize.min,

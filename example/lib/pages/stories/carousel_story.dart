@@ -55,23 +55,23 @@ class CarouselStory extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            StoryText(
                               slide.$2,
                               style: const TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w900,
                                 color: GalleryPalette.carouselCaption,
-                                height: 1.5,
+                                height: kTextHeightNone,
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
+                            StoryText(
                               slide.$3,
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: GalleryPalette.carouselCaption,
-                                height: 1.5,
+                                height: kTextHeightNone,
                               ),
                             ),
                           ],

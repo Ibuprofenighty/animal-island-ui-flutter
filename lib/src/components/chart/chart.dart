@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -19,6 +20,7 @@ import '../actions.dart';
 import '../inputs.dart' show IslandSwitch;
 import '../no_data.dart';
 import '../tooltip.dart';
+import '../../internal/fade.dart';
 
 part 'candle_studies.dart';
 part 'cartesian.dart';
@@ -966,6 +968,7 @@ class _IslandChartState extends State<IslandChart>
                   ? related
                   : const [],
               focused: focusedMark,
+              pixelRatio: MediaQuery.devicePixelRatioOf(context),
               repaint: Listenable.merge([_emphasis, clock]),
             ),
           ),
@@ -973,54 +976,57 @@ class _IslandChartState extends State<IslandChart>
       ),
     );
 
-    Widget plotGroup(_Motion motion, Listenable clock) => Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: label,
-      child: Stack(
-        children: [
-          IgnorePointer(ignoring: drawing, child: canvas(motion, clock)),
-          for (final (path, name) in scene.emptyRegions)
-            if (path.getBounds() case final bounds)
+    Widget plotGroup(_Motion motion, Listenable clock) => _PixelSnapped(
+      pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: label,
+        child: Stack(
+          children: [
+            IgnorePointer(ignoring: drawing, child: canvas(motion, clock)),
+            for (final (path, name) in scene.emptyRegions)
+              if (path.getBounds() case final bounds)
+                Positioned.fromRect(
+                  rect: bounds,
+                  child: _EmptyRegion(
+                    outline: path.shift(-bounds.topLeft),
+                    label: strings.chartRegionNoData(name),
+                    // Empty plot space, as on the reference SVG background.
+                    onTap: () => setState(_clearActive),
+                  ),
+                ),
+            for (var i = 0; !drawing && i < marks.length; i++)
               Positioned.fromRect(
-                rect: bounds,
-                child: _EmptyRegion(
-                  outline: path.shift(-bounds.topLeft),
-                  label: strings.chartRegionNoData(name),
-                  // Empty plot space, as on the reference SVG background.
-                  onTap: () => setState(_clearActive),
+                rect: marks[i].bounds,
+                child: _markNode(
+                  marks[i],
+                  i,
+                  tabStop: marks[i].identity == tabStop,
+                  pressed: widget.selectable ? selected == marks[i] : null,
+                  label: derived.labels[i],
                 ),
               ),
-          for (var i = 0; !drawing && i < marks.length; i++)
-            Positioned.fromRect(
-              rect: marks[i].bounds,
-              child: _markNode(
-                marks[i],
-                i,
-                tabStop: marks[i].identity == tabStop,
-                pressed: widget.selectable ? selected == marks[i] : null,
-                label: derived.labels[i],
+            if (priceScale != null)
+              Positioned.fill(
+                child: _TrendLines(
+                  lines: _lines,
+                  scale: priceScale,
+                  format: format,
+                  colors: colors,
+                ),
               ),
-            ),
-          if (priceScale != null)
-            Positioned.fill(
-              child: _TrendLines(
-                lines: _lines,
-                scale: priceScale,
-                format: format,
-                colors: colors,
+            if (priceScale != null && drawing)
+              Positioned.fill(
+                child: _DrawingEditor(
+                  scale: priceScale,
+                  format: format,
+                  colors: colors,
+                  onFinish: _finishDrawing,
+                ),
               ),
-            ),
-          if (priceScale != null && drawing)
-            Positioned.fill(
-              child: _DrawingEditor(
-                scale: priceScale,
-                format: format,
-                colors: colors,
-                onFinish: _finishDrawing,
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -1034,11 +1040,12 @@ class _IslandChartState extends State<IslandChart>
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Center(
-                  child: Text(
+                  child: CssLabel.text(
                     strings.chartLoading,
                     textAlign: TextAlign.center,
                     style: base.copyWith(
                       fontSize: 14,
+                      height: kTextHeightNone,
                       color: colors.secondaryInk,
                     ),
                   ),
@@ -1148,10 +1155,13 @@ class _IslandChartState extends State<IslandChart>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null)
-                    Text(
-                      title,
+                    CssLabel(
                       style: titleStyle,
-                      strutStyle: StrutStyle.fromTextStyle(titleStyle),
+                      child: Text(
+                        title,
+                        style: titleStyle,
+                        strutStyle: StrutStyle.fromTextStyle(titleStyle),
+                      ),
                     ),
                   if (description != null)
                     Padding(
@@ -1159,19 +1169,7 @@ class _IslandChartState extends State<IslandChart>
                       // Reference `.description` `line-height: 1.7`: lines
                       // of 20.390625px placed by the primary font, whatever
                       // fallback font a run uses.
-                      child: CssLineHeightText(
-                        line: cssLineHeight(context, secondary),
-                        baseline: cssFirstBaseline(context, secondary),
-                        pixelRatio: MediaQuery.devicePixelRatioOf(context),
-                        child: Text(
-                          description,
-                          style: secondary,
-                          strutStyle: StrutStyle.fromTextStyle(
-                            secondary,
-                            forceStrutHeight: true,
-                          ),
-                        ),
-                      ),
+                      child: _CssLines(description, style: secondary),
                     ),
                 ],
               ),
@@ -1275,9 +1273,12 @@ class _IslandChartState extends State<IslandChart>
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  Text(
+                  CssLabel.text(
                     strings.chartLockedReading(selected.point.name),
-                    style: text.copyWith(fontSize: 12),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: kTextHeightNone,
+                    ),
                   ),
                   _Pill(
                     label: strings.chartUnlock,
@@ -1316,7 +1317,7 @@ class _IslandChartState extends State<IslandChart>
               marks.length < visible.where((p) => p.value > 0).length)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(strings.chartWordsOmitted, style: secondary),
+              child: _CssLines(strings.chartWordsOmitted, style: secondary),
             ),
         ],
       ),
@@ -1495,11 +1496,11 @@ class _TooltipPanel extends StatelessWidget {
   );
 }
 
-/// Default tooltip text in CSS line boxes (reference `.tooltip`
-/// `line-height: 1.6`): a line keeps that height and the baseline of the
-/// primary font whatever fallback font a run uses.
-class _TooltipText extends StatelessWidget {
-  const _TooltipText(this.text, {this.style, this.textAlign});
+/// Text in CSS line boxes of its explicit `line-height`: a line keeps that
+/// height and the baseline of the primary font whatever fallback font a run
+/// uses.
+class _CssLines extends StatelessWidget {
+  const _CssLines(this.text, {this.style, this.textAlign});
   final String text;
   final TextStyle? style;
   final TextAlign? textAlign;
@@ -1560,7 +1561,7 @@ class _TooltipContent extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _TooltipText(tip.name, style: name),
+              _CssLines(tip.name, style: name),
               // Reference `align-items: baseline`: both lines end the row, so
               // the shorter one is raised to the baseline of the name.
               if (tip.locked)
@@ -1568,7 +1569,7 @@ class _TooltipContent extends StatelessWidget {
                   padding: EdgeInsets.only(
                     bottom: math.max(0, below(name) - below(small)),
                   ),
-                  child: _TooltipText(strings.chartLocked, style: small),
+                  child: _CssLines(strings.chartLocked, style: small),
                 ),
             ],
           ),
@@ -1590,11 +1591,11 @@ class _TooltipContent extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: _TooltipText(item.seriesName)),
+                          Expanded(child: _CssLines(item.seriesName)),
                           const SizedBox(width: 12),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 16 * 7),
-                            child: _TooltipText(
+                            child: _CssLines(
                               item.formattedValue,
                               textAlign: TextAlign.right,
                               style: const TextStyle(
@@ -1607,7 +1608,7 @@ class _TooltipContent extends StatelessWidget {
                       if (showPercentage && item.percentage != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
-                          child: _TooltipText(
+                          child: _CssLines(
                             (funnel
                                 ? strings.chartOfFirstStage
                                 : strings.chartShare)(
@@ -1622,7 +1623,7 @@ class _TooltipContent extends StatelessWidget {
                       if (showPercentage && item.conversion != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
-                          child: _TooltipText(
+                          child: _CssLines(
                             strings.chartOfPreviousStage(
                               _defaultFormat(
                                 item.conversion!,
@@ -1643,7 +1644,7 @@ class _TooltipContent extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             padding: const EdgeInsets.only(top: 8),
             decoration: BoxDecoration(border: Border(top: rule)),
-            child: _TooltipText(
+            child: _CssLines(
               tip.locked ? strings.chartUnlockHint : strings.chartLockHint,
               style: small,
             ),
@@ -1725,12 +1726,13 @@ class _Pill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (swatch case final color?) ...[
-                Opacity(opacity: off ? 0.5 : 1, child: _Swatch(color)),
+                Fade(opacity: off ? 0.5 : 1, child: _Swatch(color)),
                 const SizedBox(width: 7),
               ],
-              Text(
+              CssLabel.text(
                 label,
                 style: TextStyle(
+                  height: kTextHeightNone,
                   fontSize: 12,
                   color: off ? colors.legendHiddenInk : colors.ink,
                   decoration: off
@@ -1813,6 +1815,7 @@ class _DataDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final cell = style.copyWith(
       fontSize: 12,
+      height: kTextHeightNone,
       color: colors.ink,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -1827,13 +1830,16 @@ class _DataDetails extends StatelessWidget {
     );
     final em = MediaQuery.textScalerOf(context).scale(12);
     final line = cssNormalLineHeight(context, summary, summaryStyle);
-    Widget pad(String text, {bool header = false}) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Text(
-        text,
-        style: header ? cell.copyWith(fontWeight: FontWeight.w700) : cell,
-      ),
-    );
+    // Reference `th, td, caption { padding: 8px 12px }`; the 1px rule under a
+    // row takes its own space.
+    Widget pad(String text, {bool header = false, double rule = 1}) {
+      final style = header ? cell.copyWith(fontWeight: FontWeight.w700) : cell;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + rule),
+        child: CssLabel.text(text, style: style),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1878,7 +1884,7 @@ class _DataDetails extends StatelessWidget {
                 Flexible(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: line),
-                    child: Text(summary, style: summaryStyle),
+                    child: CssLabel.text(summary, style: summaryStyle),
                   ),
                 ),
               ],
@@ -1897,8 +1903,12 @@ class _DataDetails extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      pad(caption),
+                      pad(caption, rule: 0),
                       Table(
+                        // UA `vertical-align: middle` of `tr`: a cell of
+                        // digits has a lower line than one with CJK glyphs.
+                        defaultVerticalAlignment:
+                            TableCellVerticalAlignment.middle,
                         columnWidths: _columnWidths(
                           context,
                           constraints.maxWidth,

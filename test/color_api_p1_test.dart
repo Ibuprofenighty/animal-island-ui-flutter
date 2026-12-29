@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/code_block_lines.dart';
+
 import 'foundation_test.dart' show contrast;
 import 'palette_contrast_test.dart' show foreground, readable;
 
@@ -73,10 +75,7 @@ List<(String, Color)> _leaves(WidgetTester t) {
     }
   }
 
-  inspect(
-    t.state<EditableTextState>(find.byType(EditableText)).renderEditable.text!,
-    const TextStyle(),
-  );
+  inspect(codeSpan(t), const TextStyle());
   return result;
 }
 
@@ -185,10 +184,7 @@ void main() {
             ),
           );
           await t.pumpAndSettle();
-          final editable = t
-              .state<EditableTextState>(find.byType(EditableText))
-              .renderEditable;
-          expect(editable.text!.toPlainText(), _code);
+          expect(codeSpan(t).toPlainText(), _code);
           final leaves = _leaves(t);
           expect(leaves, isNotEmpty);
           final pixel = await _sample(
@@ -225,9 +221,8 @@ void main() {
             if (language == IslandCodeLanguage.shell)
               expect(token('flutter'), _lightSyntax[IslandCodeToken.command]);
           }
-          final text = t.widget<SelectableText>(find.byType(SelectableText));
-          expect(text.style!.fontSize, 17);
-          expect(text.style!.color, _ink);
+          expect(codeStyle(t).fontSize, 17);
+          expect(codeStyle(t).color, _ink);
         }
       }
     },
@@ -268,13 +263,7 @@ void main() {
       expect(bg, const Color(0xffe8f5e9));
       expect(_leaves(t).single.$2, _ink);
       readable(_ink, bg);
-      expect(
-        t
-            .widget<SelectableText>(find.byType(SelectableText))
-            .style!
-            .letterSpacing,
-        2,
-      );
+      expect(codeStyle(t).letterSpacing, 2);
     },
   );
 
@@ -389,7 +378,8 @@ void main() {
       );
       await t.pumpWidget(build(true));
       await t.pumpAndSettle();
-      final state = t.state(find.byType(EditableText));
+      // The code lines keep their paragraphs, and so their selection.
+      final line = codeLines(t).first;
       for (final light in [false, true, false, true]) {
         await t.pumpWidget(build(light));
         for (final ms in [0, 30, 70]) {
@@ -405,7 +395,7 @@ void main() {
               .whereType<BoxDecoration>()
               .first;
           for (final leaf in _leaves(t)) readable(leaf.$2, dec.color!);
-          expect(t.state(find.byType(EditableText)), same(state));
+          expect(codeLines(t).first, same(line));
         }
       }
       await t.pumpAndSettle();
