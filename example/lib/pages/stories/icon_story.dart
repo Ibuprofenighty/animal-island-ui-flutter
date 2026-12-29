@@ -24,13 +24,9 @@ class IconStory extends StatelessWidget {
         'dependencies:\n  animal_island_ui:\n    path: ../animal_island_ui',
         label: '安装',
       ),
-      StoryLabel(
+      const StoryLabel(
         '文档与完整示例参考 https://github.com/guokaigdg/naive-icons',
-        // Measured, not derived: the reference line is 20px with its
-        // baseline at 15 here, not the 21 / 16 of the other captions; the
-        // cause is not established.
-        strutStyle: galleryLine(20, 15),
-        links: const {
+        links: {
           'https://github.com/guokaigdg/naive-icons':
               'https://github.com/guokaigdg/naive-icons',
         },
@@ -125,6 +121,10 @@ class IconStory extends StatelessWidget {
     ],
   );
 }
+
+/// The first font of the reference's `'SF Mono', 'Fira Code', Consolas,
+/// monospace` that Chrome finds on Windows.
+const GalleryFontMetrics _consolasMetrics = (ascent: .920, descent: .251);
 
 final List<IslandGlyph> _sortedGlyphs = List<IslandGlyph>.unmodifiable(
   List<IslandGlyph>.of(IslandGlyph.values)
@@ -304,7 +304,11 @@ class _IconTileState extends State<_IconTile> {
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.visible,
-          strutStyle: galleryLine(13, 10),
+          strutStyle: galleryNormalLine(
+            11,
+            font: _consolasMetrics,
+            fallback: null,
+          ),
           style: const TextStyle(
             fontSize: 11,
             fontFamily: IslandTheme.codeFontFamily,
@@ -315,9 +319,7 @@ class _IconTileState extends State<_IconTile> {
         ),
         Text(
           iconLabels[name] ?? title,
-          strutStyle: _cjkPattern.hasMatch(iconLabels[name] ?? title)
-              ? galleryNormalLine(13)
-              : galleryCssLine(13, 18),
+          strutStyle: galleryTextLine(iconLabels[name] ?? title, 13),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -381,5 +383,3 @@ bool _onDevicePixel(double offset, BuildContext context) {
   final device = offset * MediaQuery.devicePixelRatioOf(context);
   return device == device.roundToDouble();
 }
-
-final RegExp _cjkPattern = RegExp(r'[\u3400-\u9fff]');

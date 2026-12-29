@@ -88,10 +88,11 @@ class _ProgressStoryState extends State<ProgressStory> {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 56),
-                  child: Text(
+                  child: StoryText(
                     tone.name,
                     style: const TextStyle(
                       fontSize: 13,
+                      height: kTextHeightNone,
                       fontWeight: FontWeight.w600,
                       color: GalleryPalette.storyInk,
                     ),
@@ -194,10 +195,11 @@ class _ProgressStoryState extends State<ProgressStory> {
           children: [
             const SizedBox(
               width: 56,
-              child: Text(
+              child: StoryText(
                 'percent:',
                 style: TextStyle(
                   fontSize: 13,
+                  height: kTextHeightNone,
                   fontWeight: FontWeight.w600,
                   color: GalleryPalette.storyInk,
                 ),
@@ -310,7 +312,7 @@ class _ProgressAppearanceDemoState extends State<_ProgressAppearanceDemo> {
       children: [
         Text(
           '新增示例：进度配色与海浪',
-          strutStyle: galleryLine(27, 20),
+          strutStyle: galleryNormalLine(18),
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,

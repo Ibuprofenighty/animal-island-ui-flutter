@@ -336,7 +336,8 @@ void main() {
       final plateBox = t.widget<Container>(plate.first);
       expect(
         ((plateBox.decoration! as BoxDecoration).border! as Border).top.width,
-        1.5,
+        // Reference 1.5px, on the physical grid as a browser lays it out.
+        IslandTheme.borderWidth(t.element(plate.first), 1.5),
       );
       final badge = find
           .ancestor(
@@ -354,7 +355,7 @@ void main() {
                 as Border)
             .top
             .width,
-        1.5,
+        IslandTheme.borderWidth(t.element(badge), 1.5),
       );
       // Badge entrance rotates (-8deg at the start) as well as scaling.
       final matrix = t

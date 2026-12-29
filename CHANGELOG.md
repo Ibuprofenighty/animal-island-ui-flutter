@@ -2,13 +2,15 @@
 
 ## Unreleased
 
-## 0.5.11 — Gallery text lines (2026-12-28)
+## 0.5.11 — text lines from font metrics, no entered offsets (2026-12-28)
 
-- **Gallery, fixed:** a caption line one pixel shorter or taller than the reference's moved everything under it by a pixel. Captions now always take the browser's line, and the status line of the Calendar and TimePicker pages, the Upload drag area text and the Background captions name theirs. Of 4595 lines of text measured on 66 routes, 4042 are on the reference's pixel row (3493 at 0.5.10): the chart routes 2235 of 2423 (1797), Calendar 114 of 175 (46), TimePicker, DatePicker, Background, Upload and Icon every line.
-- **Gallery, no hand-entered baselines where the rule gives them:** text lines are written as font size and line height and the baseline is computed from the font metrics (`galleryCssLine`, `galleryTextLine`). Seven measured line boxes of the reference remain as literals and are listed in `docs/ACCEPTANCE.md`.
-- **Library unchanged.** Moving the Calendar and Time texts onto the component label box was tried, measured worse and withdrawn.
-- **Still off, recorded in `docs/ACCEPTANCE.md`:** two rows of Calendar day numbers, the Time page below the game clock, the Cursor page box text, part of the Skill page, the sidebar title, and 188 chart lines.
-- **Not verified:** nothing was looked at by eye in this round; the script build, reference 4.1.2, phones, other browsers and the dark theme were not measured.
+- **Text position, fixed:** of 4607 lines of text measured on 66 Gallery routes, 4221 are on the reference's pixel row (3494 at 0.5.10); the chart routes 2421 of 2423 (1797), Calendar 142 of 175 (46), and every counted line on TimePicker, DatePicker, Form, Upload, Tooltip, Cursor, Background, Skeleton, Badge, Carousel and CountUp.
+- **Library:** Calendar, Time, Countdown, CountUp, Badge, Avatar, Pagination, Upload, Progress, Carousel, text fields and chart texts use the browser's line for their font size and fonts. A horizontal Form label shares the first baseline of its control instead of sitting 8px down. An enabled control is no longer kept behind an opacity layer, so its label is painted again when layout moves it.
+- **Sizes that changed, to the reference's:** text fields with CJK text are 32/40/48 tall (33/41/50); the Calendar 今天 button 28 (27); bordered Countdown and CountUp plates 39.2 (40); the bar of an Upload row 14 (16); an open chart data table 1px per row.
+- **Gallery:** no hand-entered baselines remain; lines are written as font size and line height and the baseline follows from the metrics of the font the reference uses. API table rows have the reference's height.
+- **No public API changed.**
+- **Still off, recorded in `docs/ACCEPTANCE.md`:** CodeBlock lines are 24px where the reference has 23.8px, which puts the Icon page's grid 1px low (213 lines; a hand-entered line hid this at 0.5.10); the Scrollbar and BackTop demos; a few single lines. A label behind a repaint boundary of the application keeps its pixel correction until it is painted again.
+- **Not verified:** four pages were opened in a browser; the script build, reference 4.1.2, the Windows desktop build, phones, other browsers and the dark theme were not measured.
 
 ## 0.5.10 — component text on the reference's baseline (2026-12-28)
 

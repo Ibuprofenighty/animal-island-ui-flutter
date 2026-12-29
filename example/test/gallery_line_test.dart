@@ -11,7 +11,9 @@ Future<(double, double)> line(WidgetTester t, Widget child) async {
   await t.pumpWidget(
     MaterialApp(
       theme: galleryTheme(),
-      home: Material(child: Align(alignment: Alignment.topLeft, child: child)),
+      home: Material(
+        child: Align(alignment: Alignment.topLeft, child: child),
+      ),
     ),
   );
   final paragraph = t.renderObject<RenderParagraph>(find.byType(RichText));
@@ -21,8 +23,11 @@ Future<(double, double)> line(WidgetTester t, Widget child) async {
   );
 }
 
-Widget text(String value, double size, StrutStyle strut) =>
-    Text(value, strutStyle: strut, style: TextStyle(fontSize: size));
+Widget text(String value, double size, StrutStyle strut) => Text(
+  value,
+  strutStyle: strut,
+  style: TextStyle(fontSize: size),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -62,10 +67,7 @@ void main() {
       ('岛屿 Island', 21.0, 16.0),
       ('隐藏「今天」', 21.0, 16.0),
     ]) {
-      final (h, b) = await line(
-        t,
-        text(value, 14, galleryTextLine(value, 14)),
-      );
+      final (h, b) = await line(t, text(value, 14, galleryTextLine(value, 14)));
       expect(h, moreOrLessEquals(height, epsilon: .01), reason: value);
       expect(b, moreOrLessEquals(baseline, epsilon: .01), reason: value);
     }

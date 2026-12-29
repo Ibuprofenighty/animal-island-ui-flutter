@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 import '../foundation/option.dart';
 import '../internal/action_surface.dart';
 import '../internal/anchored_panel.dart';
+import '../internal/fade.dart';
 
 int _nextSelectId = 0;
 
@@ -722,7 +723,7 @@ class _IslandSelectState<T> extends State<IslandSelect<T>> {
                   }
                 }
               : null,
-          child: Opacity(opacity: enabled ? 1 : .5, child: visual),
+          child: Fade(opacity: enabled ? 1 : .5, child: visual),
         ),
       ),
     );

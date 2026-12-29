@@ -63,9 +63,7 @@ class StoryPanel extends StatelessWidget {
             final headingChildren = [
               Text(
                 title,
-                strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(title)
-                    ? galleryNormalLine(18)
-                    : galleryCssLine(18, 24),
+                strutStyle: galleryTextLine(title, 18),
                 style: const TextStyle(
                   fontSize: 18,
                   height: 1.333333,
@@ -264,12 +262,15 @@ class _StoryLinkState extends State<_StoryLink> {
   );
 }
 
-/// Explicit plain-text leaf for reference content with a CSS line-height.
+/// Explicit plain-text leaf for reference content in CSS line boxes: the
+/// `line-height` its style carries, or `normal` when it carries none.
 /// Typography stays with the enclosing component; no opaque child is inspected.
 class StoryText extends StatelessWidget {
   const StoryText(
     this.text, {
     super.key,
+    this.style,
+    this.strutStyle,
     this.semanticLabel,
     this.inlinePadding = 0,
     this.maxLines,
@@ -277,6 +278,13 @@ class StoryText extends StatelessWidget {
     this.underline,
   });
   final String text;
+
+  /// What the text sets on top of the ambient style.
+  final TextStyle? style;
+
+  /// The `line-height: normal` line of a text whose fonts are not the
+  /// Gallery's own ([galleryNormalLine] with the metrics of its font).
+  final StrutStyle? strutStyle;
 
   /// Colour of an underline with the reference `text-underline-offset: 4px`,
   /// which a Flutter text decoration cannot place.
@@ -288,8 +296,11 @@ class StoryText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style;
-    final strut = storyTextStrut(context);
+    final style = DefaultTextStyle.of(context).style.merge(this.style);
+    final explicit = style.height != null && style.height != kTextHeightNone;
+    final strut = explicit
+        ? StrutStyle.fromTextStyle(style, forceStrutHeight: true)
+        : strutStyle ?? galleryTextLine(text, style.fontSize!);
     final span = TextSpan(
       style: style,
       text: inlinePadding == 0 ? text : null,
@@ -324,6 +335,7 @@ class StoryText extends StatelessWidget {
       ),
       child: Text.rich(
         span,
+        style: style,
         semanticsLabel: semanticLabel,
         strutStyle: strut,
         maxLines: maxLines,
@@ -401,8 +413,18 @@ class _RenderStoryLineBox extends RenderShiftedBox {
   List<(double, double)> _spans = const [];
   final _clips = <LayerHandle<ClipRectLayer>>[];
 
+  bool get _normal {
+    final height = _metrics.style.height;
+    return height == null || height == kTextHeightNone;
+  }
+
   double get line {
     final m = _metrics;
+    // `line-height: normal` is the whole-pixel line of the strut.
+    if (_normal) {
+      return (m.scaler.scale(m.strut.fontSize!) * m.strut.height!)
+          .roundToDouble();
+    }
     return (m.scaler.scale(m.style.fontSize!) * m.style.height! * 64).floor() /
         64;
   }
@@ -446,12 +468,14 @@ class _RenderStoryLineBox extends RenderShiftedBox {
         text: '0',
         style: m.style.copyWith(height: kTextHeightNone),
       ),
+      strutStyle: _normal ? m.strut : null,
       textDirection: m.direction,
       textScaler: m.scaler,
       locale: m.locale,
     )..layout();
     final metrics = painter.computeLineMetrics().first;
     painter.dispose();
+    if (_normal) return metrics.baseline.roundToDouble();
     final ascent = metrics.ascent.roundToDouble();
     final descent = metrics.descent.roundToDouble();
     return ascent + ((line - ascent - descent) / 2).floorToDouble();
@@ -482,6 +506,10 @@ class _RenderStoryLineBox extends RenderShiftedBox {
         : result + this.baseline - alphabetic;
   }
 
+  /// To 1/1024px, so that equal targets get equal offsets whatever
+  /// floating-point path led to them, and a half pixel is one.
+  static double _settle(double value) => (value * 1024).roundToDouble() / 1024;
+
   @override
   void performLayout() {
     final child = this.child!;
@@ -495,7 +523,12 @@ class _RenderStoryLineBox extends RenderShiftedBox {
     );
     (child.parentData! as BoxParentData).offset = Offset(
       0,
-      first == null ? (size.height - child.size.height) / 2 : baseline - first,
+      first == null
+          ? (size.height - child.size.height) / 2
+          // A whole-pixel line keeps whole-pixel edges.
+          : _normal
+          ? _settle(baseline - first)
+          : baseline - first,
     );
   }
 
@@ -507,15 +540,11 @@ class _RenderStoryLineBox extends RenderShiftedBox {
     // top + baseline + i * line, which Blink rounds to a device pixel.
     final top = localToGlobal(Offset.zero).dy;
     final ratio = _metrics.pixelRatio;
+    Offset exact(Offset value) => Offset(value.dx, _settle(value.dy));
     double snap(int i) {
       final y = top + baseline + i * line;
-      return (y * ratio).roundToDouble() / ratio - y;
+      return _settle(y * ratio).roundToDouble() / ratio - y;
     }
-
-    // To 1/1024px, so that equal targets get equal paint offsets whatever
-    // floating-point path led to them.
-    Offset exact(Offset value) =>
-        Offset(value.dx, (value.dy * 1024).roundToDouble() / 1024);
 
     // Reference `text-underline-offset: 4px`: the line starts 4px under the
     // baseline and is a tenth of the font size thick, in whole pixels.
@@ -745,11 +774,6 @@ class StoryApi extends StatelessWidget {
                       },
                       defaultVerticalAlignment:
                           TableCellVerticalAlignment.middle,
-                      border: const TableBorder(
-                        horizontalInside: BorderSide(
-                          color: GalleryPalette.apiTableRule,
-                        ),
-                      ),
                       children: [
                         TableRow(
                           decoration: const BoxDecoration(
@@ -765,14 +789,28 @@ class StoryApi extends StatelessWidget {
                           ],
                         ),
                         for (final row in rows)
+                          // Reference `tr` `borderTop: 1px`: the rule is
+                          // 1px of the row, above the cells' padding.
                           TableRow(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                top: BorderSide(
+                                  color: GalleryPalette.apiTableRule,
+                                ),
+                              ),
+                            ),
                             children: [
                               _propCell(row.$1),
-                              _cell(row.$2),
-                              _cell(row.$3, color: GalleryPalette.apiTableType),
+                              _cell(row.$2, rule: 1),
+                              _cell(
+                                row.$3,
+                                color: GalleryPalette.apiTableType,
+                                rule: 1,
+                              ),
                               _cell(
                                 row.$4,
                                 color: GalleryPalette.apiTableDefault,
+                                rule: 1,
                               ),
                             ],
                           ),
@@ -788,9 +826,11 @@ class StoryApi extends StatelessWidget {
     );
   }
 
+  /// The reference table sets no line-height: each line is
+  /// `line-height: normal` of its own text ([galleryTextLine]).
   static TextStyle _cellStyle(bool bold) => TextStyle(
     fontSize: 13,
-    height: 1.5,
+    height: kTextHeightNone,
     fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
   );
 
@@ -799,10 +839,10 @@ class StoryApi extends StatelessWidget {
   Widget _propCell(String prop) {
     final parts = prop.split(' *');
     if (parts.length == 1) {
-      return _cell(prop, color: GalleryPalette.apiTableName);
+      return _cell(prop, color: GalleryPalette.apiTableName, rule: 1);
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 11, 16, 10),
       child: Text.rich(
         TextSpan(
           children: [
@@ -818,6 +858,7 @@ class StoryApi extends StatelessWidget {
             ],
           ],
         ),
+        strutStyle: galleryTextLine(prop, 13),
         style: _cellStyle(false).copyWith(color: GalleryPalette.apiTableName),
       ),
     );
@@ -827,9 +868,14 @@ class StoryApi extends StatelessWidget {
     String text, {
     bool bold = false,
     Color color = GalleryPalette.apiTableCell,
+    double rule = 0,
   }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-    child: Text(text, style: _cellStyle(bold).copyWith(color: color)),
+    padding: EdgeInsets.fromLTRB(16, 10 + rule, 16, 10),
+    child: Text(
+      text,
+      strutStyle: galleryTextLine(text, 13),
+      style: _cellStyle(bold).copyWith(color: color),
+    ),
   );
 }
 
@@ -867,11 +913,7 @@ Widget _codeLabel(String label) => Container(
   ),
   child: Text(
     label,
-    // Reference `line-height: normal`: 16 + 5 with a CJK glyph, the Nunito
-    // 14 + 5 without one.
-    strutStyle: RegExp(r'[\u3400-\u9fff]').hasMatch(label)
-        ? galleryNormalLine(14)
-        : galleryCssLine(14, 19),
+    strutStyle: galleryTextLine(label, 14),
     style: const TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w600,

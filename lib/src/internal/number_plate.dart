@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/recipes/number.dart';
+import '../foundation/theme.dart';
 
 /// Shared numeric plate skin. The owning component supplies its content/timeline.
 class NumberPlate extends StatelessWidget {
@@ -38,7 +39,7 @@ class NumberPlate extends StatelessWidget {
                   (island
                       ? NumberColors.islandPlateBorder
                       : NumberColors.plateBorder),
-              width: 1.5,
+              width: IslandTheme.borderWidth(context, 1.5),
             )
           : null,
     ),

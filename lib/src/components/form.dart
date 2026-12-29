@@ -4,13 +4,16 @@ import '../foundation/recipes/form.dart';
 import '../foundation/theme.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
 import '../foundation/size.dart';
 import '../foundation/field_status.dart';
 import 'inputs.dart';
+import '../internal/fade.dart';
 part 'form_controller.dart';
 
 enum IslandFormLayout { horizontal, vertical, inline }
@@ -104,7 +107,7 @@ class _IslandFormState extends State<IslandForm> {
   Widget build(BuildContext context) => _FormScope(
     owner: this,
     controller: controller,
-    child: Opacity(
+    child: Fade(
       opacity: widget.disabled ? .6 : 1,
       child: CssInheritedLineHeight(
         height: 1.6,
@@ -188,7 +191,9 @@ class IslandFormItem extends StatelessWidget {
         // least 32px whose child fills the width and is vertically centred.
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
-          child: Row(children: [Expanded(child: child)]),
+          child: Row(
+            children: [Expanded(child: _ControlBaseline(child: child))],
+          ),
         ),
         if (error != null || help != null)
           Padding(
@@ -205,7 +210,7 @@ class IslandFormItem extends StatelessWidget {
                 ),
                 child: error == null
                     ? help!
-                    : Semantics(liveRegion: true, child: Text(error!)),
+                    : Semantics(liveRegion: true, child: CssLabel.text(error!)),
               ),
             ),
           ),
@@ -297,24 +302,175 @@ class IslandFormItem extends StatelessWidget {
       );
     final labels = labelColumns ?? form.labelColumns,
         controls = controlColumns ?? form.controlColumns;
-    return LayoutBuilder(
-      builder: (context, c) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: c.maxWidth * labels / 24,
-            child: label == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: labelWidget,
-                  ),
-          ),
-          SizedBox(width: c.maxWidth * controls / 24, child: control),
-        ],
-      ),
+    return _FormGrid(
+      labelFraction: labels / 24,
+      controlFraction: controls / 24,
+      textDirection: Directionality.of(context),
+      children: [if (label != null) labelWidget, control],
     );
   }
+}
+
+/// Reference `.island-form-horizontal .island-form-item`: a grid row of a
+/// label and a control with `align-items: baseline`, so the label's line
+/// shares the first baseline of the control ([_ControlBaseline]).
+class _FormGrid extends MultiChildRenderObjectWidget {
+  const _FormGrid({
+    required this.labelFraction,
+    required this.controlFraction,
+    required this.textDirection,
+    required super.children,
+  });
+  final double labelFraction, controlFraction;
+  final TextDirection textDirection;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFormGrid((labelFraction, controlFraction, textDirection));
+  @override
+  void updateRenderObject(BuildContext context, _RenderFormGrid render) =>
+      render.columns = (labelFraction, controlFraction, textDirection);
+}
+
+/// The baseline a form control gives its row: that of its first line of
+/// text, or, as CSS synthesises one for a box without text, its bottom edge.
+class _ControlBaseline extends SingleChildRenderObjectWidget {
+  const _ControlBaseline({required Widget super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderControlBaseline();
+}
+
+class _RenderControlBaseline extends RenderProxyBox {
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      super.computeDistanceToActualBaseline(baseline) ?? size.height;
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) =>
+      super.computeDryBaseline(constraints, baseline) ??
+      getDryLayout(constraints).height;
+}
+
+class _FormGridParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFormGrid extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FormGridParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FormGridParentData> {
+  _RenderFormGrid(this._columns);
+  (double, double, TextDirection) _columns;
+  set columns((double, double, TextDirection) value) {
+    if (_columns == value) return;
+    _columns = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _control => lastChild!;
+  RenderBox? get _label => childCount == 2 ? firstChild : null;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FormGridParentData) {
+      child.parentData = _FormGridParentData();
+    }
+  }
+
+  (BoxConstraints, BoxConstraints) _cells(double width) => (
+    BoxConstraints.tightFor(width: width * _columns.$1),
+    BoxConstraints.tightFor(width: width * _columns.$2),
+  );
+
+  /// Tops of the label and the control from their baselines.
+  (double, double) _tops(double? labelLine, double? controlLine) {
+    final offset = (controlLine ?? 0) - (labelLine ?? 0);
+    return (math.max(0, offset), math.max(0, -offset));
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final (labelCell, controlCell) = _cells(width);
+    final label = _label, control = _control;
+    control.layout(controlCell, parentUsesSize: true);
+    var labelTop = 0.0, controlTop = 0.0, height = control.size.height;
+    if (label != null) {
+      label.layout(labelCell, parentUsesSize: true);
+      (labelTop, controlTop) = _tops(
+        label.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true),
+        control.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true),
+      );
+      height = math.max(
+        labelTop + label.size.height,
+        controlTop + control.size.height,
+      );
+    }
+    size = constraints.constrain(Size(width, height));
+    final rtl = _columns.$3 == TextDirection.rtl;
+    final column = width * _columns.$1;
+    (control.parentData! as _FormGridParentData).offset = Offset(
+      rtl ? width - column - control.size.width : column,
+      controlTop,
+    );
+    if (label != null) {
+      (label.parentData! as _FormGridParentData).offset = Offset(
+        rtl ? width - column : 0,
+        labelTop,
+      );
+    }
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final width = constraints.maxWidth;
+    final (labelCell, controlCell) = _cells(width);
+    final label = _label, control = _control;
+    var height = control.getDryLayout(controlCell).height;
+    if (label != null) {
+      final labelHeight = label.getDryLayout(labelCell).height;
+      final (labelTop, controlTop) = _tops(
+        label.getDryBaseline(labelCell, TextBaseline.alphabetic),
+        control.getDryBaseline(controlCell, TextBaseline.alphabetic),
+      );
+      height = math.max(labelTop + labelHeight, controlTop + height);
+    }
+    return constraints.constrain(Size(width, height));
+  }
+
+  // The 24 columns are shares of the available width.
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final label = _label;
+    final control = _control.getMaxIntrinsicWidth(double.infinity);
+    return math.max(
+      label == null || _columns.$1 <= 0
+          ? 0
+          : label.getMaxIntrinsicWidth(double.infinity) / _columns.$1,
+      _columns.$2 <= 0 ? 0 : control / _columns.$2,
+    );
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      width.isFinite ? getDryLayout(BoxConstraints(maxWidth: width)).height : 0;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 @immutable

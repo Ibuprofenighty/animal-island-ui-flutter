@@ -98,10 +98,11 @@ class _CandleToolbar extends StatelessWidget {
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
                             onTap: () => setAll(!advanced),
-                            child: Text(
+                            child: CssLabel.text(
                               strings.chartAdvancedMode,
                               style: const TextStyle(
                                 fontSize: 13,
+                                height: kTextHeightNone,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -181,9 +182,9 @@ class _DrawingControls extends StatelessWidget {
             child: Text(strings.chartUndoTrendLine),
           ),
           if (editing)
-            Text(
+            CssLabel.text(
               strings.chartDrawingHint,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12, height: kTextHeightNone),
             ),
         ],
       ),

@@ -46,7 +46,7 @@ class _TitleStoryState extends State<TitleStory> {
       const SizedBox(height: 16),
       Text(
         text,
-        strutStyle: galleryCssLine(12, 16),
+        strutStyle: galleryTextLine(text, 12),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,

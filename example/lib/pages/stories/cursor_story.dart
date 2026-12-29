@@ -5,13 +5,23 @@ import '../../shared/story.dart';
 import '../../shared/palette.dart';
 import '../../shared/theme.dart';
 
+/// Chrome's control font on Windows: Arial, here the metric-compatible Arimo.
+const GalleryFontMetrics _controlMetrics = (ascent: .905, descent: .212);
+
+/// The line of an empty native text field, also under a CJK placeholder.
+final _controlLine = galleryNormalLine(
+  13.333333,
+  font: _controlMetrics,
+  fallback: null,
+);
+
 class CursorStory extends StatelessWidget {
   const CursorStory({super.key});
   Widget box(Widget child) => StoryDemoBox(
     dashed: true,
     padding: const EdgeInsets.all(25),
     child: DefaultTextStyle.merge(
-      style: const TextStyle(fontSize: 16, height: 25 / 16),
+      style: const TextStyle(fontSize: 16, height: kTextHeightNone),
       child: child,
     ),
   );
@@ -54,6 +64,7 @@ class CursorStory extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.visible,
+            strutStyle: galleryNormalLine(13.333333, font: _controlMetrics),
           ),
         ),
       );
@@ -84,6 +95,7 @@ class CursorStory extends StatelessWidget {
             const TextSpan(text: ' 保留子控件的 pointer / text / not-allowed 语义。'),
           ],
         ),
+        strutStyle: galleryNormalLine(14),
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -184,19 +196,23 @@ class CursorStory extends StatelessWidget {
                         height: 15 / 13.333333,
                         color: IslandTokens.light.ink,
                       ),
-                      strutStyle: galleryLine(15, 12),
+                      strutStyle: _controlLine,
                       decoration: InputDecoration(
                         constraints: const BoxConstraints.tightFor(height: 27),
-                        hintText: '输入框 (text)',
+                        hint: StoryText(
+                          '输入框 (text)',
+                          strutStyle: _controlLine,
+                          style: TextStyle(
+                            fontFamily: 'IslandGalleryControls',
+                            fontFamilyFallback: galleryCjkFallback,
+                            fontSize: 13.333333,
+                            height: kTextHeightNone,
+                            color: IslandTokens.light.muted,
+                          ),
+                        ),
                         isDense: true,
                         isCollapsed: false,
                         visualDensity: VisualDensity.standard,
-                        hintStyle: TextStyle(
-                          fontFamily: 'IslandGalleryControls',
-                          fontFamilyFallback: galleryCjkFallback,
-                          fontSize: 13.333333,
-                          color: IslandTokens.light.muted,
-                        ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
@@ -204,18 +220,21 @@ class CursorStory extends StatelessWidget {
                         filled: true,
                         fillColor: GalleryPalette.nativeInputFill,
                         border: const OutlineInputBorder(
+                          gapPadding: 0,
                           borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(
                             color: GalleryPalette.nativeControlBorder,
                           ),
                         ),
                         enabledBorder: const OutlineInputBorder(
+                          gapPadding: 0,
                           borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(
                             color: GalleryPalette.nativeControlBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
+                          gapPadding: 0,
                           borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(
                             color: IslandTokens.light.focus,

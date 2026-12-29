@@ -63,7 +63,10 @@ class IslandBadge extends StatelessWidget {
               height: 1,
               leadingDistribution: TextLeadingDistribution.even,
             ),
-            child: child!,
+            // A text in a size of its own is a line of that size.
+            child: child is Text
+                ? CssLabel(style: (child! as Text).style, child: child!)
+                : child!,
           ),
           if (badge != null)
             Positioned(

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:animal_island_ui/src/foundation/recipes/chart.dart';
+import 'package:animal_island_ui/src/internal/css_line_box.dart';
 import 'package:animal_island_ui/src/internal/focus_outline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -502,7 +503,7 @@ void main() {
       await t.pumpAndSettle();
       final rows = t.widget<Table>(find.byType(Table)).children;
       String cell(int row, int column) =>
-          ((rows[row].children[column] as Padding).child! as Text).data!;
+          ((rows[row].children[column] as Padding).child! as CssLabel).text!;
       expect(
         [for (var i = 0; i < 4; i++) cell(0, i)],
         ['系列', '项目', '数值', '成交量'],
@@ -801,7 +802,7 @@ void main() {
       await t.pumpAndSettle();
       final rows = t.widget<Table>(find.byType(Table)).children;
       String cell(int row, int column) =>
-          ((rows[row].children[column] as Padding).child! as Text).data!;
+          ((rows[row].children[column] as Padding).child! as CssLabel).text!;
       expect([cell(0, 3), cell(0, 4)], ['成交量', 'MA5']);
       expect([cell(4, 4), cell(5, 4), cell(6, 4)], ['—', '12.6', '14.4']);
     });

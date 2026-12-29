@@ -195,7 +195,10 @@ class _SwitchStoryState extends State<SwitchStory> {
       const StoryLabel('基础用法', strutStyle: storyCaptionStrut),
       storyRow([
         control(0),
-        Text(values[0] ? 'ON' : 'OFF', style: const TextStyle(fontSize: 13)),
+        StoryText(
+          values[0] ? 'ON' : 'OFF',
+          style: const TextStyle(fontSize: 13, height: kTextHeightNone),
+        ),
       ], align: WrapCrossAlignment.center),
       const StoryLabel('checkedChildren / unCheckedChildren 自定义文案'),
       storyRow([

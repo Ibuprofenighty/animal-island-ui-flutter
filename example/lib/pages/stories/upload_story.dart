@@ -231,9 +231,10 @@ class _UploadStoryState extends State<UploadStory> {
                     color: IslandTokens.light.paper,
                     borderRadius: BorderRadius.circular(50),
                   ),
-                  child: const Text(
+                  child: Text(
                     '点击上传头像',
-                    style: TextStyle(
+                    strutStyle: galleryTextLine('点击上传头像', 13),
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: GalleryPalette.demoStrongInk,
@@ -438,7 +439,7 @@ class _UploadProgressDemo extends StatelessWidget {
       children: [
         Text(
           '新增示例：两种上传进度',
-          strutStyle: galleryLine(27, 20),
+          strutStyle: galleryNormalLine(18),
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,

@@ -172,7 +172,9 @@ void main() {
       expect(
         t.getRect(cell('2026-03-01')).topLeft,
         t
-            .getRect(find.bySemanticsLabel(RegExp(r'^\d+ 日，\d{4}-\d{2}-\d{2}')).first)
+            .getRect(
+              find.bySemanticsLabel(RegExp(r'^\d+ 日，\d{4}-\d{2}-\d{2}')).first,
+            )
             .topLeft,
       );
     });

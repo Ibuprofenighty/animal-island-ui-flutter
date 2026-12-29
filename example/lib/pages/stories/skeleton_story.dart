@@ -29,7 +29,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
       children: [
         Text(
           label,
-          strutStyle: galleryCssLine(13, 18),
+          strutStyle: galleryTextLine(label, 13),
           style: TextStyle(
             fontSize: 13,
             height: 18 / 13,
@@ -57,10 +57,11 @@ class _SkeletonStoryState extends State<SkeletonStory> {
             onChanged: (v) => setState(() => loading = v),
           ),
           const SizedBox(width: 12),
-          Text(
+          StoryText(
             loading ? '加载中' : '已加载',
             style: const TextStyle(
               fontSize: 13,
+              height: kTextHeightNone,
               color: GalleryPalette.storyInk,
             ),
           ),
@@ -120,10 +121,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
           ),
         ],
       ),
-      const StoryLabel(
-        'Skeleton.Button / Skeleton.Input / Skeleton.Avatar',
-        lineHeight: 20 / 14,
-      ),
+      const StoryLabel('Skeleton.Button / Skeleton.Input / Skeleton.Avatar'),
       // Reference row: flex, gap 32, alignItems center.
       Wrap(
         spacing: 32,
@@ -185,7 +183,7 @@ class _SkeletonStoryState extends State<SkeletonStory> {
           ),
           child: Text(
             '内容已加载，骨架屏自动隐藏',
-            strutStyle: galleryLine(25, 18),
+            strutStyle: galleryNormalLine(16),
             style: TextStyle(
               fontSize: 16,
               height: 25 / 16,

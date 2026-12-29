@@ -177,9 +177,7 @@ class _TabsStoryState extends State<TabsStory> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       caption,
-                      strutStyle: caption.contains('默认')
-                          ? galleryNormalLine(12)
-                          : galleryCssLine(12, 16),
+                      strutStyle: galleryTextLine(caption, 12),
                       style: TextStyle(
                         fontSize: 12,
                         color: IslandTokens.light.muted,

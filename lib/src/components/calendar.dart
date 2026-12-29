@@ -804,7 +804,7 @@ class _IslandCalendarState extends State<IslandCalendar> {
               child: Text(monthTitle, style: monthTitleStyle),
             ),
           ),
-          trailing(todayAction(Text(strings.today))),
+          trailing(todayAction(CssLabel.text(strings.today))),
         ],
       );
     }
@@ -883,59 +883,61 @@ class _IslandCalendarState extends State<IslandCalendar> {
     required List<List<IslandCalendarEvent>> covering,
     required double scale,
     required Duration duration,
-  }) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SizedBox(
-        height: _baseHeader * scale,
-        child: Row(
-          children: [
-            for (final name in IslandLocalizations.of(
-              context,
-            ).weekdaysFromSunday)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.48,
-                      color: IslandTokens.light.muted,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      for (var week = 0; week < _cells ~/ _cols; week++)
+  }) {
+    // Reference `.weekCell` has `line-height: normal`.
+    final weekdayStyle = TextStyle(
+      fontSize: 12,
+      height: kTextHeightNone,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.48,
+      color: IslandTokens.light.muted,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         SizedBox(
-          height: _baseCell * scale,
+          height: _baseHeader * scale,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var column = 0; column < _cols; column++)
+              for (final name in IslandLocalizations.of(
+                context,
+              ).weekdaysFromSunday)
                 Expanded(
-                  child: _cell(
-                    index: week * _cols + column,
-                    date: _cellDate(grid, week * _cols + column),
-                    outside:
-                        _cellDate(grid, week * _cols + column).month !=
-                        month.month,
-                    today: today,
-                    selected: selectedIndex == week * _cols + column,
-                    extra: layout.overflow[week * _cols + column],
-                    covering: covering[week * _cols + column],
-                    scale: scale,
-                    duration: duration,
+                  child: Center(
+                    child: CssLabel.text(name, style: weekdayStyle),
                   ),
                 ),
             ],
           ),
         ),
-    ],
-  );
+        for (var week = 0; week < _cells ~/ _cols; week++)
+          SizedBox(
+            height: _baseCell * scale,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var column = 0; column < _cols; column++)
+                  Expanded(
+                    child: _cell(
+                      index: week * _cols + column,
+                      date: _cellDate(grid, week * _cols + column),
+                      outside:
+                          _cellDate(grid, week * _cols + column).month !=
+                          month.month,
+                      today: today,
+                      selected: selectedIndex == week * _cols + column,
+                      extra: layout.overflow[week * _cols + column],
+                      covering: covering[week * _cols + column],
+                      scale: scale,
+                      duration: duration,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _cell({
     required int index,
@@ -977,6 +979,23 @@ class _IslandCalendarState extends State<IslandCalendar> {
             ? FontWeight.w400
             : FontWeight.w500;
         final number = _baseNumber * scale;
+        // Reference `.dayNumber`: 13px in a line as tall as the disc. Merged,
+        // so the digits keep the ambient font family.
+        final numberStyle = DefaultTextStyle.of(context).style.merge(
+          TextStyle(
+            fontSize: 13,
+            height: number / MediaQuery.textScalerOf(context).scale(13),
+            leadingDistribution: TextLeadingDistribution.even,
+            fontWeight: weight,
+            color: ink,
+          ),
+        );
+        final moreStyle = TextStyle(
+          fontSize: 10,
+          height: 1.5,
+          fontWeight: FontWeight.w700,
+          color: IslandTokens.light.link,
+        );
         return AnimatedContainer(
           duration: duration,
           curve: _curve,
@@ -1022,16 +1041,16 @@ class _IslandCalendarState extends State<IslandCalendar> {
                             )
                           : null,
                     ),
-                    child: AnimatedDefaultTextStyle(
-                      duration: duration,
-                      curve: _curve,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1,
-                        fontWeight: weight,
-                        color: ink,
+                    // The reference ring is an inset shadow: it takes no
+                    // space from the digit's line.
+                    child: OverflowBox(
+                      maxHeight: double.infinity,
+                      child: AnimatedDefaultTextStyle(
+                        duration: duration,
+                        curve: _curve,
+                        style: numberStyle,
+                        child: CssLabel.text('${date.day}', softWrap: false),
                       ),
-                      child: Text('${date.day}', softWrap: false),
                     ),
                   ),
                 ),
@@ -1046,16 +1065,11 @@ class _IslandCalendarState extends State<IslandCalendar> {
                       color: CalendarColors.accentSoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
+                    child: CssLabel.text(
                       '+$extra',
                       textAlign: TextAlign.center,
                       softWrap: false,
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.5,
-                        fontWeight: FontWeight.w700,
-                        color: IslandTokens.light.link,
-                      ),
+                      style: moreStyle,
                     ),
                   ),
               ],
@@ -1080,6 +1094,7 @@ class _IslandCalendarState extends State<IslandCalendar> {
     };
     final radius = BorderRadius.circular(span > 1 ? 6 : 10);
     final height = _baseBar * scale;
+    final fontSize = _baseEventFont * scale;
     final centre =
         (_baseHeader +
             week * _baseCell +
@@ -1118,13 +1133,20 @@ class _IslandCalendarState extends State<IslandCalendar> {
                 ),
                 borderRadius: radius,
               ),
+              // Reference `.event { line-height: <bar height> }`: the line
+              // starts inside the 1px border and overflows it at the bottom.
               child: OverflowBox(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: AlignmentDirectional.topStart,
                 maxWidth: double.infinity,
+                minHeight: 0,
+                maxHeight: double.infinity,
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
-                    fontSize: _baseEventFont * scale,
-                    height: 1,
+                    fontSize: fontSize,
+                    height:
+                        height /
+                        MediaQuery.textScalerOf(context).scale(fontSize),
+                    leadingDistribution: TextLeadingDistribution.even,
                     fontWeight: FontWeight.w600,
                     color: colors.ink,
                   ),
@@ -1132,7 +1154,7 @@ class _IslandCalendarState extends State<IslandCalendar> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (time) ...[
-                        Text(
+                        CssLabel.text(
                           formatDateTokens(event.start, 'HH:mm'),
                           softWrap: false,
                           style: const TextStyle(
@@ -1142,7 +1164,8 @@ class _IslandCalendarState extends State<IslandCalendar> {
                         ),
                         const SizedBox(width: 4),
                       ],
-                      if (event != null) Text(event.title, softWrap: false),
+                      if (event != null)
+                        CssLabel.text(event.title, softWrap: false),
                     ],
                   ),
                 ),

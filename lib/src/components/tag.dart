@@ -12,6 +12,7 @@ import '../internal/light_surface_scope.dart';
 import '../internal/focus_outline.dart';
 import '../internal/surface_motion.dart';
 import '../foundation/dashed_border.dart';
+import '../internal/fade.dart';
 
 enum IslandTagVariant { solid, outlined, soft, dashed }
 
@@ -78,7 +79,7 @@ class IslandTag extends StatelessWidget {
       IslandSize.large => (40.0, 16.0, 16.0),
     };
     const shape = StadiumBorder();
-    Widget visual(Set<WidgetState> states) => Opacity(
+    Widget visual(Set<WidgetState> states) => Fade(
       opacity: disabled ? .5 : 1,
       child: TweenAnimationBuilder<Matrix4>(
         tween: Matrix4Tween(

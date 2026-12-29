@@ -5,6 +5,20 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 
 import '../../shared/story.dart';
 import '../../shared/palette.dart';
+import '../../shared/theme.dart';
+
+/// The line of the 12px `fontFamily: 'monospace'` text. Chrome on a
+/// Chinese Windows draws it in NSimSun: ascent 220, descent 36 and line gap
+/// 36 of 256 units per em. `line-height: normal` is the three, each rounded
+/// (10 + 2 + 2), with half of the gap above the ascent.
+final _monospaceLine = () {
+  int px(int units) => (12 * units / 256).round();
+  final ascent = px(220), descent = px(36), gap = px(36);
+  return galleryLine(
+    (ascent + descent + gap).toDouble(),
+    (ascent + gap ~/ 2).toDouble(),
+  );
+}();
 
 class FormStory extends StatefulWidget {
   const FormStory({super.key});
@@ -316,6 +330,7 @@ class _FormStoryState extends State<FormStory> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'liveValues: ${json(live)}',
+                strutStyle: _monospaceLine,
                 // Reference `fontFamily: 'monospace'` at 12px renders at
                 // 13/16 (measured 82px for `liveValues: {}`), as StoryLabel code.
                 style: const TextStyle(

@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 
+import '../internal/css_line_box.dart';
 import '../internal/content_scope.dart';
 import '../foundation/theme.dart';
 import '../internal/number_plate.dart';
@@ -304,21 +305,22 @@ class _IslandCountdownState extends State<IslandCountdown>
                 ),
               )
             else
-              Transform.translate(
-                offset: Offset(
-                  0,
-                  parts[index].$2.contains(RegExp('[:：]')) ? -font * .08 : 0,
-                ),
-                // Reference `.colon` keeps 900 at the digit size; other
-                // literals are `.sep` at weight 700 and the body size.
-                child: Text(
-                  parts[index].$2,
-                  style: parts[index].$2.contains(RegExp('[:：]'))
-                      ? digitStyle
-                      : digitStyle.copyWith(
-                          fontSize: bodyFont,
-                          fontWeight: FontWeight.w700,
-                        ),
+            // Reference `.colon` keeps 900 at the digit size and is raised
+            // by `top: -0.08em`; other literals are `.sep` at weight 700
+            // and the body size. Both have `line-height: normal`.
+            if (parts[index].$2.contains(RegExp('[:：]')))
+              CssLabel.text(
+                parts[index].$2,
+                top: MediaQuery.textScalerOf(context).scale(font) * -.08,
+                style: digitStyle.copyWith(height: kTextHeightNone),
+              )
+            else
+              CssLabel.text(
+                parts[index].$2,
+                style: digitStyle.copyWith(
+                  fontSize: bodyFont,
+                  height: kTextHeightNone,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
           ],
@@ -379,9 +381,10 @@ class _IslandCountdownState extends State<IslandCountdown>
                   textStyle: TextStyle(
                     color: IslandTokens.light.muted,
                     fontSize: bodyFont,
+                    height: kTextHeightNone,
                     fontWeight: FontWeight.w600,
                   ),
-                  child: widget.prefix!,
+                  child: CssLabel(child: widget.prefix!),
                 ),
               group,
             ],

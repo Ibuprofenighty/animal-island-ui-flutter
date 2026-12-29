@@ -72,9 +72,7 @@ Finder marker(String kind) => switch (kind) {
   ),
   'pagination' => find.byWidgetPredicate(
     (w) =>
-        w is Semantics &&
-        w.container == true &&
-        w.properties.label == '选择每页条数',
+        w is Semantics && w.container == true && w.properties.label == '选择每页条数',
   ),
   _ =>
     find

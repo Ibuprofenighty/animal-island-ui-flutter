@@ -16,6 +16,7 @@ import '../foundation/pagination_value.dart';
 import '../internal/action_surface.dart';
 import '../internal/anchored_panel.dart';
 import '../internal/picker_trigger.dart';
+import '../internal/fade.dart';
 
 const _sizeLabelStyle = TextStyle(
   fontSize: 13,
@@ -199,6 +200,7 @@ class _IslandPaginationState extends State<IslandPagination> {
     // Reference `.jumper`: 13px / 500 (colour is the contrast-safe muted role).
     final jumperText = TextStyle(
       fontSize: 13,
+      height: kTextHeightNone,
       fontWeight: FontWeight.w500,
       color: tokens.muted,
     );
@@ -240,9 +242,13 @@ class _IslandPaginationState extends State<IslandPagination> {
                 width: 24,
                 height: 32,
                 child: Center(
-                  child: Text(
+                  // Reference `.ellipsis`: the 14px of `.pagination` with
+                  // `line-height: normal`.
+                  child: CssLabel.text(
                     '···',
                     style: TextStyle(
+                      fontSize: 14,
+                      height: kTextHeightNone,
                       color: tokens.muted,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1,
@@ -288,7 +294,7 @@ class _IslandPaginationState extends State<IslandPagination> {
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
-              Text(strings.jumpTo, style: jumperText),
+              CssLabel.text(strings.jumpTo, style: jumperText),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
                 child: IntrinsicWidth(
@@ -340,7 +346,7 @@ class _IslandPaginationState extends State<IslandPagination> {
                   ),
                 ),
               ),
-              Text(strings.pageSuffix, style: jumperText),
+              CssLabel.text(strings.pageSuffix, style: jumperText),
             ],
           ),
         ),
@@ -348,7 +354,7 @@ class _IslandPaginationState extends State<IslandPagination> {
     return Semantics(
       container: true,
       label: widget.semanticLabel ?? strings.pagination,
-      child: Opacity(
+      child: Fade(
         opacity: widget.disabled ? .6 : 1,
         child: _PaginationLine(
           direction: Directionality.of(context),
@@ -646,10 +652,11 @@ class _IslandPaginationState extends State<IslandPagination> {
                               : null,
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Center(
-                            child: Text(
+                            child: CssLabel.text(
                               strings.perPage(size),
                               style: TextStyle(
                                 fontSize: 13,
+                                height: kTextHeightNone,
                                 color: PaginationColors.text,
                                 fontWeight:
                                     highlighted || size == current.pageSize

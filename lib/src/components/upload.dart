@@ -16,6 +16,7 @@ import '../internal/owned_route.dart';
 import '../internal/wave.dart';
 import '../foundation/size.dart';
 import 'progress.dart';
+import '../internal/fade.dart';
 part 'upload_types.dart';
 
 /// Icon ink on the fixed light upload surfaces. The page's own icon colour
@@ -669,7 +670,7 @@ class _IslandUploadState extends State<IslandUpload> {
           if (mounted) setState(() => dragging = active);
         },
       );
-    return Opacity(
+    return Fade(
       opacity: widget.disabled ? .55 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,11 +850,12 @@ class _IslandUploadState extends State<IslandUpload> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        CssLabel.text(
                           file.name,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 13,
+                            height: kTextHeightNone,
                             fontWeight: FontWeight.w600,
                             color: UploadColors.fileName,
                           ),
@@ -873,10 +875,11 @@ class _IslandUploadState extends State<IslandUpload> {
                   // Reference: the size shows only when the file has one.
                   if (file.size case final bytes?) ...[
                     const SizedBox(width: 8),
-                    Text(
+                    CssLabel.text(
                       size(bytes),
                       style: TextStyle(
                         fontSize: 11,
+                        height: kTextHeightNone,
                         color:
                             progress?.type ==
                                 IslandUploadProgressType.background
@@ -1033,10 +1036,11 @@ class _IslandUploadState extends State<IslandUpload> {
       return progress.type == IslandUploadProgressType.background &&
               progress.showInfo
           ? ExcludeSemantics(
-              child: Text(
+              child: CssLabel.text(
                 '${percentOf(file)}%',
                 style: const TextStyle(
                   fontSize: 11,
+                  height: kTextHeightNone,
                   fontWeight: FontWeight.w700,
                   color: UploadColors.backgroundPercent,
                   fontFeatures: _figures,
@@ -1059,10 +1063,11 @@ class _IslandUploadState extends State<IslandUpload> {
               spacing: 4,
               children: [
                 const _UploadSpinner(),
-                Text(
+                CssLabel.text(
                   '${percentOf(file)}%',
                   style: TextStyle(
                     fontSize: 11,
+                    height: kTextHeightNone,
                     fontWeight: FontWeight.w700,
                     color: IslandTokens.light.link,
                   ),
@@ -1142,10 +1147,11 @@ class _IslandUploadState extends State<IslandUpload> {
                     children: [
                       if (progress.showInfo) ...[
                         ExcludeSemantics(
-                          child: Text(
+                          child: CssLabel.text(
                             '${percentOf(file)}%',
                             style: const TextStyle(
                               fontSize: 11,
+                              height: kTextHeightNone,
                               fontWeight: FontWeight.w700,
                               color: UploadColors.cardPercent,
                               fontFeatures: _figures,

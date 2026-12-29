@@ -1,4 +1,5 @@
 import 'package:animal_island_ui/animal_island_ui.dart';
+import 'package:animal_island_ui/src/internal/css_line_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,7 +106,12 @@ void main() {
       expect(widget.color, peach);
       expect(widget.wave, isTrue);
       expect(widget.size, IslandSize.small);
-      expect(t.getRect(bar).top - t.getRect(text('海岛游记.png')).bottom, 6);
+      // From the CSS line box of the name, not the glyph paragraph set in it.
+      final nameLine = find.ancestor(
+        of: text('海岛游记.png'),
+        matching: find.byType(CssLabel),
+      );
+      expect(t.getRect(bar).top - t.getRect(nameLine).bottom, 6);
       final node = t.getSemantics(bar);
       expect(node.label, name);
       expect(node.value, '46%');

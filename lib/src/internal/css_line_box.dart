@@ -166,6 +166,43 @@ double cssFirstBaseline(BuildContext context, TextStyle style) {
   return ascent + ((line - ascent - descent) / 2).floorToDouble();
 }
 
+/// The strut and vertical padding that put the line of a text field where
+/// Blink puts it in an `<input>` of [height]: the editor inside it has
+/// `line-height: normal` whatever the input sets, is centred, and gives its
+/// baseline to the placeholder, so both take the ascent and descent of the
+/// primary font. [style] is fully resolved; its `height` multiplier only
+/// sizes the line here. Taken without text scaling, which makes the field
+/// grow by its line.
+({StrutStyle strut, double top, double bottom}) cssFieldLine(
+  BuildContext context,
+  TextStyle style,
+  double height,
+) {
+  final strut = StrutStyle.fromTextStyle(
+    style,
+    leadingDistribution: TextLeadingDistribution.even,
+    forceStrutHeight: true,
+  );
+  TextPainter painter(TextStyle style, StrutStyle? strut) => TextPainter(
+    text: TextSpan(text: '0', style: style),
+    strutStyle: strut,
+    textDirection: Directionality.of(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
+  final natural = painter(style.copyWith(height: kTextHeightNone), null);
+  final metrics = natural.computeLineMetrics().first;
+  natural.dispose();
+  final field = painter(style, strut);
+  final first = field.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  final box = field.height;
+  field.dispose();
+  final ascent = metrics.ascent.roundToDouble();
+  final descent = metrics.descent.roundToDouble();
+  final baseline = (height - ascent - descent) / 2 + ascent;
+  final top = math.max(0.0, baseline - first);
+  return (strut: strut, top: top, bottom: math.max(0.0, height - top - box));
+}
+
 /// Places library-owned text so that its first baseline is [baseline] below
 /// the top of its own box, as [cssFirstBaseline] gives it. Flutter takes the
 /// baseline from the fonts of the line, so a line of fallback (CJK) glyphs
@@ -480,11 +517,16 @@ class _RenderCssLineHeightText extends RenderShiftedBox {
   }
 }
 
-/// How far the top of [box] is below the top of the view when no ancestor
-/// transform is applied. A browser rasterises text where layout puts it and
-/// moves the result with a `transform`, so text is set on a whole pixel of
-/// its layout position and keeps its place in a box that is being moved.
-double _layoutTop(RenderBox box) {
+/// Where layout puts the top left corner of [box] in the view when no
+/// ancestor `transform` is applied. A browser rasterises text where layout
+/// puts it and moves the result with a `transform`, so text is set on a
+/// whole pixel of this position and keeps its place in a box that is being
+/// moved.
+///
+/// The position is read when the box is painted. A box behind a repaint
+/// boundary that an ancestor moves by a fraction of a pixel keeps the
+/// correction of its last paint until it is painted again.
+Offset layoutOrigin(RenderBox box) {
   final chain = <RenderObject>[box];
   for (
     var parent = box.parent;
@@ -498,7 +540,7 @@ double _layoutTop(RenderBox box) {
     if (chain[i] is RenderTransform) continue;
     chain[i].applyPaintTransform(chain[i - 1], transform);
   }
-  return MatrixUtils.transformPoint(transform, Offset.zero).dy;
+  return MatrixUtils.transformPoint(transform, Offset.zero);
 }
 
 /// A component label set as Blink sets one line of the ambient text style,
@@ -519,11 +561,39 @@ double _layoutTop(RenderBox box) {
 /// a quarter of the font size, which is text in a style of its own. A child
 /// of several lines keeps its height and only moves.
 class CssLabel extends StatelessWidget {
-  const CssLabel({super.key, this.style, required this.child});
+  const CssLabel({super.key, this.style, required this.child})
+    : text = null,
+      top = 0;
+
+  /// A label the component owns: [text] in [style] on the ambient one.
+  CssLabel.text(
+    String this.text, {
+    super.key,
+    this.style,
+    this.top = 0,
+    bool? softWrap,
+    TextAlign? textAlign,
+    TextOverflow? overflow,
+  }) : child = Text(
+         text,
+         style: style,
+         softWrap: softWrap,
+         textAlign: textAlign,
+         overflow: overflow,
+       );
 
   /// What [child] sets on top of the ambient text style, when it is a text
   /// with a style of its own.
   final TextStyle? style;
+
+  /// The string [child] draws, when the component owns it. A
+  /// `line-height: normal` box is then exact ([cssNormalLine]); without it
+  /// the descent is taken from the paragraph's height, a whole pixel that is
+  /// at some sizes 1px more.
+  final String? text;
+
+  /// `top` of a `position: relative` label: moves the text, not its box.
+  final double top;
   final Widget child;
   @override
   Widget build(BuildContext context) {
@@ -542,13 +612,17 @@ class CssLabel extends StatelessWidget {
     )..layout();
     final strut = painter.computeLineMetrics().first;
     painter.dispose();
+    final normal = explicit || text == null || text!.isEmpty
+        ? null
+        : cssNormalLine(context, text!, style);
     return _CssLabelBox(
-      line: explicit ? cssLineHeight(context, style) : null,
-      baseline: explicit ? cssFirstBaseline(context, style) : null,
+      line: explicit ? cssLineHeight(context, style) : normal?.height,
+      baseline: explicit ? cssFirstBaseline(context, style) : normal?.baseline,
       ascent: strut.ascent.roundToDouble(),
       descent: strut.descent.roundToDouble(),
       reach: MediaQuery.textScalerOf(context).scale(style.fontSize!) / 4,
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      top: top,
       child: child,
     );
   }
@@ -562,10 +636,12 @@ class _CssLabelBox extends SingleChildRenderObjectWidget {
     required this.descent,
     required this.reach,
     required this.pixelRatio,
+    required this.top,
     required Widget super.child,
   });
 
-  /// The explicit line and its first baseline; null for `normal`.
+  /// The line and its first baseline where they are known; null for a
+  /// `normal` line of an unknown text.
   final double? line;
   final double? baseline;
 
@@ -574,32 +650,31 @@ class _CssLabelBox extends SingleChildRenderObjectWidget {
   final double descent;
   final double reach;
   final double pixelRatio;
+  final double top;
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderCssLabel(line, baseline, ascent, descent, reach, pixelRatio);
+  RenderObject createRenderObject(BuildContext context) => _RenderCssLabel((
+    line,
+    baseline,
+    ascent,
+    descent,
+    reach,
+    top,
+  ), pixelRatio);
   @override
   void updateRenderObject(
     BuildContext context,
     covariant RenderObject renderObject,
   ) => (renderObject as _RenderCssLabel)
-    ..metrics = (line, baseline, ascent, descent, reach)
+    ..metrics = (line, baseline, ascent, descent, reach, top)
     ..pixelRatio = pixelRatio;
 }
 
 class _RenderCssLabel extends RenderShiftedBox {
-  _RenderCssLabel(
-    double? line,
-    double? baseline,
-    double ascent,
-    double descent,
-    double reach,
-    this._pixelRatio,
-  ) : _metrics = (line, baseline, ascent, descent, reach),
-      super(null);
+  _RenderCssLabel(this._metrics, this._pixelRatio) : super(null);
 
-  /// Line, baseline, primary ascent, primary descent and reach.
-  (double?, double?, double, double, double) _metrics;
-  set metrics((double?, double?, double, double, double) value) {
+  /// Line, baseline, primary ascent, primary descent, reach and top.
+  (double?, double?, double, double, double, double) _metrics;
+  set metrics((double?, double?, double, double, double, double) value) {
     if (_metrics == value) return;
     _metrics = value;
     markNeedsLayout();
@@ -624,8 +699,9 @@ class _RenderCssLabel extends RenderShiftedBox {
     Size size,
     double? first,
   ) {
-    final (explicitLine, explicitBaseline, ascent, descent, reach) = _metrics;
-    if (first == null) return (constraints.constrain(size), 0, null);
+    final (explicitLine, explicitBaseline, ascent, descent, reach, top) =
+        _metrics;
+    if (first == null) return (constraints.constrain(size), top, null);
     final double line, baseline;
     if (explicitLine != null) {
       line = explicitLine;
@@ -637,14 +713,22 @@ class _RenderCssLabel extends RenderShiftedBox {
     }
     final single = size.height <= math.max(line, ascent + descent) * 1.5;
     if ((baseline - first).abs() > reach || (explicitLine == null && !single)) {
-      return (constraints.constrain(size), 0, null);
+      return (constraints.constrain(size), top, null);
     }
     return (
       constraints.constrain(Size(size.width, single ? line : size.height)),
-      baseline - first,
-      baseline,
+      baseline - first + top,
+      baseline + top,
     );
   }
+
+  // The height is the CSS line, not the paragraph the child measures.
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
@@ -695,7 +779,7 @@ class _RenderCssLabel extends RenderShiftedBox {
       context.paintChild(child, offset + origin);
       return;
     }
-    final y = _layoutTop(this) + baseline;
+    final y = layoutOrigin(this).dy + baseline;
     final snap = (y * _pixelRatio).roundToDouble() / _pixelRatio - y;
     context.paintChild(
       child,

@@ -46,7 +46,7 @@ class _BackTopStoryState extends State<BackTopStory> {
     title: 'BackTop',
     tags: const ["返回顶部", "上箭头"],
     children: [
-      Text(
+      StoryText(
         '页面已自动滚动到底部，点击右下角的上箭头返回顶部。',
         style: TextStyle(
           fontSize: 14,
@@ -55,43 +55,51 @@ class _BackTopStoryState extends State<BackTopStory> {
         ),
       ),
       // Reference: the <code> chip flows inline with the sentence, which
-      // wraps after it as one paragraph.
-      Text.rich(
-        TextSpan(
-          children: [
-            WidgetSpan(
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: GalleryPalette.codeChip,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                // Reference <code>: monospace in the inherited #9f927d, which
-                // is 2.6:1 on the #f0e8d8 chip; deepened in hue to 4.5:1. Its
-                // 12px renders in the browser monospace at 13/16 (measured
-                // 119px text, 16px chip at 1440 and 375), as StoryLabel code.
-                child: Text(
-                  'visibilityHeight=400',
-                  style: TextStyle(
-                    fontSize: 12 * 13 / 16,
-                    fontFamily: IslandTheme.codeFontFamily,
-                    fontFamilyFallback: DefaultTextStyle.of(context)
-                        .style
-                        .fontFamilyFallback,
-                    color: GalleryPalette.backTopCodeInk,
+      // wraps after it as one paragraph. The chip does not grow the 22.4px
+      // line.
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 14 * 1.6),
+        child: Text.rich(
+          TextSpan(
+            children: [
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 2,
+                    horizontal: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: GalleryPalette.codeChip,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  // Reference <code>: monospace in the inherited #9f927d, which
+                  // is 2.6:1 on the #f0e8d8 chip; deepened in hue to 4.5:1. Its
+                  // 12px renders in the browser monospace at 13/16 (measured
+                  // 119px text, 16px chip at 1440 and 375), as StoryLabel code.
+                  child: Text(
+                    'visibilityHeight=400',
+                    style: TextStyle(
+                      fontSize: 12 * 13 / 16,
+                      fontFamily: IslandTheme.codeFontFamily,
+                      fontFamilyFallback: DefaultTextStyle.of(context)
+                          .style
+                          .fontFamilyFallback,
+                      color: GalleryPalette.backTopCodeInk,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const TextSpan(text: ' 意味着滚动超过 400px 后图标出现。'),
-          ],
-        ),
-        style: TextStyle(
-          fontSize: 14,
-          height: 1.6,
-          color: IslandTokens.light.muted,
+              const TextSpan(text: ' 意味着滚动超过 400px 后图标出现。'),
+            ],
+          ),
+          strutStyle: galleryCssLine(14, 14 * 1.6),
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.6,
+            color: IslandTokens.light.muted,
+          ),
         ),
       ),
       const SizedBox(height: 16),
@@ -110,10 +118,11 @@ class _BackTopStoryState extends State<BackTopStory> {
                   shape: BoxShape.circle,
                   color: GalleryPalette.backTopBubble,
                 ),
-                child: Text(
+                child: StoryText(
                   residents[i].$2[0].toUpperCase(),
                   style: const TextStyle(
                     fontSize: 20,
+                    height: kTextHeightNone,
                     fontWeight: FontWeight.w700,
                     color: GalleryPalette.storyInk,
                   ),
@@ -128,11 +137,11 @@ class _BackTopStoryState extends State<BackTopStory> {
                       spacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
+                        StoryText(
                           residents[i].$1,
-                          strutStyle: galleryNormalLine(15),
                           style: const TextStyle(
                             fontSize: 15,
+                            height: kTextHeightNone,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -145,11 +154,11 @@ class _BackTopStoryState extends State<BackTopStory> {
                             color: GalleryPalette.backTopChip,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
+                          child: StoryText(
                             '${residents[i].$3} · ${residents[i].$4}',
-                            strutStyle: galleryNormalLine(11),
                             style: const TextStyle(
                               fontSize: 11,
+                              height: kTextHeightNone,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -157,10 +166,12 @@ class _BackTopStoryState extends State<BackTopStory> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    StoryText(
                       residents[i].$5,
-                      strutStyle: galleryNormalLine(13),
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: kTextHeightNone,
+                      ),
                     ),
                   ],
                 ),

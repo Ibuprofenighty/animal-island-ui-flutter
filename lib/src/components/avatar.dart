@@ -97,7 +97,14 @@ class _IslandAvatarState extends State<IslandAvatar> {
                   widget.icon ??
                   (widget.child == null
                       ? null
-                      : CssLabel(child: widget.child!)) ??
+                      : CssLabel(
+                          // A text in a size of its own is a line of that
+                          // size.
+                          style: widget.child is Text
+                              ? (widget.child! as Text).style
+                              : null,
+                          child: widget.child!,
+                        )) ??
                   IslandIcon(IslandGlyph.user, size: (px * .5).roundToDouble()),
             ),
           ),

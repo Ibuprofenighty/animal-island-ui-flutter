@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'css_line_box.dart';
+
 /// A downward odometer transition; each digit owns only its visual interpolation.
 class RollingDigit extends StatefulWidget {
   const RollingDigit({super.key, required this.digit, required this.style});
@@ -58,8 +60,10 @@ class _RollingDigitState extends State<RollingDigit>
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
     final width = painter.width;
-    final height = painter.height;
     painter.dispose();
+    // Reference `.digitFace`: one line of `line-height: 1.2`.
+    final height = cssLineHeight(context, widget.style);
+    final baseline = cssFirstBaseline(context, widget.style);
     return SizedBox(
       width: width,
       height: height,
@@ -81,10 +85,13 @@ class _RollingDigitState extends State<RollingDigit>
                     left: 0,
                     right: 0,
                     height: height,
-                    child: Text(
-                      ((base + i) % 10).toString(),
-                      style: widget.style,
-                      textAlign: TextAlign.center,
+                    child: CssBaselineShift(
+                      baseline: baseline,
+                      child: Text(
+                        ((base + i) % 10).toString(),
+                        style: widget.style,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
               ],

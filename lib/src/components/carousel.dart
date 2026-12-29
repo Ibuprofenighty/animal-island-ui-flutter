@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../internal/css_line_box.dart';
 import '../internal/action_surface.dart';
 import '../internal/active_stack.dart';
 import '../internal/light_surface_scope.dart';
@@ -13,6 +14,7 @@ import '../internal/focus_outline.dart';
 import '../internal/surface_motion.dart';
 import '../foundation/localizations.dart';
 import '../foundation/recipes/carousel.dart';
+import '../internal/fade.dart';
 
 @immutable
 class IslandSlide<T extends Object> {
@@ -251,7 +253,7 @@ class _IslandCarouselState<T extends Object> extends State<IslandCarousel<T>> {
                     builder: (_, states) {
                       final disabled = states.contains(WidgetState.disabled),
                           hover = states.contains(WidgetState.hovered);
-                      return Opacity(
+                      return Fade(
                         opacity: disabled ? .4 : 1,
                         child: _ControlMotion(
                           lifted:
@@ -478,10 +480,12 @@ class _IslandCarouselState<T extends Object> extends State<IslandCarousel<T>> {
                                 ),
                                 child: Center(
                                   child: ExcludeSemantics(
-                                    child: Text(
+                                    // Reference `line-height: normal`.
+                                    child: CssLabel.text(
                                       paused ? strings.play : strings.pause,
                                       style: TextStyle(
                                         fontSize: 12,
+                                        height: kTextHeightNone,
                                         fontWeight: FontWeight.w700,
                                         color: Color.lerp(
                                           CarouselColors.controlInk,

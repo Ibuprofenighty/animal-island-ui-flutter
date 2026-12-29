@@ -77,7 +77,7 @@ class _OceanWaveDemoState extends State<_OceanWaveDemo> {
       children: [
         Text(
           '新增示例：海浪分割线',
-          strutStyle: galleryLine(27, 20),
+          strutStyle: galleryNormalLine(18),
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,

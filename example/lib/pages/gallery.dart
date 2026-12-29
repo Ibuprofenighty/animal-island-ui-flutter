@@ -11,6 +11,7 @@ import 'stories/skill_story.dart';
 import 'home.dart';
 import '../shared/palette.dart';
 import '../shared/static_paint.dart';
+import '../shared/story.dart';
 import '../shared/theme.dart';
 
 class GalleryPage extends StatefulWidget {
@@ -270,11 +271,17 @@ class _GalleryPageState extends State<GalleryPage>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  StoryText(
                     'Animal Island UI',
-                    style: TextStyle(
+                    strutStyle: galleryNormalLine(
+                      15,
+                      font: groboldMetrics,
+                      fallback: null,
+                    ),
+                    style: const TextStyle(
                       fontFamily: 'GROBOLD',
                       fontSize: 15,
+                      height: kTextHeightNone,
                       fontWeight: FontWeight.w700,
                       color: GalleryPalette.shellInk,
                     ),
@@ -607,7 +614,6 @@ class _GalleryMobileHeader extends StatelessWidget
   Widget build(BuildContext context) {
     final titleStyle = DefaultTextStyle.of(context).style.copyWith(
       fontSize: 15,
-      height: 22 / 15,
       fontWeight: FontWeight.w700,
       color: GalleryPalette.shellInk,
     );
@@ -646,10 +652,7 @@ class _GalleryMobileHeader extends StatelessWidget
                 Text(
                   title,
                   style: titleStyle,
-                  strutStyle: StrutStyle.fromTextStyle(
-                    titleStyle,
-                    forceStrutHeight: true,
-                  ),
+                  strutStyle: galleryTextLine(title, 15),
                 ),
                 _GalleryHeaderAction(
                   onPressed: onMenu,
@@ -856,7 +859,7 @@ class _MenuItemState extends State<_MenuItem> {
       child: Row(
         spacing: 8,
         children: [
-          Expanded(child: Text(widget.item.label)),
+          Expanded(child: StoryText(widget.item.label)),
           if (widget.item.isNew)
             _NewBadge(active: active, pulse: widget.badgePulse),
         ],
