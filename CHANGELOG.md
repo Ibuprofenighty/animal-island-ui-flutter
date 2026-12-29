@@ -9,7 +9,8 @@
 - **Sizes that changed, to the reference's:** text fields with CJK text are 32/40/48 tall (33/41/50); the Calendar 今天 button 28 (27); bordered Countdown and CountUp plates 39.2 (40); the bar of an Upload row 14 (16); an open chart data table 1px per row.
 - **Gallery:** no hand-entered baselines remain; lines are written as font size and line height and the baseline follows from the metrics of the font the reference uses. API table rows have the reference's height.
 - **No public API changed.**
-- **Still off, recorded in `docs/ACCEPTANCE.md`:** CodeBlock lines are 24px where the reference has 23.8px, which puts the Icon page's grid 1px low (213 lines; a hand-entered line hid this at 0.5.10); the Scrollbar and BackTop demos; a few single lines. A label behind a repaint boundary of the application keeps its pixel correction until it is painted again.
+- **CodeBlock:** code lines have the reference's 23.8px pitch (a block was 0.2px per line too tall, which put the Icon page's grid 1px low). Each line is its own paragraph; a selection still runs over several lines and is copied with the source's line breaks. With it, 4440 of 4604 measured lines are on the reference's row.
+- **Still off, recorded in `docs/ACCEPTANCE.md`:** the Scrollbar and BackTop demos; a few single lines. A label behind a repaint boundary of the application keeps its pixel correction until it is painted again.
 - **Not verified:** four pages were opened in a browser; the script build, reference 4.1.2, the Windows desktop build, phones, other browsers and the dark theme were not measured.
 
 ## 0.5.10 — component text on the reference's baseline (2026-12-28)

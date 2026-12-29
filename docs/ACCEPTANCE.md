@@ -116,14 +116,14 @@ Follow-up of the "still off" list of 0.5.10, measured the same way (`tool/measur
 
 | Lines | 0.5.10 at 0 | 0.5.11 at 0 |
 |---|---|---|
-| All counted, 4607 | 3494 | 4221 |
+| All counted, 4607 | 3494 | 4221 (4440 of 4604 in the later run with the CodeBlock lines, see below) |
 | The 19 chart routes and the chart overview, 2423 | 1797 | 2421 |
 | Calendar, 175 | 46 | 142 |
 | Countdown, 304 | 183 | 249 |
 | Time, 41 | 15 | 40 |
 | Skill, 78 | 56 | 74 |
 | Form, 46 | 37 | 46 |
-| Icon, 224 | 221 | 8 |
+| Icon, 224 | 221 | 8 (224 in the later run) |
 
 Every other route has all of its counted lines at 0, among them TimePicker, DatePicker, Background, Upload, Tooltip, Cursor, Skeleton, Badge, Carousel and CountUp.
 
@@ -133,15 +133,15 @@ Every other route has all of its counted lines at 0, among them TimePicker, Date
 - Form: a horizontal label shares the first baseline of its control, as `align-items: baseline` does; a control without text gives the bottom edge of its box (observed in Chrome with the reference's CSS). The label was placed by a fixed 8px.
 - Disabled-state opacity no longer keeps an enabled control behind a layer of its own. A label is set on a whole pixel of where it is; behind such a layer it was not painted again when layout moved the control by a fraction of a pixel.
 - Outer sizes that changed, each to the reference's: text fields with CJK or mixed text 32/40/48 (were 33/41/50); the Calendar 今天 button 28 (27); bordered Countdown and CountUp plates 39.2 at pixel ratio 1 (40); the Progress value no longer grows a bar (upload bar 14, was 16); an open chart data table is 1px taller per row (the row rule); the game Time block follows `line-height: normal` of its date; Upload file names, Pagination page-size options, the Countdown prefix and Carousel captions are `normal` lines instead of an inherited 1.5.
-- 238 lines went from 0 to another value: 213 on Icon, 15 on Countdown (digits animating while measured), 10 on Calendar (single day numbers at -1 next to others at 0 on the same row; not traced further).
+- **CodeBlock lines, fixed afterwards (2026-12-29).** The reference's code lines are 14px x 1.7 = 23.8px (23.796875 in Blink's 1/64px); one Flutter paragraph sets each of its lines on a whole 24px, so a block was 0.2px per line too tall and the Icon page's grid, under a three-line block, 1px low. Every code line is now a paragraph of its own in the same line box the labels use, so a block is its line count x 23.796875 tall and each baseline is on a whole pixel. The lines are one selection: dragging over several lines selects them, and the copied text has the line breaks of the source. Measured again against the build before it: 4440 of 4604 counted lines at 0 (4225 in that run for the build before), Icon 224 of 224, no route lost a comparable line (one line on Progress moved, under a code sample whose line count differs from the reference's; one animating Countdown digit). In three blocks compared by pixel row (Icon, Skill, CodeBlock pages) the bottoms of the code lines are on the reference's rows. A drag selection over five lines was looked at in the built-in browser. `test/code_block_selection_test.dart` covers the pitch, the block height and the copied text; both fail without the change. Tests that read the code through the former single text field now read the line paragraphs (`test/support/code_block_lines.dart`); no assertion was removed. Not checked: touch selection handles, a screen reader (each line is now a text node of its own).
+- 238 lines went from 0 to another value (in the first run, before the CodeBlock change): 213 on Icon, 15 on Countdown (digits animating while measured), 10 on Calendar (single day numbers at -1 next to others at 0 on the same row; not traced further).
 - Still off:
-  - **CodeBlock line pitch.** The reference's lines are 14px x 1.7 = 23.8px; a Flutter paragraph sets every line on a whole pixel, 24px. A block is 0.2px per line taller than the reference's. On the Icon page a four-line block sits above the icon grid, so the 213 lines under it are 1px low. At 0.5.10 a hand-entered caption line on that page hid this. Mixing 24px and 23px lines was tried and does not hold for lines with CJK text. Open.
   - Scrollbar and BackTop pages: the demo content differs from the reference's (line counts), so text sits 4 to 5px off there.
   - Tag "hot" (+1: an icon beside the text, aligned to the x-height in the reference), Switch "OFF" (-1), Rate "/ 10" (-1), single digits in Pagination and Table (-1, the glyph's top row is fainter than Chrome's), four lines on Skill, one each on Time, Progress, chart-gauge and chart-funnel.
   - A label behind a repaint boundary made by the application (a list item, for one) keeps the pixel correction of its last paint when layout moves it by a fraction of a pixel, until it is painted again. A check after every frame was written and withdrawn: it costs work on every frame and failed the existing guard that a settled chart is not measured.
 - One measured value: the Tooltip page's focus input is 195px wide. The reference `<input>` sets no width; this is the width Chrome gives a text input of the default `size` in that font, read from the reference page.
 - The Form page's `monospace` line and the Icon names use NSimSun and Consolas metrics: what Chrome resolves those CSS families to on the Chinese Windows system measured on. Another system resolves them differently.
-- Tests: `test/label_line_box_test.dart` (15 tests, Latin and CJK) covers the library lines, the form baseline and the label's intrinsic height; `test/chart_label_baseline_test.dart` the chart texts; `test/moved_label_test.dart` a button moved by a fraction of a pixel; `example/test/gallery_line_test.dart` the Gallery helpers. Each was run against the code without its fix and failed, except the Countdown prefix check, which was added afterwards. Existing tests whose premise changed: the plate border is asserted through the theme's device-pixel width; Upload gaps are measured from the line box; two finders accept the new opacity widget. No assertion was removed. Library 1150 and Gallery 401 tests pass.
+- Tests: `test/label_line_box_test.dart` (15 tests, Latin and CJK) covers the library lines, the form baseline and the label's intrinsic height; `test/chart_label_baseline_test.dart` the chart texts; `test/moved_label_test.dart` a button moved by a fraction of a pixel; `example/test/gallery_line_test.dart` the Gallery helpers. Each was run against the code without its fix and failed, except the Countdown prefix check, which was added afterwards. Existing tests whose premise changed: the plate border is asserted through the theme's device-pixel width; Upload gaps are measured from the line box; two finders accept the new opacity widget. No assertion was removed. Library 1151 and Gallery 401 tests pass.
 - Review: the whole change was read by an independent reviewer. Of its findings, fixed: the per-frame position check (withdrawn), the form label beside help text, the label's intrinsic height, seven Gallery lines written as computed numbers, a fixed height on the Skill page that did not follow the text scale. Not changed: Gallery text and multi-line chart text snap after transforms and scrolling where a label snaps before them; a label under a fractional translation is snapped after it.
 - Looked at: the Form, Calendar, Countdown and Button pages of this build, top of each page, in the app's built-in browser; nothing clipped or displaced. Agreement with the reference rests on the measurement.
 - Not verified: the script build (`dart2js`), reference 4.1.2, the Windows desktop build, a real phone, Firefox, Safari, other pixel ratios, the dark theme, the 375px layout, text below 3000px of a page.
@@ -155,15 +155,15 @@ Every other route has all of its counted lines at 0, among them TimePicker, Date
 - Form：横向布局的标签与控件共用首行基线（`align-items: baseline`）；没有文字的控件以其盒子下沿为基线（按参考 CSS 在 Chrome 中实测）。原先标签靠固定的 8px 定位。
 - 禁用态的透明度不再让启用状态的控件独占一层。标签按所在位置落在整像素上；独占一层时，布局把控件挪动小数像素后标签不会重画。
 - 改变的外框尺寸（均改为参考的值）：含中文的输入框 32/40/48（原 33/41/50）；Calendar “今天”按钮 28（原 27）；带边框的 Countdown、CountUp 数字牌在像素比 1 时为 39.2（原 40）；Progress 数值不再撑高进度条（上传条 14，原 16）；展开的图表数据表每行高 1px（分隔线）；游戏 Time 块按日期的 `line-height: normal`；Upload 文件名、Pagination 每页条数选项、Countdown 前缀、Carousel 说明由继承的 1.5 改为 `normal` 行。
-- 238 行由 0 变为非 0：Icon 213 行，Countdown 15 行（测量时数字在动），Calendar 10 行（同一行里个别日期数字为 -1，未进一步追查）。
+- **CodeBlock 行距，随后已修（2026-12-29）。** 参考的代码行为 14px x 1.7 = 23.8px（Blink 的 1/64px 单位下为 23.796875）；Flutter 的一个段落把每一行放在整 24px 上，代码块每行高出 0.2px，Icon 页在三行代码块下方的图标网格因此低 1px。现在每一行代码是一个独立段落，使用与标签相同的行盒，代码块高度为行数 x 23.796875，每条基线落在整像素上。各行属于同一个选区：可以跨行拖选，复制出的文字带有源码的换行。与改动前的构建重新对照测量：统计的 4604 行中 4440 行为 0（同一次测量中改动前为 4225），Icon 224 行全部为 0，没有路由丢失可比的行（Progress 有一行移动，位于一段行数与参考不同的示例代码之下；Countdown 有一个正在跳动的数字）。按像素行对照了三个代码块（Icon、Skill、CodeBlock 页），代码行的下沿与参考在同一行。在内置浏览器中查看了一次跨五行的拖选。`test/code_block_selection_test.dart` 覆盖行距、代码块高度与复制出的文字，撤掉改动后两条都失败。原先通过单个文本框读取代码的测试改为读取各行段落（`test/support/code_block_lines.dart`），没有删除断言。未检查：触屏的选择手柄、读屏（现在每行是一个独立文本节点）。
+- 238 行由 0 变为非 0（第一次测量，CodeBlock 改动之前）：Icon 213 行，Countdown 15 行（测量时数字在动），Calendar 10 行（同一行里个别日期数字为 -1，未进一步追查）。
 - 仍有偏差：
-  - **CodeBlock 行距。** 参考每行 14px x 1.7 = 23.8px；Flutter 的段落把每一行放在整像素上，为 24px，代码块每行比参考高 0.2px。Icon 页的图标网格上方有一个四行代码块，因此其下 213 行低 1px。0.5.10 时该页一行手填的说明行盒掩盖了这一点。试过混用 24px 与 23px 的行，含中文的行不成立。未解决。
   - Scrollbar 与 BackTop 页：示例内容与参考不同（行数不同），该处文字相差 4 至 5px。
   - Tag “hot”（+1）、Switch “OFF”（-1）、Rate “/ 10”（-1）、Pagination 与 Table 中个别数字（-1，字形最上一行比 Chrome 淡）、Skill 页 4 行，Time、Progress、chart-gauge、chart-funnel 各 1 行。
   - 位于应用自建重绘边界之后的标签（例如列表项），在布局把它挪动小数像素后，会保留上次绘制时的像素修正，直到下次重画。写过一个每帧之后检查位置的机制并已撤回：它每帧都有开销，并使“静止的图表不再被测量”这条既有测试失败。
 - 一处实测值：Tooltip 页聚焦输入框宽 195px。参考的 `<input>` 没有设宽度，这是 Chrome 给默认 `size` 文本框的宽度，读自参考页面。
 - Form 页的 `monospace` 行与 Icon 名称使用 NSimSun、Consolas 的度量，即测量所用的中文 Windows 上 Chrome 对这两个 CSS 字体族的解析结果；其他系统解析不同。
-- 测试：`test/label_line_box_test.dart`（15 条，中英文）覆盖库内各行、表单基线与标签固有高度；`test/chart_label_baseline_test.dart` 覆盖图表文字；`test/moved_label_test.dart` 覆盖被挪动小数像素的按钮；`example/test/gallery_line_test.dart` 覆盖 Gallery 辅助函数。每条都在去掉对应修复后运行并失败（Countdown 前缀一项是之后补的，未做此检查）。前提改变的既有测试：数字牌边框改用主题的设备像素宽度断言；Upload 间距改从行盒量；两处查找器接受新的透明度部件。没有删除断言。库 1150 条、Gallery 401 条测试通过。
+- 测试：`test/label_line_box_test.dart`（15 条，中英文）覆盖库内各行、表单基线与标签固有高度；`test/chart_label_baseline_test.dart` 覆盖图表文字；`test/moved_label_test.dart` 覆盖被挪动小数像素的按钮；`example/test/gallery_line_test.dart` 覆盖 Gallery 辅助函数。每条都在去掉对应修复后运行并失败（Countdown 前缀一项是之后补的，未做此检查）。前提改变的既有测试：数字牌边框改用主题的设备像素宽度断言；Upload 间距改从行盒量；两处查找器接受新的透明度部件。没有删除断言。库 1151 条、Gallery 401 条测试通过。
 - 审核：全部改动由独立审核通读。其意见中已修：每帧位置检查（撤回）、帮助文字旁的表单标签、标签固有高度、Gallery 中 7 处写成计算结果的行、Skill 页不随文字缩放的固定高度。未改：Gallery 文字与多行图表文字在变换、滚动之后取整，而标签在其之前取整；位于小数平移之下的标签在平移之后取整。
 - 已查看：在应用内置浏览器中打开了本构建的 Form、Calendar、Countdown、Button 四页（页面顶部），没有裁切或错位。与参考是否一致以测量为据。
 - 未验证：脚本构建（`dart2js`）、参考 4.1.2、Windows 桌面构建、真机手机、Firefox、Safari、其他像素比、深色主题、375px 布局、页面 3000px 以下的文字。

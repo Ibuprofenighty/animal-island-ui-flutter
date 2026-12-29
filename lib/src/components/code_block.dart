@@ -179,15 +179,8 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
   bool copying = false;
   Timer? reset;
 
-  // Selection changes repaint the selected-ink pass; SelectableText owns the
-  // selection itself, so the code span (and its selection) never rebuilds.
-  final selectionChanged = ValueNotifier(0);
-  late final FocusNode focus = FocusNode(skipTraversal: true)
-    ..addListener(() {
-      // SelectableText clears its selection when it loses focus while the
-      // app is resumed; the repaint reads that cleared selection.
-      if (!focus.hasFocus) selectionChanged.value++;
-    });
+  final FocusNode focus = FocusNode(skipTraversal: true);
+  final selection = _CodeSelection();
   Future<void> copy() async {
     if (copying) return;
     final code = widget.code;
@@ -212,63 +205,73 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
     }
   }
 
-  @override
-  void didUpdateWidget(IslandCodeBlock oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // A new code span resets SelectableText's selection; the selected-ink
-    // pass sits above its repaint boundary, so it repaints explicitly.
-    selectionChanged.value++;
-  }
-
   String? cachedCode;
   IslandCodeLanguage? cachedLanguage;
   Map<IslandCodeToken, Color>? cachedSyntax;
   FontWeight? cachedWeight;
-  TextSpan? cachedSpan;
+  List<TextSpan>? cachedLines;
 
-  /// The highlighted code; every coloured token names [weight], the weight
-  /// of the block's text. A token that only inherited it is drawn by the
-  /// skwasm web renderer from the variable face's default weight with
-  /// synthetic bold, not from the face at that weight as CanvasKit draws it.
-  TextSpan highlightedSpan(
+  /// The highlighted code, one span per line; every coloured token names
+  /// [weight], the weight of the block's text. A token that only inherited
+  /// it is drawn by the skwasm web renderer from the variable face's default
+  /// weight with synthetic bold, not from the face at that weight as
+  /// CanvasKit draws it.
+  List<TextSpan> highlightedLines(
     Map<IslandCodeToken, Color> syntax,
     FontWeight? weight,
   ) {
-    if (cachedSpan != null &&
+    if (cachedLines != null &&
         cachedCode == widget.code &&
         cachedLanguage == widget.language &&
         cachedWeight == weight &&
         mapEquals(cachedSyntax, syntax)) {
-      return cachedSpan!;
+      return cachedLines!;
     }
     cachedCode = widget.code;
     cachedLanguage = widget.language;
     cachedWeight = weight;
     cachedSyntax = Map<IslandCodeToken, Color>.unmodifiable(syntax);
     final span = _highlight(widget.code, widget.language, syntax);
-    return cachedSpan = TextSpan(
-      text: span.text,
-      children: [
-        for (final token in span.children ?? const <InlineSpan>[])
-          if (token is TextSpan &&
-              token.style != null &&
-              token.style!.fontWeight == null)
-            TextSpan(
-              text: token.text,
-              style: token.style!.copyWith(fontWeight: weight),
-            )
-          else
-            token,
-      ],
-    );
+    final lines = <List<InlineSpan>>[[]];
+    void add(String text, TextStyle? style) {
+      final parts = text.split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        if (i > 0) lines.add([]);
+        if (parts[i].isNotEmpty) {
+          lines.last.add(TextSpan(text: parts[i], style: style));
+        }
+      }
+    }
+
+    if (span.text != null) add(span.text!, null);
+    for (final token in span.children ?? const <InlineSpan>[]) {
+      if (token is! TextSpan) continue;
+      final style = token.style;
+      add(
+        token.text ?? '',
+        style != null && style.fontWeight == null
+            ? style.copyWith(fontWeight: weight)
+            : style,
+      );
+    }
+    return cachedLines = [for (final line in lines) TextSpan(children: line)];
   }
 
   @override
   void dispose() {
     reset?.cancel();
     focus.dispose();
-    selectionChanged.dispose();
+    selection.dispose();
     super.dispose();
+  }
+
+  /// The code lines as one selection: a selection area of the app that
+  /// already holds this block takes them, otherwise the block is its own.
+  Widget _selectable(BuildContext context, Widget lines) {
+    final code = SelectionContainer(delegate: selection, child: lines);
+    return SelectionContainer.maybeOf(context) != null
+        ? code
+        : SelectionArea(focusNode: focus, child: code);
   }
 
   @override
@@ -308,6 +311,7 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
             .merge(themed?.textStyle)
             .merge(local?.textStyle)
             .copyWith(color: roles.foreground);
+    final lines = highlightedLines(roles.syntax, textStyle.fontWeight);
     return Container(
       margin: widget.margin,
       decoration: BoxDecoration(
@@ -332,29 +336,28 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
                     widget.copyable ? 96 : 24,
                     20,
                   ),
-              child: _SelectedInk(
-                // Reference `.animal-cursor ::selection` also forces the
-                // selected text to #2b2620; on the light Cursor highlight the
-                // light syntax inks would read 1.1-1.6:1. An explicit caller
-                // foreground Paint keeps owning the ink.
-                enabled:
-                    DefaultSelectionStyle.of(context).selectionColor ==
-                        CursorColors.selection(Brightness.light) &&
-                    textStyle.foreground == null,
-                ink: CodeBlockColors.selectedInk,
-                highlight: CursorColors.selection(Brightness.light),
-                repaint: selectionChanged,
-                child: SelectableText.rich(
-                  highlightedSpan(roles.syntax, textStyle.fontWeight),
-                  focusNode: focus,
-                  onSelectionChanged: (_, _) => selectionChanged.value++,
-                  style: textStyle,
-                  // Reference line-height 1.7 is one line box per line: a
-                  // forced strut keeps CJK fallback runs from growing it.
-                  strutStyle: StrutStyle.fromTextStyle(
-                    textStyle,
-                    forceStrutHeight: true,
-                  ),
+              child: _selectable(
+                context,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, line) in lines.indexed)
+                      _CodeLine(
+                        span: line,
+                        style: textStyle,
+                        index: i,
+                        // Reference `.animal-cursor ::selection` also forces
+                        // the selected text to #2b2620; on the light Cursor
+                        // highlight the light syntax inks would read
+                        // 1.1-1.6:1. An explicit caller foreground Paint
+                        // keeps owning the ink.
+                        inked:
+                            DefaultSelectionStyle.of(context).selectionColor ==
+                                CursorColors.selection(Brightness.light) &&
+                            textStyle.foreground == null,
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -484,39 +487,186 @@ class _IslandCodeBlockState extends State<IslandCodeBlock> {
   }
 }
 
-/// Paints the selected range of the [SelectableText] below it again in [ink]
-/// over the [highlight], as CSS `::selection { color }` does. It reads the
-/// child's own [RenderEditable] (text, layout inputs, selection boxes), so the
-/// code span and the selection are never rebuilt; nothing is painted while
-/// the selection is collapsed.
+/// One line of code in the reference line box: `line-height` 1.7 of 14px is
+/// 23.8px (23.796875 in Blink's 1/64px), where the lines of one Flutter
+/// paragraph are each a whole 24px. Every line is a paragraph of its own in
+/// a [CssLabel], so a block of n lines is n x 23.796875 tall and each
+/// baseline is on the pixel Blink paints it on.
+class _CodeLine extends StatefulWidget {
+  const _CodeLine({
+    required this.span,
+    required this.style,
+    required this.index,
+    required this.inked,
+  });
+  final TextSpan span;
+
+  /// The line's place in the code, from 0.
+  final int index;
+  final TextStyle style;
+
+  /// Whether the selected range is painted again in the selected ink.
+  final bool inked;
+  @override
+  State<_CodeLine> createState() => _CodeLineState();
+}
+
+class _CodeLineState extends State<_CodeLine> {
+  late final selection = _LineSelection(widget.index);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    selection.parent = SelectionContainer.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    selection.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CssLabel(
+    style: widget.style,
+    child: _SelectedInk(
+      enabled: widget.inked,
+      ink: CodeBlockColors.selectedInk,
+      highlight: CursorColors.selection(Brightness.light),
+      selection: selection,
+      child: SelectionRegistrarScope(
+        registrar: selection,
+        child: Text.rich(
+          widget.span,
+          style: widget.style,
+          softWrap: false,
+          // One line box whatever fonts draw the glyphs: a forced strut
+          // keeps CJK fallback runs from growing it.
+          strutStyle: StrutStyle.fromTextStyle(
+            widget.style,
+            forceStrutHeight: true,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The selection of a block's code lines, copied as the source text: the
+/// selected parts of different lines are joined by the line breaks between
+/// them, which no line's paragraph holds.
+class _CodeSelection extends StaticSelectionContainerDelegate {
+  final _lines = <Selectable, int>{};
+  @override
+  SelectedContent? getSelectedContent() {
+    final parts = <(int, String)>[
+      for (final MapEntry(key: part, value: line) in _lines.entries)
+        if (part.getSelectedContent() case final content?)
+          (line, content.plainText),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    if (parts.isEmpty) return null;
+    final buffer = StringBuffer();
+    var line = parts.first.$1;
+    for (final (at, text) in parts) {
+      buffer
+        ..write('\n' * (at - line))
+        ..write(text);
+      line = at;
+    }
+    return SelectedContent(plainText: buffer.toString());
+  }
+}
+
+/// The selectable parts of code line [index]. It hands them on to the
+/// selection registrar above it and notifies when their selection changes.
+class _LineSelection extends ChangeNotifier implements SelectionRegistrar {
+  _LineSelection(this.index);
+  final int index;
+  final parts = <Selectable>[];
+  SelectionRegistrar? _parent;
+  set parent(SelectionRegistrar? value) {
+    if (identical(value, _parent)) return;
+    for (final part in parts) {
+      _leave(part);
+    }
+    _parent = value;
+    parts.forEach(_join);
+  }
+
+  void _join(Selectable part) {
+    final parent = _parent;
+    if (parent is _CodeSelection) parent._lines[part] = index;
+    parent?.add(part);
+  }
+
+  void _leave(Selectable part) {
+    final parent = _parent;
+    if (parent is _CodeSelection) parent._lines.remove(part);
+    parent?.remove(part);
+  }
+
+  @override
+  void add(Selectable selectable) {
+    parts.add(selectable);
+    selectable.addListener(notifyListeners);
+    _join(selectable);
+    notifyListeners();
+  }
+
+  @override
+  void remove(Selectable selectable) {
+    if (!parts.remove(selectable)) return;
+    selectable.removeListener(notifyListeners);
+    _leave(selectable);
+    // A paragraph leaves when its line is removed, after the line's state.
+    if (!_disposed) notifyListeners();
+  }
+
+  bool _disposed = false;
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
+/// Paints the selected range of the paragraph below it again in [ink] over
+/// the [highlight], as CSS `::selection { color }` does. It reads the
+/// paragraph's own text and layout inputs and the selection boxes of
+/// [selection], so the code span is never rebuilt; nothing is painted while
+/// nothing is selected.
 class _SelectedInk extends SingleChildRenderObjectWidget {
   const _SelectedInk({
     required this.enabled,
     required this.ink,
     required this.highlight,
-    required this.repaint,
+    required this.selection,
     required super.child,
   });
   final bool enabled;
   final Color ink, highlight;
-  final Listenable repaint;
+  final _LineSelection selection;
   @override
   _RenderSelectedInk createRenderObject(BuildContext context) =>
-      _RenderSelectedInk(enabled, ink, highlight, repaint);
+      _RenderSelectedInk(enabled, ink, highlight, selection);
   @override
   void updateRenderObject(BuildContext context, _RenderSelectedInk render) =>
       render
         ..enabled = enabled
         ..ink = ink
         ..highlight = highlight
-        ..repaint = repaint;
+        ..selection = selection;
 }
 
 class _RenderSelectedInk extends RenderProxyBox {
-  _RenderSelectedInk(this._enabled, this._ink, this._highlight, this._repaint);
+  _RenderSelectedInk(
+    this._enabled,
+    this._ink,
+    this._highlight,
+    this._selection,
+  );
   bool _enabled;
   Color _ink, _highlight;
-  Listenable _repaint;
+  _LineSelection _selection;
   set enabled(bool value) {
     if (value == _enabled) return;
     _enabled = value;
@@ -535,30 +685,32 @@ class _RenderSelectedInk extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  set repaint(Listenable value) {
-    if (identical(value, _repaint)) return;
-    if (attached) _repaint.removeListener(markNeedsPaint);
-    _repaint = value;
-    if (attached) _repaint.addListener(markNeedsPaint);
+  set selection(_LineSelection value) {
+    if (identical(value, _selection)) return;
+    if (attached) _selection.removeListener(markNeedsPaint);
+    _selection = value;
+    if (attached) _selection.addListener(markNeedsPaint);
     markNeedsPaint();
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _repaint.addListener(markNeedsPaint);
+    _selection.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
-    _repaint.removeListener(markNeedsPaint);
+    _selection.removeListener(markNeedsPaint);
     super.detach();
   }
 
-  static RenderEditable? _editable(RenderObject? node) {
-    if (node == null || node is RenderEditable) return node as RenderEditable?;
-    RenderEditable? found;
-    node.visitChildren((child) => found ??= _editable(child));
+  static RenderParagraph? _paragraph(RenderObject? node) {
+    if (node == null || node is RenderParagraph) {
+      return node as RenderParagraph?;
+    }
+    RenderParagraph? found;
+    node.visitChildren((child) => found ??= _paragraph(child));
     return found;
   }
 
@@ -582,50 +734,41 @@ class _RenderSelectedInk extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
     if (!_enabled) return;
-    final editable = _editable(child);
-    final selection = editable?.selection;
-    final text = editable?.text;
-    if (editable == null ||
-        !editable.hasSize ||
-        text == null ||
-        selection == null ||
-        !selection.isValid ||
-        selection.isCollapsed) {
-      return;
-    }
-    final boxes = editable.getBoxesForSelection(selection);
-    if (boxes.isEmpty) return;
-    final painter = TextPainter(
-      text: _inked(text, _ink),
-      textAlign: editable.textAlign,
-      textDirection: editable.textDirection,
-      textScaler: editable.textScaler,
-      locale: editable.locale,
-      strutStyle: editable.strutStyle,
-      textWidthBasis: editable.textWidthBasis,
-      textHeightBehavior: editable.textHeightBehavior,
-    )..layout();
-    // RenderEditable paints its text at its scroll paint offset, which the
-    // selection boxes already include.
-    final scroll = editable.offset.hasPixels ? editable.offset.pixels : 0.0;
-    final paintOffset = editable.maxLines == 1
-        ? Offset(-scroll, 0)
-        : Offset(0, -scroll);
+    final paragraph = _paragraph(child);
+    if (paragraph == null || !paragraph.hasSize) return;
+    // Selection boxes are in the paragraph's own coordinates.
     final origin = MatrixUtils.transformPoint(
-      editable.getTransformTo(this),
+      paragraph.getTransformTo(this),
       Offset.zero,
     );
-    final bounds = (origin + paintOffset) & painter.size;
+    final bounds = origin & paragraph.size;
     final clip = Path();
-    for (final box in boxes) {
-      clip.addRect(box.toRect().shift(origin).intersect(bounds));
+    var selected = false;
+    for (final part in _selection.parts) {
+      for (final box in part.value.selectionRects) {
+        final rect = box.shift(origin).intersect(bounds);
+        if (rect.isEmpty) continue;
+        clip.addRect(rect);
+        selected = true;
+      }
     }
+    if (!selected) return;
+    final painter = TextPainter(
+      text: _inked(paragraph.text, _ink),
+      textAlign: paragraph.textAlign,
+      textDirection: paragraph.textDirection,
+      textScaler: paragraph.textScaler,
+      locale: paragraph.locale,
+      strutStyle: paragraph.strutStyle,
+      textWidthBasis: paragraph.textWidthBasis,
+      textHeightBehavior: paragraph.textHeightBehavior,
+    )..layout(maxWidth: paragraph.constraints.maxWidth);
     context.canvas
       ..save()
       ..translate(offset.dx, offset.dy)
       ..clipPath(clip)
       ..drawPaint(Paint()..color = _highlight);
-    painter.paint(context.canvas, origin + paintOffset);
+    painter.paint(context.canvas, origin);
     context.canvas.restore();
     painter.dispose();
   }

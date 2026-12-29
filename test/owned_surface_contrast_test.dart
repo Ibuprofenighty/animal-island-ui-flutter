@@ -2,6 +2,8 @@ import 'package:animal_island_ui/animal_island_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/code_block_lines.dart';
+
 import 'palette_contrast_test.dart' show host, foreground, fill, readable;
 
 void main() => registerOwnedSurfaceContrastTests();
@@ -24,9 +26,6 @@ void registerOwnedSurfaceContrastTests() {
             ),
           );
           await t.pumpAndSettle();
-          final editable = t
-              .state<EditableTextState>(find.byType(EditableText))
-              .renderEditable;
           var leaves = 0;
           void inspect(InlineSpan span, TextStyle parent) {
             final style = parent.merge(span.style);
@@ -45,7 +44,7 @@ void registerOwnedSurfaceContrastTests() {
             }
           }
 
-          inspect(editable.text!, const TextStyle());
+          inspect(codeSpan(t), const TextStyle());
           expect(leaves, greaterThan(0));
         }
       }

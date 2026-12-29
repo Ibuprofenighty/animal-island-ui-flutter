@@ -195,8 +195,8 @@ void main() {
       selection(
         find.descendant(
           of: find.byType(StoryCode),
-          matching: find.byType(SelectableText),
-        ),
+          matching: find.byType(RichText),
+        ).first,
       ),
       arrow,
     );
